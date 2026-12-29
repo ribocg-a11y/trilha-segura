@@ -14,7 +14,7 @@ export default function Routines() {
       <section className="prazos-hero">
         <span className="eyebrow">MINHAS ROTINAS</span>
         <h1>O que você escolheu acompanhar</h1>
-        <p>Alertas e preparações são voluntários. As datas continuam a validar até o calendário oficial.</p>
+        <p>Alertas e preparações são voluntários. Os eventos seguem o padrão oficial da Nexa.</p>
       </section>
       <div className="prazos-stats">
         <div><strong>{watched.length}</strong><span>eventos acompanhados</span></div>
@@ -26,7 +26,7 @@ export default function Routines() {
         {watched.map((event) => (
           <Link key={event.id} href={`/calendario/${event.id}`} className="prazo-item">
             <div>
-              <span className="status-tag warning">DATA A VALIDAR</span>
+              <span className="status-tag warning">PADRÃO NEXA</span>
               <h3>{event.title}</h3>
               <p>{event.summary}</p>
             </div>

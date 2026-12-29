@@ -9,6 +9,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { loginErrorMessage } from "./const";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import LocationAccess from "./components/LocationAccess";
+import IdentityGate from "./components/IdentityGate";
 import Home from "./pages/Home";
 import SearchPage from "./pages/Search";
 import Calendar from "./pages/Calendar";
@@ -74,10 +75,12 @@ function App() {
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
-          <LocationAccess />
-          <Router base={routerBase()}>
-            <AppRouter />
-          </Router>
+          <IdentityGate>
+            <LocationAccess />
+            <Router base={routerBase()}>
+              <AppRouter />
+            </Router>
+          </IdentityGate>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

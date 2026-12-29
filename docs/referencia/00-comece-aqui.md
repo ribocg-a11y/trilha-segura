@@ -8,26 +8,22 @@ Jornada principal:
 
 `necessidade → busca ou calendário → resposta curta → ação → evidência → fonte → acompanhamento`
 
-O App não é um manual digitalizado e não é um chatbot livre. A primeira visita não exige cadastro de tarefa, checklist ou aprendizagem prévia.
+O App não é um manual digitalizado e não é um chatbot livre. A primeira visita não exige cadastro de tarefa, checklist ou aprendizagem prévia. A busca opera como IA de consulta e aprende com o uso, sem publicar regra nova.
 
 ## Ordem de leitura para executar
 
-1. `docs/especificacao-atual/blueprint.md`
-2. `docs/especificacao-atual/requirements.md`
-3. `docs/especificacao-atual/architecture.md`
-4. `docs/especificacao-atual/page-map.md`
-5. `docs/03-plano-de-execucao.md`
-6. Fontes oficiais em `docs/fontes-ssma/`
-
-Os PDFs em `docs/especificacao-atual/` são a versão mais recente. Os markdowns da mesma pasta consolidam essa especificação para implementação.
+1. `docs/execucao/00-comece-aqui.md`
+2. `docs/execucao/01-espinha-dorsal.md`
+3. `docs/execucao/12-ia-e-aprendizado.md`
+4. `docs/especificacao/`
+5. Fontes oficiais em `acervo/`
 
 ## Estado atual
 
-- Há um protótipo React em `app/`, extraído do pacote de 26/12/2026.
-- Esse código já tem Início, busca, painéis de prazo/documento/sigla, emergência e a rota `/calendario`.
-- As capturas de 27/12 mostram a página `/prazos` com três perfis, mas o código dessa página **não está** no zip. A próxima fatia precisa reconstruí-la a partir da especificação vigente.
-- Node.js, pnpm e Git não estavam disponíveis neste ambiente no momento da organização.
+- O App está em `app/`, com busca no acervo, resposta curta, Sim / Ainda não e memória do uso.
+- `/prazos` tem três lentes, câmera no card Entender um documento e guia técnico CRM.
+- O repositório público é `ribocg-a11y/trilha-segura`.
 
 ## Próximo passo de execução
 
-Implementar `/prazos` conforme a especificação v1.3: três perspectivas, Entender um documento no perfil colaborador, guia técnico CRM no perfil TST/engenharia, e manter todas as datas como `to_validate`.
+Revisar lacunas do aprendizado no ADM, manter a fila editorial humana e só publicar regra com fonte oficial.

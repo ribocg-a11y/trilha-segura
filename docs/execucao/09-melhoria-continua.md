@@ -12,6 +12,7 @@ O App evolui com o uso, com o acervo e com o que o mercado já faz bem. A lista 
 | Microsoft 365 / SharePoint | Documento oficial versionado | Leitor com revisão, vigência e “o que mudou” |
 | Google Lens / câmera de campo | Reconhecer o objeto na hora | Botão de câmera para qualquer documento |
 | Copilotos corporativos | Resposta curta com citação | Resumo com fonte e recusa quando faltar base |
+| GPT, Claude e Grok | Constituição, recuperação, crítica, feedback e avaliação contínua | Runtime da Trilha com memória do uso, sem publicar regra sozinho |
 
 ## Melhorias propostas
 
@@ -28,13 +29,16 @@ O App evolui com o uso, com o acervo e com o que o mercado já faz bem. A lista 
 11. Encaminhamento com prazo de retorno visível
 12. Pacote offline com controles críticos e emergência
 13. Comparativo periódico de mercado no backlog do ADM
+14. Ciclo de aprendizado: Sim reforça memória e fonte; Ainda não abre lacuna e tenta outra fonte do acervo
+15. Painel ADM com episódios, memórias úteis e lacunas do uso
 
 ## Ritmo
 
 A cada ciclo de entrega:
 
-1. Ler perguntas sem resposta e falhas da câmera
+1. Ler perguntas sem resposta, Ainda não e falhas da câmera
 2. Comparar com as referências acima
 3. Propor melhoria
 4. Registrar em `improvement_proposals`
 5. Implementar o que for aprovado, sem publicar regra sozinho
+6. Reavaliar o conjunto dourado e o ciclo de aprendizado

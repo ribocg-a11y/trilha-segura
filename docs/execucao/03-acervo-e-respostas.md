@@ -8,7 +8,7 @@ O App só responde bem se o acervo estiver separado em camadas. Original, texto 
 
 PDFs e fotos ficam em object storage privado. No desenvolvimento, a cópia de trabalho está em `acervo/originais/`.
 
-Cada original tem código, revisão, SHA-256, unidade, escopo e status: `received`, `pilot`, `to_validate`, `published`, `superseded`, `expired`.
+Cada original tem código, revisão, SHA-256, unidade, escopo e status. Os documentos do acervo são oficiais e são o padrão da Nexa.
 
 Um original nunca é editado. Nova revisão entra como novo arquivo. A versão anterior permanece marcada como substituída.
 
@@ -66,24 +66,41 @@ Canais internos só entram com lista oficial versionada.
 
 ## Como uma consulta vira resposta
 
-1. Normalizar a pergunta ou o texto lido na foto
-2. Detectar intenção, tipo de documento e criticidade
-3. Buscar lexical e semanticamente no acervo
-4. Filtrar empresa, unidade, contrato, etapa, papel e vigência
-5. Reordenar: emergência, controles críticos, regra da unidade, contrato/etapa, fonte vigente, intenção, léxico, material educativo
-6. Montar o resumo com controles indispensáveis na frente, quando couber
-7. Citar a fonte
-8. Se a confiança for baixa, a fonte estiver vencida ou houver conflito: declarar a lacuna e encaminhar
-9. Registrar pergunta, foto, intenção, resultados, confiança e desfecho
+1. Aplicar a constituição da IA
+2. Normalizar a pergunta ou o texto lido na foto
+3. Detectar intenção, tipo de documento e criticidade
+4. Consultar memória já validada pelo uso, se houver
+5. Buscar no acervo oficial
+6. Reordenar com o reforço de fonte aprendido no uso
+7. Montar a frase curta com lastro na fonte
+8. Criticar a resposta: tamanho, fragmento, cabeçalho, lastro e telefone inventado
+9. Se o acervo não achar nada, consultar referência pública de forma invisível
+10. Se ainda não houver base, pedir esclarecimento
+11. Registrar o episódio
+12. Aprender com Sim / Ainda não
+
+```mermaid
+flowchart TD
+  pergunta[Pergunta] --> memoria{Memória útil?}
+  memoria -->|sim| critica[Crítica]
+  memoria -->|não| acervo[Acervo]
+  acervo -->|achou| critica
+  acervo -->|não achou| web[Internet invisível]
+  web -->|achou| critica
+  web -->|não achou| esclarecer[Esclarecimento]
+  critica --> resposta[Frase curta]
+  resposta --> feedback[Sim / Ainda não]
+  feedback --> memoriaNova[Atualiza memória ou lacuna]
+```
 
 ## Como o assistente aprende
 
-Pode aprender sinônimos, intenções, perguntas sem resposta, tipos de documento mal reconhecidos e cartões pouco úteis.
+Pode aprender sinônimos, intenções, perguntas sem resposta, tipos de documento mal reconhecidos, fontes preferidas e cartões pouco úteis.
 
 Não pode aprender sozinho nova regra, data, telefone, responsável ou aprovação de atividade.
 
-Cada lacuna vira item na fila editorial. Um humano publica, corrige ou recusa.
+Cada Ainda não vira lacuna na fila editorial. Um humano publica, corrige ou recusa. O ciclo completo está em `12-ia-e-aprendizado.md`.
 
 ## Catálogo atual
 
-`acervo/catalogo.json` lista cada original recebido. Nada nesse catálogo está publicado como regra vigente do App.
+`acervo/catalogo.json` lista cada original oficial. Todos os documentos do acervo são o padrão da Nexa.

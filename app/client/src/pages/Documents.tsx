@@ -5,11 +5,11 @@ import { officialDocuments } from "@/lib/pilot-data";
 
 export default function Documents() {
   return (
-    <AppShell eyebrow="ACERVO RECEBIDO" title="Vazante · Documentos" active="Documentos">
+    <AppShell eyebrow="ACERVO OFICIAL" title="Vazante · Documentos" active="Documentos">
       <section className="prazos-hero">
-        <span className="eyebrow">DOCUMENTOS · FONTES RECEBIDAS</span>
+        <span className="eyebrow">DOCUMENTOS · PADRÃO NEXA</span>
         <h1>Abra a versão oficial antes de usar</h1>
-        <p>Cada cartão mostra código, revisão e status. Nenhum documento abaixo está publicado como regra vigente.</p>
+        <p>Cada cartão mostra código e revisão. Todos os documentos do acervo são oficiais e são o padrão da Nexa.</p>
       </section>
       <div className="document-grid">
         {officialDocuments.map((document) => (

@@ -54,6 +54,9 @@ Princípios:
 | Tabela | Para que serve |
 | --- | --- |
 | `usage_events` | Utilização do App |
+| `learning_episodes` | Cada pergunta e a resposta entregue |
+| `learning_memories` | Respostas reforçadas ou rebaixadas pelo uso |
+| `learning_gaps` | Ainda não e outras lacunas do aprendizado |
 | `editorial_suggestions` e `editorial_changes` | Fila e publicação |
 | `improvement_proposals` | Melhoria contínua |
 | `retention_jobs` | Expiração de foto e dado pessoal |
@@ -70,4 +73,4 @@ Princípios:
 8. Editor publicar conteúdo
 9. Sincronizar o que foi feito offline
 
-O schema já declara essas tabelas. O banco local `trilha_segura` já está criado, com a migration `app/drizzle/0001_trilha_segura.sql` aplicada. Detalhes em `10-banco-local.md`.
+O schema já declara essas tabelas. O banco local `trilha_segura` já está criado, com a migration `app/drizzle/0001_trilha_segura.sql` aplicada. O aprendizado do piloto também declara `app/drizzle/0003_learning.sql`. Enquanto o MySQL de aprendizado não estiver aplicado, o ciclo vive em `localStorage` e, no servidor local, em `app/data/learning-events.json`. Detalhes em `10-banco-local.md`.

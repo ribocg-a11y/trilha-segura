@@ -7,7 +7,7 @@ export default function Systems() {
       <section className="prazos-hero">
         <span className="eyebrow">SISTEMAS E ACESSOS</span>
         <h1>Onde entrar, sem inventar o caminho</h1>
-        <p>Cada sistema aparece com o que já foi recebido. Endereço, perfil e suporte só entram depois da confirmação da unidade.</p>
+        <p>Cada sistema aparece com o que o padrão oficial da Nexa já descreve.</p>
       </section>
       <div className="support-list">
         {supportSystems.map((system) => (

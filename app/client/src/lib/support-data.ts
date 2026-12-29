@@ -32,8 +32,8 @@ export const glossaryEntries: GlossaryEntry[] = [
   { acronym: "LTCAT", term: "Laudo Técnico das Condições Ambientais do Trabalho", area: "Saúde ocupacional", definition: "Laudo técnico que registra condições ambientais e exposição a agentes no trabalho.", context: "Pode ser exigido conforme o contrato, atividade e documentação aplicável.", source: guideSource },
   { acronym: "PAE", term: "Plano de Atendimento a Emergências", area: "Emergência", definition: "Plano que orienta o acionamento, a resposta e a evacuação em situações de emergência.", context: "Use junto dos canais oficiais da Unidade Vazante e dos procedimentos locais.", source: guideSource },
   { acronym: "ASO", term: "Atestado de Saúde Ocupacional", area: "Mobilização", definition: "Documento que registra a conclusão do exame ocupacional e a aptidão correspondente.", context: "Antes de avançar, confirme validade, escopo e autorização com o responsável.", source: guideSource },
-  { acronym: "APR", term: "Análise Preliminar de Risco", area: "Execução", definition: "Documento que registra a análise preliminar de risco da atividade antes da execução.", context: "A leitura no App orienta e não aprova a atividade.", source: { title: "APR DD-VZ-HSM-SST-133-PT", page: "foto recebida", revision: "Revisão a confirmar", status: "pendente", path: "/sources/apr-exemplo-a.jpg" } },
-  { acronym: "CRM", term: "Critical Risk Management", area: "Riscos críticos", definition: "Gestão de riscos críticos: controles indispensáveis, regra de parada e verificação em camadas.", context: "O resumo do App abre pelos controles indispensáveis quando houver risco crítico.", source: { title: "Fonte CRM oficial da Unidade Vazante", page: "a confirmar", revision: "Ainda não confirmada pela unidade", status: "pendente" } },
+  { acronym: "APR", term: "Análise Preliminar de Risco", area: "Execução", definition: "Documento que registra a análise preliminar de risco da atividade antes da execução.", context: "A leitura no App orienta e não aprova a atividade.", source: { title: "APR DD-VZ-HSM-SST-133-PT", page: "foto oficial", revision: "Padrão Nexa", status: "recebida", path: "/sources/apr-exemplo-a.jpg" } },
+  { acronym: "CRM", term: "Critical Risk Management", area: "Riscos críticos", definition: "Gestão de riscos críticos: controles indispensáveis, regra de parada e verificação em camadas.", context: "O resumo do App abre pelos controles indispensáveis quando houver risco crítico.", source: { title: "Anexo 7 — Risco Crítico", page: "p. 1–2", revision: "Padrão Nexa", status: "recebida" } },
 ];
 
 export const emergencyChannels: EmergencyChannel[] = [
@@ -49,7 +49,7 @@ export const supportSystems: SupportSystem[] = [
   {
     id: "siclope",
     name: "SICLOPE",
-    purpose: "Sistema citado no material de contratadas. Um arquivo recebido grafa SIPLOPE; o nome a confirmar é SICLOPE.",
+    purpose: "Sistema citado no padrão oficial da Nexa para contratadas.",
     access: "Endereço, perfil e pedido de acesso ainda precisam ser confirmados pela unidade.",
     status: "pendente",
     source: "MC-SUS-SSO-002-PT · conflito de grafia registrado",
@@ -66,8 +66,8 @@ export const supportSystems: SupportSystem[] = [
 
 export const libraryThemes = [
   { id: "seguranca", title: "Segurança", detail: "Riscos críticos, APR, prazos e parada da atividade.", href: "/prazos" },
-  { id: "pessoas", title: "Pessoas", detail: "ASO, mobilização e competência, com validação pendente.", href: "/documentos" },
-  { id: "meio-ambiente", title: "Meio ambiente", detail: "Rotinas de SSMA citadas no material recebido.", href: "/documentos/guia-bolso" },
+  { id: "pessoas", title: "Pessoas", detail: "ASO, mobilização e competência.", href: "/documentos" },
+  { id: "meio-ambiente", title: "Meio ambiente", detail: "Rotinas de SSMA do padrão oficial da Nexa.", href: "/documentos/guia-bolso" },
   { id: "qualidade", title: "Qualidade", detail: "Avaliação de desempenho e evidências do ciclo.", href: "/documentos/pg-006" },
   { id: "mobilizacao", title: "Mobilização", detail: "Entrada da contratada e documentos de acesso.", href: "/documentos/pg-006" },
   { id: "operacao", title: "Operação", detail: "Calendário, checklists e acompanhamento de campo.", href: "/calendario" },

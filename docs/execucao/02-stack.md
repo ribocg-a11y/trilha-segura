@@ -12,7 +12,8 @@ A linguagem do App é **TypeScript**, de ponta a ponta.
 | Banco | MySQL + Drizzle | Base canônica da especificação |
 | Arquivos | Object storage privado (S3 compatível) | PDFs e fotos não ficam públicos |
 | Offline | PWA, Cache Storage, IndexedDB, fila idempotente | Uso em campo |
-| Busca | Lexical + semântica, com citação | Pergunta de trabalho precisa achar sigla e sentido |
+| Busca | Lexical no acervo, com citação e memória do uso | Pergunta de trabalho precisa achar sigla e sentido |
+| IA | Constituição, crítica, feedback e aprendizado local | O App opera como IA de consulta e fica mais preciso com o uso |
 
 Python não entra como linguagem do App. Se no futuro o OCR ou o embedding pedirem um worker separado, isso fica atrás da API, sem mudar a língua do produto.
 
@@ -25,9 +26,9 @@ Python não entra como linguagem do App. Se no futuro o OCR ou o embedding pedir
 
 ## O que o protótipo usa hoje
 
-- `localStorage` só para preferência e estado de demonstração.
-- Busca local sobre poucos cartões hardcoded.
-- PDFs do Guia de Bolso e do PG-006 em `app/client/public/sources/`.
+- `localStorage` para identidade do aparelho, uso, localização e aprendizado do piloto.
+- Busca no índice do acervo, com memória de respostas já validadas.
+- PDFs oficiais servidos a partir do acervo e de `app/client/public/sources/`.
 
 Na evolução, `localStorage` deixa de guardar conteúdo. Cartões e fila vão para IndexedDB. Originais vão para storage privado.
 

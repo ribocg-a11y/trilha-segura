@@ -29,6 +29,7 @@ Mais: Documentos, Sistemas, Checklists, Ajuda, Emergência, Dicionário, Bibliot
 - `/minhas-rotinas`
 - `/perfil`
 - `/editor` somente perfis autorizados
+- `/admin` gestão do piloto, uso e aprendizado da IA
 
 ## `/prazos`
 

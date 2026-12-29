@@ -2,6 +2,7 @@ import { CalendarClock, CalendarDays, FileText, Home as HomeIcon, LayoutGrid, Li
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { assetUrl } from "@/lib/asset-url";
+import { useIdentity } from "@/hooks/useIdentity";
 
 const menu = [
   { href: "/", label: "Início", icon: HomeIcon },
@@ -28,6 +29,7 @@ export default function AppShell({
 }) {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
+  const { initials } = useIdentity();
 
   return (
     <div className="app-shell">
@@ -39,7 +41,7 @@ export default function AppShell({
         <div className="location"><span className="eyebrow">{eyebrow}</span><strong>{title}</strong></div>
         <div className="top-actions">
           <span className="status-pill online">Conteúdo local disponível</span>
-          <Link href="/perfil" className="avatar" aria-label="Perfil">JN</Link>
+          <Link href="/perfil" className="avatar" aria-label="Perfil">{initials}</Link>
           <button className="mobile-menu" onClick={() => setOpen(!open)} aria-label="Abrir menu"><Menu size={20} /></button>
         </div>
       </header>

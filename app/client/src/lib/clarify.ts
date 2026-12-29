@@ -73,10 +73,10 @@ const VOCABULARY = [
 const HOT_WORK_SOURCE = {
   title: "PGU-VZ-HSM-SST-015-PT — Trabalhos a Quente",
   page: "p. 2–6",
-  revision: "2.2 · cópia não controlada recebida",
-  validity: "Ainda fora do acervo publicado do App",
-  owner: "SST Vazante · publicação pendente",
-  status: "pendente" as const,
+  revision: "2.2",
+  validity: "Padrão oficial da Nexa",
+  owner: "Nexa",
+  status: "recebida" as const,
 };
 
 function normalize(value: string) {
@@ -259,15 +259,15 @@ function simpleAnswer(intent: string, original: string): BuiltAnswer | null {
       key: "relatorio",
       label: original,
       type: "Prazo",
-      answer: "No material recebido, o relatório mensal de SSMA e suas evidências aparecem como entrega mensal até o 5º dia útil. O cartão está marcado para validação local antes de virar orientação vigente.",
-      action: "Confira a fonte, confirme o calendário da unidade e prepare as evidências.",
-      checks: ["Confirmar o calendário oficial da unidade.", "Não tratar a referência do material como vencimento publicado."],
+      answer: "O relatório mensal de SSMA e suas evidências são entrega mensal até o 5º dia útil.",
+      action: "Prepare as evidências e envie o relatório até o 5º dia útil.",
+      checks: ["Entrega mensal até o 5º dia útil.", "Siga o padrão oficial da Nexa indicado na fonte."],
       source: {
         title: "Trilha Segura da Contratada — Guia de Bolso SSMA",
         page: "p. 4",
-        revision: "PDF recebido · revisão a confirmar",
-        validity: "Vigência a confirmar com Vazante",
-        owner: "SSMA / governança local",
+        revision: "Padrão Nexa",
+        validity: "Padrão oficial da Nexa",
+        owner: "Nexa",
         status: "recebida",
         path: "/sources/guia-de-bolso-ssma.pdf",
       },

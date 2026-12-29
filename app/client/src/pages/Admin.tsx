@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
+import { learningSnapshot } from "@/lib/learning-store";
 import { readAdminSnapshot, type AccessLocationRecord } from "@/lib/local-store";
 import { criticalActivities, officialDocuments } from "@/lib/pilot-data";
 import { assetUrl } from "@/lib/asset-url";
@@ -10,6 +11,7 @@ function formatCoord(value?: number) {
 
 export default function Admin() {
   const [snapshot] = useState(readAdminSnapshot);
+  const [learning] = useState(learningSnapshot);
   const [locations, setLocations] = useState<AccessLocationRecord[]>(snapshot.locations);
   const frequent = useMemo(() => {
     const counts = new Map<string, number>();
@@ -33,9 +35,31 @@ export default function Admin() {
       <section className="prazos-hero">
         <span className="eyebrow">PAINEL ADM · PILOTO</span>
         <h1>O que o uso está mostrando</h1>
-        <p>Perguntas frequentes, fotos mal lidas, lacunas e localização dos acessos. O painel não expõe o conteúdo pessoal da imagem.</p>
+        <p>Perguntas frequentes, aprendizado do uso, fotos mal lidas, lacunas e localização dos acessos. O painel não expõe o conteúdo pessoal da imagem.</p>
       </section>
       <div className="admin-grid">
+        <section className="admin-card">
+          <h2>Aprendizado do uso</h2>
+          <p>{learning.episodes} episódio{learning.episodes === 1 ? "" : "s"} · {learning.useful} {learning.useful === 1 ? "memória útil" : "memórias úteis"} · {learning.feedbacks} retorno{learning.feedbacks === 1 ? "" : "s"}.</p>
+          {learning.topMemories.length === 0 && <p>Ainda não há resposta marcada como útil neste dispositivo.</p>}
+          {learning.topMemories.map((item) => (
+            <div key={`${item.normalized}-${item.answer}`} className="admin-gap">
+              <strong>{item.query}</strong>
+              <span>{item.answer}</span>
+              <span>Recompensa {item.reward} · {item.source}</span>
+            </div>
+          ))}
+        </section>
+        <section className="admin-card">
+          <h2>Lacunas do aprendizado</h2>
+          {learning.gaps.length === 0 && <p>Nenhuma resposta marcada como Ainda não neste dispositivo.</p>}
+          {learning.gaps.slice(0, 8).map((item) => (
+            <div key={item.id} className="admin-gap">
+              <strong>{item.query}</strong>
+              <span>{item.reason}</span>
+            </div>
+          ))}
+        </section>
         <section className="admin-card">
           <h2>Perguntas e usos frequentes</h2>
           {frequent.length === 0 && <p>Ainda não há uso registrado neste dispositivo.</p>}

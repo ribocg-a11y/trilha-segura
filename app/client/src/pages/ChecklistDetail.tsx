@@ -9,7 +9,7 @@ export default function ChecklistDetail() {
   if (!activity) {
     return (
       <AppShell eyebrow="VERIFICAÇÃO DE CAMPO" title="Checklist não encontrado" active="Checklists">
-        <p>Esta atividade ainda não está no catálogo recebido.</p>
+        <p>Esta atividade ainda não está no catálogo.</p>
         <Link href="/checklists">Voltar aos checklists</Link>
       </AppShell>
     );

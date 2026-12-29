@@ -15,7 +15,7 @@ A home começa pela busca. A câmera fica em Prazos, no card Entender um documen
 3. Recebe um resumo curto, sempre aberto pelos **controles indispensáveis** quando a dúvida ou o documento tocar atividade, risco ou execução.
 4. O resumo explica ação, o que é o documento, para que serve, como usar, responsável, prazo, evidência e fonte.
 5. Age: abre documento, checklist, sistema ou encaminhamento.
-6. Vê a fonte, a revisão e o status (recebida, piloto ou pendente).
+6. Vê a fonte, a revisão e o padrão oficial da Nexa.
 7. Acompanha prazo, alerta voluntário ou dúvida encaminhada.
 
 ## Foco normativo: CRM
@@ -46,7 +46,7 @@ Os controles específicos de cada atividade saem do acervo oficial. O App não i
 | Operacional do usuário | Alertas, checklists, fotos de consulta, histórico | A própria pessoa, com sincronização |
 | Editorial | Perguntas sem resposta, conflitos, sinônimos sugeridos | A IA sugere; o humano publica |
 
-A IA aprende sinônimos, intenções e lacunas. Ela não publica regra, não inventa data e não aprova atividade a partir de foto.
+A IA aprende sinônimos, intenções, fontes preferidas, respostas já marcadas como úteis e lacunas. Ela não publica regra, não inventa data e não aprova atividade a partir de foto. O ciclo está em `12-ia-e-aprendizado.md`.
 
 ## Superfícies
 
@@ -94,7 +94,7 @@ Toda orientação publicada segue esta ordem:
 
 ## Melhoria contínua
 
-O App não se limita ao que já foi lido no acervo. Cada ciclo compara uso real, perguntas sem resposta e práticas de mercado, e propõe melhoria. A proposta entra na fila editorial ou no backlog de produto. Publicação de regra continua humana.
+O App não se limita ao que já foi lido no acervo. Cada pergunta vira episódio. Sim reforça a memória. Ainda não abre lacuna e tenta outra fonte. Cada ciclo compara uso real, perguntas sem resposta e práticas de mercado, e propõe melhoria. A proposta entra na fila editorial ou no backlog de produto. Publicação de regra continua humana.
 
 ## O que fica de fora
 

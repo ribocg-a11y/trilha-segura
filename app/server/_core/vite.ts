@@ -4,9 +4,17 @@ import { type Server } from "http";
 import { nanoid } from "nanoid";
 import path from "path";
 import { createServer as createViteServer } from "vite";
-import viteConfig from "../../vite.config";
+import viteConfigExport from "../../vite.config";
+
+async function resolveViteConfig() {
+  if (typeof viteConfigExport === "function") {
+    return viteConfigExport({ command: "serve", mode: "development" });
+  }
+  return viteConfigExport;
+}
 
 export async function setupVite(app: Express, server: Server) {
+  const viteConfig = await resolveViteConfig();
   const serverOptions = {
     middlewareMode: true,
     hmr: { server },

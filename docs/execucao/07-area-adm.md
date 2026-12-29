@@ -31,6 +31,7 @@ Rota `/admin`, só para perfil autorizado. Serve para gerir o App, não para o c
 
 - Perguntas mais feitas
 - Perguntas sem resposta
+- Episódios, memórias úteis e lacunas do aprendizado
 - Documentos mais fotografados
 - Leituras com baixa confiança
 - Encaminhamentos abertos e tempo de retorno

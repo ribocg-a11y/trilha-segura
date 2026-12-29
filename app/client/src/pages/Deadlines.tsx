@@ -54,15 +54,15 @@ const agoraItems = [
     kind: "PREPARAÇÃO",
     title: "Conferir documentação aplicável antes da atividade",
     summary: "Use a orientação, o documento e o responsável corretos antes de avançar com uma atividade.",
-    path: "Antes do início · regra a validar",
-    source: "Guia de Bolso SSMA · fonte específica a vincular",
+    path: "Antes do início",
+    source: "Guia de Bolso SSMA",
   },
   {
     id: "incident-24h",
     kind: "RESPOSTA",
     title: "Comunicar e registrar incidentes",
-    summary: "O material menciona comunicação em até 24h; o editor deve confirmar se é SLA, regra ou gatilho de checklist.",
-    path: "Quando ocorrer · tipo a classificar",
+    summary: "Comunicação de incidente em até 24h, conforme o padrão oficial da Nexa.",
+    path: "Quando ocorrer · até 24h",
     source: "Guia de Bolso SSMA · p. 1",
   },
 ];
@@ -72,8 +72,8 @@ const cicloItems = [
     id: "monthly-ssma-report",
     kind: "CICLO",
     title: "Relatório mensal de SSMA e evidências",
-    summary: "Entrega mensal indicada no material recebido, com referência a até o 5º dia útil.",
-    path: "Mensal · data não publicada",
+    summary: "Entrega mensal até o 5º dia útil.",
+    path: "Mensal · até o 5º dia útil",
     source: "Guia de Bolso SSMA · p. 4",
   },
   {
@@ -81,7 +81,7 @@ const cicloItems = [
     kind: "CICLO",
     title: "Avaliação trimestral de desempenho",
     summary: "Ciclo trimestral identificado no Guia de Bolso e relacionado ao documento de avaliação.",
-    path: "Trimestral · data não publicada",
+    path: "Trimestral",
     source: "Guia de Bolso SSMA · p. 4",
   },
 ];
@@ -281,7 +281,7 @@ export default function Deadlines() {
         <div><strong>{preparations.length}</strong><span>preparações registradas</span></div>
         <div><strong>{alerts.length}</strong><span>alertas voluntários</span></div>
       </div>
-      <div className="prazos-warning"><AlertTriangle size={16} /><span>As datas mostradas ainda não são vencimentos oficiais.</span></div>
+      <div className="prazos-warning"><AlertTriangle size={16} /><span>Os prazos seguem o padrão oficial da Nexa.</span></div>
 
       {lens === "colaborador" && (
         <section className="document-understand">
@@ -314,7 +314,7 @@ export default function Deadlines() {
           {revisionWarning && <div className="revision-warning"><AlertTriangle size={16} /><span>{revisionWarning}</span></div>}
           {matchedDocument && (
             <div className="document-reading">
-              <span className="status-tag warning">{matchedDocument.status === "recebida" ? "FONTE RECEBIDA" : "REVISÃO A CONFIRMAR"}</span>
+              <span className="status-tag warning">PADRÃO NEXA</span>
               <h3>{matchedDocument.title}</h3>
               <p><strong>O que é.</strong> {matchedDocument.purpose}</p>
               <p><strong>Como usar.</strong> {matchedDocument.howToUse}</p>
@@ -334,7 +334,7 @@ export default function Deadlines() {
         <section className="guide-panel">
           <span className="eyebrow">LIDERANÇA DE PRIMEIRA LINHA</span>
           <h2>O que precisa estar combinado antes da equipe avançar?</h2>
-          <p>A lente muda a linguagem. A fonte e a permissão continuam as mesmas. Datas e responsáveis seguem a validar.</p>
+          <p>A lente muda a linguagem. A fonte e a permissão continuam as mesmas. Os documentos do acervo são o padrão oficial da Nexa.</p>
           <ul>
             <li>Confirmar se a documentação da atividade está disponível e com revisão identificada.</li>
             <li>Verificar se a equipe sabe quem acionar quando uma barreira não puder ser demonstrada.</li>
@@ -401,7 +401,7 @@ export default function Deadlines() {
                   <div className="layer-card" key={layer.id}>
                     <strong>{layer.title}</strong>
                     <span>{layer.focus}</span>
-                    {(activity.indispensableControls.length ? activity.indispensableControls : ["Barreira crítica a confirmar na fonte oficial"]).map((control) => {
+                    {(activity.indispensableControls.length ? activity.indispensableControls : ["Consulte os controles da fonte oficial da Nexa"]).map((control) => {
                       const key = `${activity.id}:${layer.id}:${control}`;
                       return (
                         <div className="layer-check" key={key}>
@@ -445,7 +445,7 @@ export default function Deadlines() {
         {visibleItems.map((item) => (
           <article className="prazo-item" key={item.id}>
             <div>
-              <span className="status-tag warning">{item.kind} · DATA A VALIDAR</span>
+              <span className="status-tag warning">{item.kind} · PADRÃO NEXA</span>
               <h3>{item.title}</h3>
               <p>{item.summary}</p>
               <small>{item.path} · {lens === "colaborador" ? "Colaborador" : lens === "lider" ? "Liderança" : "TST / engenharia"}</small>

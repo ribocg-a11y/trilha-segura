@@ -33,6 +33,24 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
+/** Identificação do piloto: nome e matrícula informados uma vez, sem cadastro oficial da Nexa. */
+export const pilotIdentities = mysqlTable("pilot_identities", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  registration: varchar("registration", { length: 64 }).notNull().unique(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
+});
+
+export const pilotIdentityDevices = mysqlTable("pilot_identity_devices", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  identityId: varchar("identityId", { length: 36 }).notNull(),
+  tokenHash: varchar("tokenHash", { length: 64 }).notNull().unique(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
+});
+
 const contentStatus = [
   "received",
   "pilot",
@@ -440,6 +458,36 @@ export const improvementProposals = mysqlTable("improvement_proposals", {
   title: varchar("title", { length: 255 }).notNull(),
   rationale: text("rationale").notNull(),
   marketRef: varchar("marketRef", { length: 128 }),
+  status: varchar("status", { length: 32 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const learningEpisodes = mysqlTable("learning_episodes", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  query: text("query").notNull(),
+  normalized: varchar("normalized", { length: 255 }).notNull(),
+  intent: varchar("intent", { length: 64 }),
+  answer: text("answer").notNull(),
+  source: varchar("source", { length: 255 }),
+  critiqueOk: boolean("critiqueOk").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const learningMemories = mysqlTable("learning_memories", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  query: text("query").notNull(),
+  normalized: varchar("normalized", { length: 255 }).notNull(),
+  answer: text("answer").notNull(),
+  source: varchar("source", { length: 255 }),
+  reward: int("reward").notNull(),
+  uses: int("uses").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const learningGaps = mysqlTable("learning_gaps", {
+  id: varchar("id", { length: 64 }).primaryKey(),
+  query: text("query").notNull(),
+  reason: text("reason").notNull(),
   status: varchar("status", { length: 32 }).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });

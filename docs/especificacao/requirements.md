@@ -21,6 +21,8 @@ O protótipo demonstra uma ferramenta diária para colaboradores das contratadas
 - Funcionar em celular, tablet e computador.
 - Fonte visível junto da orientação.
 - IA não inventa regra, prazo, responsável ou consequência.
+- A busca opera como IA: constituição, acervo, crítica, resposta curta e aprendizado com Sim / Ainda não.
+- O uso pode melhorar memória, fonte e lacuna. O uso não publica regra nova.
 - Baixa confiança ou conflito: declarar a lacuna e encaminhar.
 - Conteúdo recebido mostra se é fonte recebida, piloto ou pendente.
 

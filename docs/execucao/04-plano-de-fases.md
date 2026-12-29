@@ -47,12 +47,13 @@ Documentos, Sistemas, Checklists, Ajuda, Emergência, Siglas, Biblioteca, Histó
 
 ## Fase 6 — Acervo pesquisável
 
-Ingestão, índice lexical, citação obrigatória.
+Ingestão, índice lexical, citação obrigatória. O índice do piloto já responde a partir do acervo oficial.
 
 ## Fase 7 — ADM, busca híbrida e editorial
 
 - Área `/admin`
 - Acessos, uso, principais perguntas
+- Runtime de IA com constituição, crítica, memória e feedback
 - Embeddings e fila editorial
 - Publicação só com humano
 

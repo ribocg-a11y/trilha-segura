@@ -1,6 +1,6 @@
 # Acervo
 
-Originais recebidos para o piloto Vazante. Nenhum item deste catálogo está publicado como regra vigente do App.
+Documentos oficiais do padrão Nexa para o piloto Vazante. Catálogo atualizado em 29/12/2026.
 
 ## Pastas
 
@@ -11,7 +11,7 @@ Originais recebidos para o piloto Vazante. Nenhum item deste catálogo está pub
 
 - Original não se edita.
 - Nova revisão entra como arquivo novo.
-- Foto de APR no acervo é fonte a validar.
+- Foto de APR no acervo é documento oficial do padrão Nexa.
 - Foto enviada pelo usuário na consulta não entra neste acervo e não vira evidência oficial.
 - Material derivado (texto extraído, OCR, embedding) será gerado em `derivados/` e não substitui o original.
 

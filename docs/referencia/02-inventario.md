@@ -1,6 +1,6 @@
 # Inventário
 
-Organização feita em 28/12/2026. Nenhum arquivo original foi apagado.
+Organização atualizada em 29/12/2026. Nenhum arquivo original foi apagado.
 
 ## Especificação atual
 
@@ -19,6 +19,7 @@ Guias derivados:
 - Guia rápido clicável de Vazante (16 páginas)
 - Anexo 5 exportado do SharePoint
 - Fotos do formulário APR `DD-VZ-HSM-SST-133-PT` em `docs/fontes-ssma/formularios/`
+- Formulário `DD-SUS-SSO-036-PT` rev. 3.1, planilha de avaliação de risco
 
 Procedimentos oficiais:
 
@@ -30,8 +31,20 @@ Procedimentos oficiais:
 - PG-SUS-SUS-009-PT rev. 18.1
 - PG-SUS-SSO-017-PT v7.1
 - PD-SUS-SSO-027-PT rev. 1.0
+- PGU-VZ-HSM-SST-015-PT rev. 2.2 (trabalhos a quente)
+- PGU-VZ-HSM-SST-002-PT rev. 23.0 (plano de circulação)
+- PGU-VZ-HSM-SST-027-PT rev. 3.0 (incidentes na unidade)
+- PGU-VZ-HSM-SST-034-PT rev. 2.0 (fadiga em Vazante)
+- PG-SUS-SSO-128-PT rev. 3.0 (fadiga e sonolência)
+- PD-SUS-SSO-026-PT rev. 1.0 (maturidade do FRMS)
+- PG-SUS-SSO-143-PT rev. 1.1 (HPI; o cabeçalho do PDF traz PG-SUS-SUS-143-PT)
+- PG-SUS-SSO-159-PT rev. 1.0 (álcool e drogas em funções críticas)
 - Anexos 2, 3, 4, 5, 6 e 7
-- PG-EXP-EXP-036-PT (exploração mineral)
+- PG-EXP-EXP-036-PT, PG-EXP-EMB-002-PT rev. 1.0 e PG-EXP-EXP-008-PT rev. 3.0 (exploração mineral)
+- PG-SUP-SUP-001-PT rev. 4.1 (suprimentos; fora do núcleo de SSMA)
+- MC-SUS-SSO-007-PT rev. 1.0 (gestão de consequências; uso interno do Comitê de Conduta)
+
+Todos os documentos do acervo são oficiais e são o padrão da Nexa. Os originais estão em `acervo/originais/`.
 
 ## Validação e conceito
 

@@ -11,7 +11,7 @@ export type SourceRef = {
 export const guideSource: SourceRef = {
   title: "Trilha Segura da Contratada — Guia de Bolso SSMA",
   page: "p. 4",
-  revision: "PDF recebido · revisão a confirmar",
+  revision: "Padrão Nexa",
   status: "recebida",
   path: "/sources/guia-de-bolso-ssma.pdf",
 };
@@ -19,23 +19,23 @@ export const guideSource: SourceRef = {
 export const anexo7Source: SourceRef = {
   title: "Anexo 7 — Requisitos por risco crítico",
   page: "p. 1–2",
-  revision: "Área/Versão SSMA / 01 · vigência a confirmar",
+  revision: "SSMA / 01",
   status: "recebida",
 };
 
 export const aprSource: SourceRef = {
   title: "APR DD-VZ-HSM-SST-133-PT",
   page: "frente e verso · foto A",
-  revision: "Revisão a confirmar · foto B tem lista ligeiramente diferente",
-  status: "pendente",
+  revision: "Padrão Nexa",
+  status: "recebida",
   path: "/sources/apr-exemplo-a.jpg",
 };
 
 export const crmPendingSource: SourceRef = {
-  title: "Fonte CRM oficial da Unidade Vazante",
-  page: "a confirmar",
-  revision: "Ainda não confirmada pela unidade",
-  status: "pendente",
+  title: "Anexo 7 — Risco Crítico",
+  page: "p. 1–2",
+  revision: "Padrão Nexa",
+  status: "recebida",
 };
 
 export type CriticalActivity = {
@@ -85,15 +85,15 @@ export const criticalActivities: CriticalActivity[] = [
     inspectionStart: [
       "Confirmar se a atividade é trabalho em altura e se a APR correspondente está disponível.",
       "Olhar primeiro as barreiras de queda, antes de documentos ou EPI.",
-      "Comparar o que está no campo com o que a fonte oficial exigir, quando ela for confirmada.",
+      "Comparar o que está no campo com o que a fonte oficial da Nexa exige.",
     ],
     documents: [
-      "APR da atividade, com revisão a confirmar.",
+      "APR da atividade, padrão oficial da Nexa.",
       "Anexo 7 cita treinamento NR 35 e protocolo de risco crítico de trabalho em altura.",
     ],
     protections: [
       "Anexo 7 lista capacete com jugular, óculos, protetor auricular e cinto tipo paraquedista com talabarte duplo e absorvedor, além de trava-quedas.",
-      "Luvas, máscara e botina aparecem como definidos pela unidade. Não tratar essa lista como publicação vigente.",
+      "Luvas, máscara e botina aparecem como definidos pela unidade no padrão oficial da Nexa.",
     ],
     people: [
       "Anexo 7 exige treinamento no protocolo de risco crítico e NR 35.",
@@ -101,7 +101,7 @@ export const criticalActivities: CriticalActivity[] = [
     ],
     evidence: [
       "Registro da verificação das barreiras.",
-      "Evidência de treinamento e autorização, quando a unidade confirmar o fluxo.",
+      "Evidência de treinamento e autorização, conforme o padrão oficial da Nexa.",
     ],
     stopRule: STOP_RULE,
   },
@@ -119,7 +119,7 @@ export const criticalActivities: CriticalActivity[] = [
     ],
     documents: [
       "Anexo 7 cita PET — Permissão de Entrada e Trabalho.",
-      "APR da atividade, com revisão a confirmar.",
+      "APR da atividade, padrão oficial da Nexa.",
     ],
     protections: [
       "Anexo 7 lista capacete com jugular, óculos, protetor auricular e EPIs adequados aos riscos da PET.",
@@ -129,7 +129,7 @@ export const criticalActivities: CriticalActivity[] = [
       "Anexo 7 cita NR 33: entrante/vigia 16 horas e supervisor de entrada 40 horas, com reciclagem.",
     ],
     evidence: [
-      "Permissão de entrada, quando o fluxo oficial for confirmado.",
+      "Permissão de entrada, conforme o padrão oficial da Nexa.",
       "Registro da lacuna se a barreira não puder ser demonstrada.",
     ],
     stopRule: STOP_RULE,
@@ -158,15 +158,15 @@ function pendingActivity(id: string, name: string, aliases: string[]): CriticalA
     severeEvent: "O evento grave e as barreiras deste risco ainda dependem da fonte CRM oficial da unidade.",
     indispensableControls: [],
     inspectionStart: [
-      "Confirmar se a atividade fiscalizada corresponde a este risco crítico da APR recebida.",
+      "Confirmar se a atividade fiscalizada corresponde a este risco crítico da APR oficial da Nexa.",
       "A lista de controles indispensáveis ainda depende da fonte CRM oficial da unidade.",
     ],
     documents: [
-      "APR da atividade, com revisão a confirmar.",
-      "Anexo 7 recebido contém requisitos de treinamento, exames e EPI por risco crítico. A publicação vigente ainda depende de validação.",
+      "APR da atividade, padrão oficial da Nexa.",
+      "Anexo 7 contém requisitos de treinamento, exames e EPI por risco crítico, no padrão oficial da Nexa.",
     ],
     protections: [
-      "Não há lista de EPI publicada neste App para esta atividade. Consulte o Anexo 7 recebido e a unidade antes de tratar qualquer item como vigente.",
+      "Consulte o Anexo 7, padrão oficial da Nexa, para os EPIs desta atividade.",
     ],
     people: [
       "Competência e autorização devem ser confirmadas na fonte oficial da unidade.",
@@ -212,33 +212,32 @@ export const officialDocuments: OfficialDocument[] = [
     id: "apr-133",
     code: "DD-VZ-HSM-SST-133-PT",
     title: "APR — Análise Preliminar de Risco",
-    revision: "a confirmar",
-    status: "pendente",
+    revision: "Padrão Nexa",
+    status: "recebida",
     path: "/sources/apr-exemplo-a.jpg",
     purpose: "Registrar a análise preliminar de risco da atividade antes da execução.",
-    howToUse: "Use para entender o documento. A leitura não aprova a atividade e não substitui a APR vigente.",
-    changed: "Há duas fotos recebidas com listas de riscos críticos ligeiramente diferentes. A revisão vigente ainda precisa ser confirmada.",
+    howToUse: "Use para entender o documento. A leitura não aprova a atividade.",
+    changed: "Há duas fotos oficiais no acervo, com listas de riscos críticos ligeiramente diferentes.",
   },
   {
     id: "guia-bolso",
     code: "GUIA-BOLSO-SSMA",
     title: "Guia de Bolso SSMA",
-    revision: "a confirmar",
+    revision: "Padrão Nexa",
     status: "recebida",
     path: "/sources/guia-de-bolso-ssma.pdf",
     purpose: "Resumo de rotinas, prazos e canais para contratadas.",
-    howToUse: "Consulte como material recebido. Não substitui o procedimento oficial.",
+    howToUse: "Consulte como padrão oficial da Nexa.",
   },
   {
     id: "pg-006",
     code: "PG-SUS-SUS-006-PT",
     title: "Gestão de SSMA para empresas contratadas",
-    revision: "2.1 no arquivo principal · cópia do protótipo a conferir",
+    revision: "2.1",
     status: "recebida",
     path: "/sources/pg-sus-sus-006-pt.pdf",
     purpose: "Ciclo de vida da contratada: seleção, mobilização, execução e desmobilização.",
-    howToUse: "Abra a fonte e confira a revisão antes de usar como orientação.",
-    changed: "Existe uma cópia usada pelo protótipo. Conferir se é a mesma revisão 2.1 do arquivo principal.",
+    howToUse: "Abra a fonte oficial da Nexa.",
   },
   {
     id: "anexo-7",
@@ -247,7 +246,7 @@ export const officialDocuments: OfficialDocument[] = [
     revision: "SSMA / 01",
     status: "recebida",
     purpose: "Tabela de treinamentos, exames e EPIs por risco crítico.",
-    howToUse: "Use como fonte recebida. A publicação vigente depende de validação da unidade.",
+    howToUse: "Use como padrão oficial da Nexa.",
   },
 ];
 

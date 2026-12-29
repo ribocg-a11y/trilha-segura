@@ -17,7 +17,7 @@ export default function Emergency() {
       <section className="prazos-hero">
         <span className="eyebrow">EMERGÊNCIA VAZANTE</span>
         <h1>Use o canal oficial da situação</h1>
-        <p>Números internos só entram depois da validação formal. O PAE recebido confirma Canal 02, sirenes e teste às quartas 07h05. Os números públicos abaixo ainda devem ser revisados localmente.</p>
+        <p>Números internos só entram depois da validação formal. O PAE oficial da Nexa confirma Canal 02, sirenes e teste às quartas 07h05.</p>
       </section>
       <div className="support-list">
         {emergencyChannels.map((channel) => (

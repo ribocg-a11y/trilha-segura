@@ -14,7 +14,8 @@
     "db:migrate": "drizzle-kit migrate",
     "dev:static": "vite --host 0.0.0.0 --port ${PORT:-3000} --strictPort",
     "build:static": "vite build",
-    "build:pages": "vite build --mode pages"
+    "build:pages": "node scripts/build-acervo-index.mjs && vite build --mode pages",
+    "index:acervo": "node scripts/build-acervo-index.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",
@@ -104,6 +105,7 @@
     "autoprefixer": "^10.7.1",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
+    "pdf-parse": "1.1.1",
     "pnpm": "10.18.0",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
