@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   Bell,
+  CalendarClock,
   CalendarDays,
   CheckCircle2,
   ChevronRight,
@@ -11,9 +12,14 @@ import {
   FileText,
   Filter,
   Flag,
+  Home as HomeIcon,
+  LayoutGrid,
+  LifeBuoy,
   List,
   MapPin,
   RefreshCw,
+  Search,
+  Settings2,
   ShieldCheck,
   SlidersHorizontal,
   UsersRound,
@@ -154,12 +160,23 @@ export default function Calendar() {
     toast.success("Calendário sincronizado", { description: "Alterações locais enviadas sem duplicar operações." });
   }
 
+  const sideMenu = [
+    { href: "/", label: "Início", icon: HomeIcon },
+    { href: "/buscar", label: "Buscar", icon: Search },
+    { href: "/calendario", label: "Calendário Vazante", icon: CalendarDays },
+    { href: "/prazos", label: "Prazos e rotinas", icon: CalendarClock },
+    { href: "/documentos", label: "Documentos", icon: FileText },
+    { href: "/sistemas", label: "Sistemas e acessos", icon: Settings2 },
+    { href: "/checklists", label: "Checklists", icon: LayoutGrid },
+    { href: "/ajuda", label: "Ajuda e contatos", icon: LifeBuoy },
+  ];
+
   const navigation = [
-    { label: "Início", href: "/" },
-    { label: "Buscar", href: "/buscar" },
-    { label: "Calendário", href: "/calendario" },
-    { label: "Prazos", href: "/prazos" },
-    { label: "Mais", href: "/" },
+    { label: "Início", href: "/", icon: HomeIcon },
+    { label: "Buscar", href: "/buscar", icon: Search },
+    { label: "Calendário", href: "/calendario", icon: CalendarDays },
+    { label: "Prazos", href: "/prazos", icon: CalendarClock },
+    { label: "Mais", href: "/", icon: LayoutGrid },
   ];
 
   function renderEventCard(event: CalendarEvent) {
@@ -208,14 +225,11 @@ export default function Calendar() {
         <aside className="calendar-sidebar">
           <div className="calendar-side-intro"><span>TRILHA SEGURA</span><h2>O movimento da unidade, em um só caminho.</h2><div className="trail-line"><i /><i /><i /><i /><i /></div></div>
           <nav className="calendar-side-nav">
-            <Link href="/">Início</Link>
-            <Link href="/buscar">Buscar</Link>
-            <Link className="active" href="/calendario"><CalendarDays size={17} /> Calendário Vazante</Link>
-            <Link href="/prazos">Prazos e rotinas</Link>
-            <Link href="/documentos">Documentos</Link>
-            <Link href="/sistemas">Sistemas e acessos</Link>
-            <Link href="/checklists">Checklists</Link>
-            <Link href="/ajuda">Ajuda e contatos</Link>
+            {sideMenu.map((item) => (
+              <Link key={item.label} className={item.href === "/calendario" ? "active" : ""} href={item.href}>
+                <item.icon size={17} /> {item.label}
+              </Link>
+            ))}
           </nav>
           <div className="calendar-sidebar-note"><ShieldCheck size={16} /><span>Os documentos do acervo são o padrão oficial da Nexa.</span></div>
         </aside>
@@ -305,7 +319,7 @@ export default function Calendar() {
         </main>
       </div>
 
-      <nav className="calendar-mobile-nav">{navigation.map((item) => <Link key={item.label} className={item.label === "Calendário" ? "active" : ""} href={item.href}>{item.label === "Calendário" ? <CalendarDays size={18} /> : item.label === "Início" ? <CalendarDays size={18} /> : item.label === "Buscar" ? <SlidersHorizontal size={18} /> : item.label === "Prazos" ? <Flag size={18} /> : <UsersRound size={18} />}<span>{item.label}</span></Link>)}</nav>
+      <nav className="calendar-mobile-nav">{navigation.map((item) => <Link key={item.label} className={item.label === "Calendário" ? "active" : ""} href={item.href}><item.icon size={18} /><span>{item.label}</span></Link>)}</nav>
 
       {selectedEvent && (
         <div className="calendar-modal-backdrop" role="presentation" onClick={() => setSelectedEvent(null)}>
