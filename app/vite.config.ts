@@ -170,7 +170,8 @@ function vitePluginPublicPlatformConfig(): Plugin {
 
 const plugins = [vitePluginPublicPlatformConfig(), react(), tailwindcss(), jsxLocPlugin(), vitePluginManusDebugCollector()];
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === "pages" ? "/trilha-segura/" : "/",
   plugins,
   resolve: {
     alias: {
@@ -204,4 +205,4 @@ export default defineConfig({
       deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "**/.*", "**/.manus-logs/**"],
     },
   },
-});
+}));

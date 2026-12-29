@@ -1,15 +1,16 @@
 const CACHE = "trilha-segura-offline-v1";
+const BASE = self.registration.scope;
 const PRECACHE = [
-  "/",
-  "/prazos",
-  "/documentos",
-  "/admin",
-  "/offline-pack.json",
-  "/sources/guia-de-bolso-ssma.pdf",
-  "/sources/pg-sus-sus-006-pt.pdf",
-  "/sources/apr-exemplo-a.jpg",
-  "/trilha-segura-mark.svg",
-];
+  "",
+  "prazos",
+  "documentos",
+  "admin",
+  "offline-pack.json",
+  "sources/guia-de-bolso-ssma.pdf",
+  "sources/pg-sus-sus-006-pt.pdf",
+  "sources/apr-exemplo-a.jpg",
+  "trilha-segura-mark.svg",
+].map((path) => new URL(path, BASE).href);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -31,7 +32,7 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE).then((cache) => cache.put(event.request, copy));
           return response;
         })
-        .catch(() => cached || caches.match("/"));
+        .catch(() => cached || caches.match(BASE));
       return cached || fetched;
     }),
   );

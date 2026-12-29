@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { readAdminSnapshot, type AccessLocationRecord } from "@/lib/local-store";
 import { criticalActivities, officialDocuments } from "@/lib/pilot-data";
+import { assetUrl } from "@/lib/asset-url";
 
 function formatCoord(value?: number) {
   return typeof value === "number" ? value.toFixed(5) : "—";
@@ -19,7 +20,7 @@ export default function Admin() {
   const captured = locations.filter((item) => item.status === "capturada");
 
   useEffect(() => {
-    fetch("/api/usage/locations")
+    fetch(assetUrl("/api/usage/locations"))
       .then((response) => response.json())
       .then((payload: { items?: AccessLocationRecord[] }) => {
         if (payload.items?.length) setLocations(payload.items);

@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import { Link } from "wouter";
 import AppShell from "@/components/AppShell";
+import { assetUrl } from "@/lib/asset-url";
 import ClarifyCard from "@/components/ClarifyCard";
 import OfficialQr from "@/components/OfficialQr";
 import { applyChoice, applyExplanation, startDialogue, type DialogueState, type DialogueStep } from "@/lib/clarify";
@@ -171,7 +172,7 @@ export default function Deadlines() {
   }
 
   async function useAprExample() {
-    const response = await fetch("/sources/apr-exemplo-a.jpg");
+    const response = await fetch(assetUrl("/sources/apr-exemplo-a.jpg"));
     const blob = await response.blob();
     const file = new File([blob], "APR-DD-VZ-HSM-SST-133-PT.jpg", { type: "image/jpeg" });
     setTypedIdentity("DD-VZ-HSM-SST-133-PT");
@@ -241,7 +242,7 @@ export default function Deadlines() {
   }
 
   async function saveOfflinePack() {
-    const response = await fetch("/offline-pack.json");
+    const response = await fetch(assetUrl("/offline-pack.json"));
     const pack = await response.json();
     localStorage.setItem("trilha-offline-pack", JSON.stringify(pack));
     setOfflinePack(true);

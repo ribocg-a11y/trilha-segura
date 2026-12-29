@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Trilha Segura</title>
+    <script>
+      const base = "/trilha-segura";
+      const path = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) || "/" : location.pathname;
+      sessionStorage.setItem("trilha-spa-redirect", path + location.search + location.hash);
+      location.replace(base + "/");
+    </script>
+  </head>
+  <body></body>
+</html>

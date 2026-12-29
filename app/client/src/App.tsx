@@ -3,7 +3,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { Route, Switch, useLocation } from "wouter";
+import { Route, Router, Switch, useLocation } from "wouter";
+import { routerBase } from "@/lib/asset-url";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { loginErrorMessage } from "./const";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -28,7 +29,7 @@ import Profile from "./pages/Profile";
 import Editor from "./pages/Editor";
 import Admin from "./pages/Admin";
 
-function Router() {
+function AppRouter() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
@@ -74,7 +75,9 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <LocationAccess />
-          <Router />
+          <Router base={routerBase()}>
+            <AppRouter />
+          </Router>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

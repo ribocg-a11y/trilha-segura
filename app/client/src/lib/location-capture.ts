@@ -1,4 +1,5 @@
 import { saveAccessLocation, type AccessLocationRecord } from "@/lib/local-store";
+import { assetUrl } from "@/lib/asset-url";
 
 const CONSENT_KEY = "trilha-location-consent";
 const SESSION_KEY = "trilha-location-session";
@@ -26,7 +27,7 @@ function sessionId() {
 async function persist(record: AccessLocationRecord) {
   saveAccessLocation(record);
   try {
-    await fetch("/api/usage/location", {
+    await fetch(assetUrl("/api/usage/location"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(record),

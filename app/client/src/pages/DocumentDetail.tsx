@@ -3,6 +3,7 @@ import { Link, useRoute } from "wouter";
 import AppShell from "@/components/AppShell";
 import OfficialQr from "@/components/OfficialQr";
 import { officialDocuments } from "@/lib/pilot-data";
+import { assetUrl, routerBase } from "@/lib/asset-url";
 
 export default function DocumentDetail() {
   const [, params] = useRoute("/documentos/:documentId");
@@ -28,8 +29,8 @@ export default function DocumentDetail() {
       {document.changed && <div className="changed-box"><strong>O que mudou</strong><span>{document.changed}</span></div>}
       <div className="document-reading">
         <p><strong>Como usar.</strong> {document.howToUse}</p>
-        {document.path && <a className="text-button source-link" href={document.path} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Abrir arquivo recebido</a>}
-        <OfficialQr value={`${window.location.origin}/documentos/${document.id}`} label={`${document.code} · revisão ${document.revision}`} />
+        {document.path && <a className="text-button source-link" href={assetUrl(document.path)} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Abrir arquivo recebido</a>}
+        <OfficialQr value={`${window.location.origin}${routerBase()}/documentos/${document.id}`} label={`${document.code} · revisão ${document.revision}`} />
       </div>
     </AppShell>
   );

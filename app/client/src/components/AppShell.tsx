@@ -1,6 +1,7 @@
 import { CalendarClock, CalendarDays, FileText, Home as HomeIcon, LayoutGrid, LifeBuoy, Menu, Search, Settings2, ShieldCheck, UsersRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
+import { assetUrl } from "@/lib/asset-url";
 
 const menu = [
   { href: "/", label: "Início", icon: HomeIcon },
@@ -32,7 +33,7 @@ export default function AppShell({
     <div className="app-shell">
       <header className="topbar">
         <Link href="/" className="brand">
-          <div className="brand-mark"><img src="/trilha-segura-mark.svg" alt="" /></div>
+          <div className="brand-mark"><img src={assetUrl("/trilha-segura-mark.svg")} alt="" /></div>
           <div><strong>Trilha Segura</strong><span>CONTRATADAS NEXA</span></div>
         </Link>
         <div className="location"><span className="eyebrow">{eyebrow}</span><strong>{title}</strong></div>
