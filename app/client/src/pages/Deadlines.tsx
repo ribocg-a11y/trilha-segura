@@ -1,0 +1,471 @@
+import { useMemo, useRef, useState } from "react";
+import {
+  AlertTriangle,
+  Bell,
+  BookOpen,
+  Camera,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardCheck,
+  CloudOff,
+  FileText,
+  Mic,
+  ShieldAlert,
+  UsersRound,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Link } from "wouter";
+import AppShell from "@/components/AppShell";
+import ClarifyCard from "@/components/ClarifyCard";
+import OfficialQr from "@/components/OfficialQr";
+import { applyChoice, applyExplanation, startDialogue, type DialogueState, type DialogueStep } from "@/lib/clarify";
+import { extractRevisionHint, readDocumentText } from "@/lib/document-ocr";
+import {
+  readAdminSnapshot,
+  readAlerts,
+  readPreparations,
+  recordUsage,
+  saveEscalation,
+  savePhotoReading,
+  saveVerification,
+  toggleAlert,
+  togglePreparation,
+} from "@/lib/local-store";
+import { assessPhotoQuality, type PhotoQuality } from "@/lib/photo-quality";
+import {
+  VERIFICATION_LAYERS,
+  criticalActivities,
+  findActivity,
+  findDocument,
+  officialDocuments,
+  type CriticalActivity,
+  type OfficialDocument,
+} from "@/lib/pilot-data";
+import { listenOnce } from "@/lib/voice";
+
+type Lens = "colaborador" | "lider" | "tecnico";
+type Tab = "agora" | "ciclos" | "acoes";
+type Topic = "inspecao" | "documentos" | "epis" | "pessoas" | "evidencias" | "parada";
+
+const agoraItems = [
+  {
+    id: "docs-before-activity",
+    kind: "PREPARAÇÃO",
+    title: "Conferir documentação aplicável antes da atividade",
+    summary: "Use a orientação, o documento e o responsável corretos antes de avançar com uma atividade.",
+    path: "Antes do início · regra a validar",
+    source: "Guia de Bolso SSMA · fonte específica a vincular",
+  },
+  {
+    id: "incident-24h",
+    kind: "RESPOSTA",
+    title: "Comunicar e registrar incidentes",
+    summary: "O material menciona comunicação em até 24h; o editor deve confirmar se é SLA, regra ou gatilho de checklist.",
+    path: "Quando ocorrer · tipo a classificar",
+    source: "Guia de Bolso SSMA · p. 1",
+  },
+];
+
+const cicloItems = [
+  {
+    id: "monthly-ssma-report",
+    kind: "CICLO",
+    title: "Relatório mensal de SSMA e evidências",
+    summary: "Entrega mensal indicada no material recebido, com referência a até o 5º dia útil.",
+    path: "Mensal · data não publicada",
+    source: "Guia de Bolso SSMA · p. 4",
+  },
+  {
+    id: "quarterly-performance-review",
+    kind: "CICLO",
+    title: "Avaliação trimestral de desempenho",
+    summary: "Ciclo trimestral identificado no Guia de Bolso e relacionado ao documento de avaliação.",
+    path: "Trimestral · data não publicada",
+    source: "Guia de Bolso SSMA · p. 4",
+  },
+];
+
+const topicLabels: Record<Topic, string> = {
+  inspecao: "Por onde começar a inspeção",
+  documentos: "Documentos e referências",
+  epis: "EPIs e proteções",
+  pessoas: "Pessoas e competência",
+  evidencias: "Evidências a coletar",
+  parada: "Critério de parada",
+};
+
+export default function Deadlines() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [lens, setLens] = useState<Lens>("colaborador");
+  const [tab, setTab] = useState<Tab>("agora");
+  const [preparations, setPreparations] = useState(readPreparations);
+  const [alerts, setAlerts] = useState(readAlerts);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [quality, setQuality] = useState<PhotoQuality | null>(null);
+  const [ocrText, setOcrText] = useState("");
+  const [reading, setReading] = useState(false);
+  const [typedIdentity, setTypedIdentity] = useState("");
+  const [typedRevision, setTypedRevision] = useState("");
+  const [matchedDocument, setMatchedDocument] = useState<OfficialDocument | null>(null);
+  const [activityQuery, setActivityQuery] = useState("");
+  const [activity, setActivity] = useState<CriticalActivity | null>(null);
+  const [dialogue, setDialogue] = useState<DialogueState | null>(null);
+  const [dialogueStep, setDialogueStep] = useState<DialogueStep | null>(null);
+  const [openTopic, setOpenTopic] = useState<Topic | null>(null);
+  const [fieldQuestion, setFieldQuestion] = useState("");
+  const [offlinePack, setOfflinePack] = useState(false);
+  const [layerChecks, setLayerChecks] = useState<Record<string, string>>(() => readAdminSnapshot().verifications);
+
+  const visibleItems = tab === "agora" ? agoraItems : tab === "ciclos" ? cicloItems : [...agoraItems, ...cicloItems].filter((item) => preparations.includes(item.id) || alerts.includes(item.id));
+  const revisionWarning = useMemo(() => {
+    if (!matchedDocument || !typedRevision.trim()) return null;
+    if (matchedDocument.revision.toLowerCase().includes(typedRevision.trim().toLowerCase())) return null;
+    return `A revisão lida (${typedRevision.trim()}) é diferente da revisão registrada no acervo (${matchedDocument.revision}). Use a versão oficial e confirme com a unidade.`;
+  }, [matchedDocument, typedRevision]);
+
+  function changeLens(next: Lens) {
+    setLens(next);
+    recordUsage("lente", next);
+  }
+
+  async function handleFile(file: File) {
+    setReading(true);
+    setMatchedDocument(null);
+    setOcrText("");
+    setPhotoUrl(URL.createObjectURL(file));
+    const photoQuality = await assessPhotoQuality(file);
+    setQuality(photoQuality);
+    if (!photoQuality.ok) {
+      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, lowConfidence: true });
+      setReading(false);
+      toast(photoQuality.label, { description: photoQuality.detail });
+      return;
+    }
+    try {
+      const text = await readDocumentText(file);
+      setOcrText(text);
+      const revision = extractRevisionHint(text);
+      if (revision) setTypedRevision(revision);
+      const document = findDocument(text) ?? findDocument(file.name);
+      const foundActivity = findActivity(text);
+      if (document) {
+        setMatchedDocument(document);
+        setTypedIdentity(document.code);
+      }
+      if (foundActivity && lens === "tecnico") setActivity(foundActivity);
+      savePhotoReading({
+        fileName: file.name,
+        quality: photoQuality.label,
+        matchedCode: document?.code ?? null,
+        lowConfidence: !document,
+      });
+      if (!document) {
+        toast("Documento ainda não identificado", { description: "Confirme o código ou o título que você lê na foto. Se não estiver no acervo, encaminhe a lacuna." });
+      }
+    } catch {
+      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, lowConfidence: true });
+      toast("Leitura automática indisponível", { description: "Digite o código ou o título que você consegue ler no documento." });
+    } finally {
+      setReading(false);
+    }
+  }
+
+  async function useAprExample() {
+    const response = await fetch("/sources/apr-exemplo-a.jpg");
+    const blob = await response.blob();
+    const file = new File([blob], "APR-DD-VZ-HSM-SST-133-PT.jpg", { type: "image/jpeg" });
+    setTypedIdentity("DD-VZ-HSM-SST-133-PT");
+    await handleFile(file);
+    setMatchedDocument(officialDocuments[0]);
+  }
+
+  function confirmIdentity() {
+    const document = findDocument(typedIdentity);
+    setMatchedDocument(document);
+    if (!document) {
+      const escalation = saveEscalation(`Documento não encontrado no acervo: ${typedIdentity || "sem código"}`);
+      toast("Lacuna registrada", { description: `${escalation.owner}. ${escalation.returnDeadline}.` });
+      return;
+    }
+    recordUsage("documento", document.code);
+  }
+
+  function finishActivity(text: string) {
+    const found = findActivity(text);
+    setActivity(found);
+    setOpenTopic(null);
+    recordUsage("atividade", text);
+    if (!found && !/solda|oxicorte|esmerilh|quente|macarico|maçarico/i.test(text)) {
+      const escalation = saveEscalation(`Atividade sem catálogo confirmado: ${text}`);
+      toast("Atividade ainda sem briefing publicado", { description: `${escalation.owner}. ${escalation.returnDeadline}.` });
+    }
+  }
+
+  function searchActivity() {
+    const started = startDialogue(activityQuery);
+    setDialogue(started.state);
+    setDialogueStep(started.step);
+    setActivity(null);
+    if (started.step.kind === "ready") finishActivity(started.state.text);
+  }
+
+  function chooseClarify(slot: string, value: string) {
+    if (!dialogue) return;
+    const next = applyChoice(dialogue, slot, value);
+    setDialogue(next.state);
+    setDialogueStep(next.step);
+    if (next.step.kind === "ready") finishActivity(next.state.text);
+  }
+
+  function explainClarify(text: string) {
+    if (!dialogue) return;
+    const next = applyExplanation(dialogue, text);
+    setDialogue(next.state);
+    setDialogueStep(next.step);
+    if (next.step.kind === "ready") finishActivity(next.state.text);
+  }
+
+  function askByVoice(setter: (value: string) => void) {
+    listenOnce(
+      (text) => {
+        setter(text);
+        recordUsage("voz", text);
+      },
+      (message) => toast(message),
+    );
+  }
+
+  function escalate(question: string) {
+    const escalation = saveEscalation(question);
+    toast.success("Encaminhamento registrado", { description: `${escalation.owner}. ${escalation.returnDeadline}.` });
+  }
+
+  async function saveOfflinePack() {
+    const response = await fetch("/offline-pack.json");
+    const pack = await response.json();
+    localStorage.setItem("trilha-offline-pack", JSON.stringify(pack));
+    setOfflinePack(true);
+    recordUsage("offline", "pacote salvo");
+    toast.success("Pacote offline salvo neste dispositivo", { description: "Controles, emergência e documentos obrigatórios ficam disponíveis sem conexão." });
+  }
+
+  function markLayer(layerId: string, control: string, value: string) {
+    const key = `${activity?.id ?? "geral"}:${layerId}:${control}`;
+    saveVerification(key, value);
+    setLayerChecks((current) => ({ ...current, [key]: value }));
+  }
+
+  return (
+    <AppShell eyebrow="ROTINAS DA UNIDADE" title="Vazante · Contratadas" active="Prazos e rotinas">
+      <section className="prazos-hero">
+        <span className="eyebrow">PRAZOS E ROTINAS · VISÃO OPERACIONAL</span>
+        <h1>O que eu preciso fazer agora?</h1>
+        <p>Orientação curta, próximo passo e canal certo para não parar a atividade por falta de informação.</p>
+      </section>
+
+      <section className="lens-card">
+        <div>
+          <span className="eyebrow">PARA QUEM VOCÊ ESTÁ CONSULTANDO?</span>
+          <p>Troque a perspectiva sem trocar a fonte oficial.</p>
+        </div>
+        <div className="lens-switch">
+          <button className={lens === "colaborador" ? "active" : ""} onClick={() => changeLens("colaborador")}><ClipboardCheck size={15} /> Colaborador</button>
+          <button className={lens === "lider" ? "active" : ""} onClick={() => changeLens("lider")}><UsersRound size={15} /> Liderança de primeira linha</button>
+          <button className={lens === "tecnico" ? "active" : ""} onClick={() => changeLens("tecnico")}><ShieldAlert size={15} /> TST / engenharia</button>
+        </div>
+      </section>
+
+      <div className="prazos-stats">
+        <div><strong>{agoraItems.length}</strong><span>itens nesta visão</span></div>
+        <div><strong>{preparations.length}</strong><span>preparações registradas</span></div>
+        <div><strong>{alerts.length}</strong><span>alertas voluntários</span></div>
+      </div>
+      <div className="prazos-warning"><AlertTriangle size={16} /><span>As datas mostradas ainda não são vencimentos oficiais.</span></div>
+
+      {lens === "colaborador" && (
+        <section className="document-understand">
+          <div className="document-understand-head">
+            <div className="document-understand-icon"><Camera size={20} /></div>
+            <div>
+              <span className="eyebrow">ENTENDER UM DOCUMENTO</span>
+              <h2>Fotografe ou envie um documento</h2>
+              <p>Descubra rapidamente o que ele é, para que serve e quais cuidados podem estar relacionados.</p>
+            </div>
+          </div>
+          <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleFile(file); }} />
+          <button className="camera-button" onClick={() => fileRef.current?.click()}><Camera size={18} /> Usar câmera</button>
+          <button className="example-note" onClick={() => void useAprExample()}><BookOpen size={16} /> Exemplo: envie uma foto de uma APR para receber uma explicação curta e abrir os tópicos de controles, liberações, EPIs e envolvidos.</button>
+          {photoUrl && <img className="photo-preview" src={photoUrl} alt="Prévia do documento fotografado" />}
+          {quality && <div className={quality.ok ? "quality-ok" : "quality-bad"}><strong>{quality.label}</strong><span>{quality.detail}</span></div>}
+          {reading && <p className="reading-status">Lendo o documento fotografado…</p>}
+          {(photoUrl || typedIdentity) && (
+            <div className="identity-box">
+              <label>Código, título ou revisão que você lê no documento
+                <input value={typedIdentity} onChange={(event) => setTypedIdentity(event.target.value)} placeholder="Ex.: DD-VZ-HSM-SST-133-PT" />
+              </label>
+              <label>Revisão lida na foto
+                <input value={typedRevision} onChange={(event) => setTypedRevision(event.target.value)} placeholder="Se aparecer na foto" />
+              </label>
+              <button className="primary-button" onClick={confirmIdentity}>Cruzar com o acervo</button>
+              {ocrText && <small>Trecho lido: {ocrText.slice(0, 220)}{ocrText.length > 220 ? "…" : ""}</small>}
+            </div>
+          )}
+          {revisionWarning && <div className="revision-warning"><AlertTriangle size={16} /><span>{revisionWarning}</span></div>}
+          {matchedDocument && (
+            <div className="document-reading">
+              <span className="status-tag warning">{matchedDocument.status === "recebida" ? "FONTE RECEBIDA" : "REVISÃO A CONFIRMAR"}</span>
+              <h3>{matchedDocument.title}</h3>
+              <p><strong>O que é.</strong> {matchedDocument.purpose}</p>
+              <p><strong>Como usar.</strong> {matchedDocument.howToUse}</p>
+              <p><strong>O que conferir.</strong> A foto não aprova a atividade e não substitui o original vigente.</p>
+              {matchedDocument.changed && <div className="changed-box"><strong>O que mudou</strong><span>{matchedDocument.changed}</span></div>}
+              <OfficialQr value={`${window.location.origin}/documentos/${matchedDocument.id}`} label={`${matchedDocument.code} · revisão ${matchedDocument.revision}`} />
+              <div className="reading-actions">
+                <Link href={`/documentos/${matchedDocument.id}`} className="primary-button">Abrir versão oficial <ChevronRight size={15} /></Link>
+                <button className="text-button" onClick={() => escalate(`Dúvida sobre ${matchedDocument.code}`)}>Parar e procurar uma pessoa</button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {lens === "lider" && (
+        <section className="guide-panel">
+          <span className="eyebrow">LIDERANÇA DE PRIMEIRA LINHA</span>
+          <h2>O que precisa estar combinado antes da equipe avançar?</h2>
+          <p>A lente muda a linguagem. A fonte e a permissão continuam as mesmas. Datas e responsáveis seguem a validar.</p>
+          <ul>
+            <li>Confirmar se a documentação da atividade está disponível e com revisão identificada.</li>
+            <li>Verificar se a equipe sabe quem acionar quando uma barreira não puder ser demonstrada.</li>
+            <li>Acompanhar o ciclo de SSMA sem tratar a data do material como vencimento oficial.</li>
+          </ul>
+          <div className="field-ask">
+            <input value={fieldQuestion} onChange={(event) => setFieldQuestion(event.target.value)} placeholder="Pergunte sobre a rotina da equipe" />
+            <button onClick={() => askByVoice(setFieldQuestion)} aria-label="Perguntar por voz"><Mic size={16} /></button>
+            <button className="primary-button" onClick={() => fieldQuestion && escalate(fieldQuestion)}>Encaminhar</button>
+          </div>
+        </section>
+      )}
+
+      {lens === "tecnico" && (
+        <section className="guide-panel">
+          <span className="eyebrow">GUIA DE ACOMPANHAMENTO TÉCNICO</span>
+          <h2>Que trabalho você está fiscalizando?</h2>
+          <p>Digite a atividade. O briefing começa pelos controles indispensáveis. A foto e o guia não aprovam a tarefa.</p>
+          <div className="field-ask">
+            <input value={activityQuery} onChange={(event) => setActivityQuery(event.target.value)} placeholder="Ex.: trabalho em altura ou espaço confinado" />
+            <button onClick={() => askByVoice(setActivityQuery)} aria-label="Ditar atividade"><Mic size={16} /></button>
+            <button className="primary-button" onClick={searchActivity}>Montar briefing</button>
+          </div>
+          <div className="activity-chips">
+            {criticalActivities.slice(0, 6).map((item) => <button key={item.id} onClick={() => { setActivityQuery(item.name); setDialogue(null); setDialogueStep(null); setActivity(item); }}>{item.name}</button>)}
+            <button onClick={() => { setActivityQuery("solda"); setActivity(null); }}>solda</button>
+          </div>
+          {dialogueStep && dialogueStep.kind !== "ready" && <ClarifyCard step={dialogueStep} onChoose={chooseClarify} onExplain={explainClarify} onReset={() => { setDialogue(null); setDialogueStep(null); setActivity(null); }} />}
+          {dialogueStep?.kind === "ready" && (
+            <div className="crm-briefing">
+              <div className="understood-strip">{dialogueStep.understood.map((item) => <span key={item}>{item}</span>)}</div>
+              <div className="crm-block">
+                <span className="eyebrow">ORIENTAÇÃO APÓS ESCLARECER</span>
+                <h3>{dialogueStep.answer.answer}</h3>
+                <ul>{dialogueStep.answer.checks.map((item) => <li key={item}>{item}</li>)}</ul>
+                <small>{dialogueStep.answer.source.title} · {dialogueStep.answer.source.revision}</small>
+              </div>
+            </div>
+          )}
+          {activity && (
+            <div className="crm-briefing">
+              <div className="crm-block">
+                <span className="eyebrow">1 · CONTROLES INDISPENSÁVEIS — CRM</span>
+                <h3>{activity.name}</h3>
+                <p>{activity.crmReady ? "Controles vinculados à fonte confirmada." : "Conteúdo demonstrativo. A fonte CRM oficial da unidade ainda não foi confirmada."}</p>
+                {activity.indispensableControls.length > 0 ? (
+                  <ol>{activity.indispensableControls.map((control) => <li key={control}>{control}</li>)}</ol>
+                ) : (
+                  <p>A lista de controles indispensáveis desta atividade ainda não pode ser publicada. Não complete a lacuna por inferência.</p>
+                )}
+                <small>{activity.source.title} · {activity.source.revision}</small>
+              </div>
+              <div className="crm-block">
+                <span className="eyebrow">2 · EVENTO GRAVE</span>
+                <p>{activity.severeEvent}</p>
+              </div>
+              <div className="crm-block stop">
+                <span className="eyebrow">3 · REGRA DE OURO</span>
+                <p>{activity.stopRule}</p>
+              </div>
+              <div className="crm-block">
+                <span className="eyebrow">4 · VERIFICAÇÃO EM TRÊS CAMADAS</span>
+                {VERIFICATION_LAYERS.map((layer) => (
+                  <div className="layer-card" key={layer.id}>
+                    <strong>{layer.title}</strong>
+                    <span>{layer.focus}</span>
+                    {(activity.indispensableControls.length ? activity.indispensableControls : ["Barreira crítica a confirmar na fonte oficial"]).map((control) => {
+                      const key = `${activity.id}:${layer.id}:${control}`;
+                      return (
+                        <div className="layer-check" key={key}>
+                          <em>{control}</em>
+                          <button className={layerChecks[key] === "ok" ? "active" : ""} onClick={() => markLayer(layer.id, control, "ok")}>Demonstrável</button>
+                          <button className={layerChecks[key] === "gap" ? "active gap" : ""} onClick={() => markLayer(layer.id, control, "gap")}>Lacuna</button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+              <div className="topic-list">
+                {(Object.keys(topicLabels) as Topic[]).map((topic) => (
+                  <button key={topic} className={openTopic === topic ? "active" : ""} onClick={() => setOpenTopic(openTopic === topic ? null : topic)}>{topicLabels[topic]}</button>
+                ))}
+              </div>
+              {openTopic && (
+                <div className="topic-body">
+                  <strong>{topicLabels[openTopic]}</strong>
+                  <ul>
+                    {(openTopic === "inspecao" ? activity.inspectionStart : openTopic === "documentos" ? activity.documents : openTopic === "epis" ? activity.protections : openTopic === "pessoas" ? activity.people : openTopic === "evidencias" ? activity.evidence : [activity.stopRule]).map((item) => <li key={item}>{item}</li>)}
+                  </ul>
+                </div>
+              )}
+              <p className="limit-note">O sistema não aprova atividade, não concede liberação e não substitui APR, permissão ou inspeção técnica.</p>
+            </div>
+          )}
+        </section>
+      )}
+
+      <div className="prazos-tabs">
+        <button className={tab === "agora" ? "active" : ""} onClick={() => setTab("agora")}>Agora</button>
+        <button className={tab === "ciclos" ? "active" : ""} onClick={() => setTab("ciclos")}>Ciclos e entregas</button>
+        <button className={tab === "acoes" ? "active" : ""} onClick={() => setTab("acoes")}>Minhas ações</button>
+      </div>
+
+      <section className="prazos-list">
+        <div className="prazos-list-head"><div><span className="eyebrow">CAMINHO OPERACIONAL</span><h2>{tab === "acoes" ? "O que você marcou para acompanhar" : "O que merece atenção primeiro"}</h2></div><span>{visibleItems.length} itens</span></div>
+        {visibleItems.length === 0 && <p className="panel-empty">Nenhuma ação marcada ainda. Use Marcar preparação ou Salvar alerta nos itens acima.</p>}
+        {visibleItems.map((item) => (
+          <article className="prazo-item" key={item.id}>
+            <div>
+              <span className="status-tag warning">{item.kind} · DATA A VALIDAR</span>
+              <h3>{item.title}</h3>
+              <p>{item.summary}</p>
+              <small>{item.path} · {lens === "colaborador" ? "Colaborador" : lens === "lider" ? "Liderança" : "TST / engenharia"}</small>
+              <small><FileText size={13} /> {item.source}</small>
+            </div>
+            <div className="prazo-item-actions">
+              <button onClick={() => setPreparations(togglePreparation(item.id))}><CheckCircle2 size={14} /> {preparations.includes(item.id) ? "Preparação marcada" : "Marcar preparação"}</button>
+              <button onClick={() => setAlerts(toggleAlert(item.id))}><Bell size={14} /> {alerts.includes(item.id) ? "Alerta salvo" : "Salvar alerta"}</button>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className="offline-pack-card">
+        <CloudOff size={18} />
+        <div>
+          <strong>Pacote offline de campo</strong>
+          <span>Controles críticos, emergência e documentos obrigatórios para consulta sem conexão. Canais internos continuam a validar.</span>
+        </div>
+        <button className="primary-button" onClick={() => void saveOfflinePack()}>{offlinePack ? "Pacote salvo" : "Salvar pacote"}</button>
+      </section>
+    </AppShell>
+  );
+}

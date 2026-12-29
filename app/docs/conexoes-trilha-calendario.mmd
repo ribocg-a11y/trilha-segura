@@ -1,0 +1,55 @@
+flowchart LR
+  U[Colaborador da contratada] --> HOME[Início]
+  U --> SEARCH[Buscar]
+  U --> CAL[Calendário Vazante]
+  U --> DEAD[Prazos e rotinas]
+
+  HOME --> SEARCH
+  HOME --> CAL
+  HOME --> DEAD
+  CAL --> EVENT[Detalhe do evento]
+  DEAD --> EVENT
+
+  DOC[PDF / documento fonte] --> PAGE[Página, item e chunk]
+  PAGE --> CARD[Cartão de orientação]
+  PAGE --> GLOSS[Dicionário de siglas]
+  PAGE --> RULE[Regra temporal / prazo]
+  PAGE --> SUGGEST[Sugestão editorial]
+  SUGGEST --> EVENT
+  RULE --> CAL
+  RULE --> ALERT[Alerta voluntário]
+
+  EVENT --> PREP[Preparação]
+  EVENT --> RELATED[Documento, checklist ou orientação relacionada]
+  CARD --> RELATED
+  RELATED --> EVIDENCE[Evidência / conclusão]
+  EVIDENCE --> HISTORY[Histórico pessoal]
+
+  SEARCH --> INDEX[Índice lexical + semântico]
+  DOC --> INDEX
+  CARD --> INDEX
+  EVENT --> INDEX
+  GLOSS --> INDEX
+  INDEX --> ANSWER[Resposta com ação e fonte]
+  ANSWER --> HELP[Ajuda / responsável]
+  ANSWER --> FEEDBACK[Feedback e lacuna]
+  FEEDBACK --> EDITOR[Fila editorial]
+  EDITOR --> DOC
+
+  ANSWER --> MICRO[Microexplicação]
+  MICRO --> RETRIEVAL[Prática de recuperação]
+  RETRIEVAL --> SPACING[Revisão espaçada]
+  SPACING --> RETENTION[Retenção útil]
+
+  OFFLINE[Cache + IndexedDB] --> CAL
+  OFFLINE --> CARD
+  OFFLINE --> ALERT
+  OFFLINE --> QUEUE[Fila idempotente]
+  QUEUE --> SYNC[Sincronização]
+  SYNC --> HISTORY
+
+  GOVERN[Governança editorial] --> DOC
+  GOVERN --> CARD
+  GOVERN --> EVENT
+  GOVERN --> RULE
+  GOVERN --> GLOSS

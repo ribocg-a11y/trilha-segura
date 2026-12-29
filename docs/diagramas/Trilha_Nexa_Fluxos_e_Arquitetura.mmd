@@ -1,0 +1,79 @@
+flowchart TB
+  subgraph UX[Experiência do usuário]
+    MD[Meu Dia]
+    BUSCA[Busca e assistente]
+    CAL[Calendário]
+    CHK[Checklist de turno]
+    CARD[Cartão de ação]
+    FEED[Feedback e encaminhamento]
+  end
+
+  subgraph CONTEXTO[Contexto da contratada]
+    USER[Usuário e função]
+    CONTRACT[Empresa e contrato]
+    STAGE[Etapa do ciclo de vida]
+    RISK[Atividade e perfil de risco]
+  end
+
+  subgraph CONTEUDO[Conteúdo estruturado]
+    ACTION[Ação]
+    DEADLINE[Prazo]
+    EVIDENCE[Evidência]
+    SOURCE[Fonte, versão e vigência]
+    CHANNEL[Sistema e canal]
+    OWNER[Responsável]
+  end
+
+  subgraph INTEL[Recuperação inteligente]
+    INTENT[Classificação da intenção]
+    RETRIEVE[Busca lexical e semântica]
+    RERANK[Reordenação por contexto]
+    GUARD[Regra de criticidade e confiança]
+  end
+
+  subgraph EXEC[Execução e governança]
+    TASK[Tarefas e registros]
+    INTEGRATION[Links e integrações corporativas]
+    EDITOR[Governança editorial]
+    ANALYTICS[Analytics e observabilidade]
+  end
+
+  MD --> TASK
+  CAL --> DEADLINE
+  CHK --> TASK
+  BUSCA --> INTENT
+  INTENT --> RETRIEVE --> RERANK --> GUARD
+  GUARD --> CARD
+  GUARD --> FEED
+  CARD --> ACTION
+  CARD --> DEADLINE
+  CARD --> SOURCE
+  CARD --> OWNER
+  CARD --> EVIDENCE
+  CARD --> CHANNEL
+  USER --> RERANK
+  CONTRACT --> RERANK
+  STAGE --> RERANK
+  RISK --> GUARD
+  ACTION --> TASK
+  DEADLINE --> TASK
+  EVIDENCE --> TASK
+  CHANNEL --> INTEGRATION
+  TASK --> ANALYTICS
+  BUSCA --> ANALYTICS
+  FEED --> ANALYTICS
+  SOURCE --> EDITOR
+  EDITOR --> RETRIEVE
+  EDITOR --> CARD
+
+  subgraph FLUXO[Fluxo diário de resolução]
+    Q[Usuário formula a dúvida]
+    C[App entende intenção e contexto]
+    A[Resposta curta com ação]
+    P[Prazo, responsável e evidência]
+    F[Fonte oficial e versão]
+    R[Executar, concluir ou encaminhar]
+  end
+  Q --> C --> A --> P --> F --> R
+  R --> ANALYTICS
+  R --> EDITOR

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Trilha Segura — porta de entrada das empresas contratadas da Unidade Vazante." />
+  <title>Trilha Segura</title>
+  <style>
+    :root {
+      --orange: #F15A24;
+      --graphite: #3C3C3B;
+      --paper: #F5F5F2;
+      --muted: #6B6560;
+      --line: #E4E0DA;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--graphite);
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .brand strong {
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: var(--orange);
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      background: var(--white);
+    }
+
+    main {
+      width: min(920px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 2.5rem 0 3.5rem;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--orange);
+    }
+
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(2rem, 6vw, 3.1rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .lead {
+      margin: 0 0 1.75rem;
+      max-width: 40rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+
+    article {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1.1rem 1.15rem 1.2rem;
+    }
+
+    article h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
+    }
+
+    article p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      width: min(920px, calc(100% - 2rem));
+      margin: 0 auto 2rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 720px) {
+      header { padding: 0.9rem 1rem; }
+      .pill { display: none; }
+      main { padding-top: 1.75rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong>Trilha Segura</strong>
+      <span>CONTRATADAS NEXA</span>
+    </div>
+    <div class="pill">Unidade Vazante · piloto</div>
+  </header>
+
+  <main>
+    <p class="eyebrow">PORTA DE ENTRADA</p>
+    <h1>Trilha Segura</h1>
+    <p class="lead">
+      Encontre uma regra, um prazo, um documento ou uma orientação para o dia de trabalho.
+      A resposta deve ser curta, com fonte visível, e o próximo passo claro.
+    </p>
+
+    <section class="grid" aria-label="Caminhos principais">
+      <article>
+        <h2>Buscar</h2>
+        <p>Comece pela dúvida. Se faltar processo, local ou termo, a trilha pergunta antes de orientar.</p>
+      </article>
+      <article>
+        <h2>Calendário</h2>
+        <p>Prazos e rotinas da unidade aparecem com data a validar até a agenda oficial ser confirmada.</p>
+      </article>
+      <article>
+        <h2>Campo</h2>
+        <p>Quando houver risco crítico, a orientação abre pelos controles indispensáveis. A foto do documento não aprova a atividade.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Conteúdo de piloto. Não inventar data, telefone, responsável, EPI ou regra.
+  </footer>
+</body>
+</html>

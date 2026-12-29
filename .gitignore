@@ -1,0 +1,48 @@
+# Dependencies
+**/node_modules
+.pnpm-store/
+
+# Build
+dist/
+build/
+*.dist
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Logs and caches
+logs/
+*.log
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Generated archive derivatives (keep originals)
+acervo/derivados/
+acervo/tmp/
+
+# Secrets and local uploads
+uploads/
+*.pem
+*.key
+
+# Manus leftovers
+**/.manus-logs/
+**/client/public/__manus__/version.json
+
+# Local pilot telemetry (not official records)
+app/data/

@@ -1,0 +1,84 @@
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/NotFound";
+import { useEffect } from "react";
+import { toast } from "sonner";
+import { Route, Switch, useLocation } from "wouter";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { loginErrorMessage } from "./const";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import LocationAccess from "./components/LocationAccess";
+import Home from "./pages/Home";
+import SearchPage from "./pages/Search";
+import Calendar from "./pages/Calendar";
+import CalendarEventPage from "./pages/CalendarEvent";
+import Deadlines from "./pages/Deadlines";
+import Documents from "./pages/Documents";
+import DocumentDetail from "./pages/DocumentDetail";
+import Systems from "./pages/Systems";
+import Checklists from "./pages/Checklists";
+import ChecklistDetail from "./pages/ChecklistDetail";
+import Help from "./pages/Help";
+import Emergency from "./pages/Emergency";
+import Glossary from "./pages/Glossary";
+import Library from "./pages/Library";
+import History from "./pages/History";
+import Routines from "./pages/Routines";
+import Profile from "./pages/Profile";
+import Editor from "./pages/Editor";
+import Admin from "./pages/Admin";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path={"/"} component={Home} />
+      <Route path={"/buscar"} component={SearchPage} />
+      <Route path={"/calendario"} component={Calendar} />
+      <Route path={"/calendario/:eventId"} component={CalendarEventPage} />
+      <Route path={"/prazos"} component={Deadlines} />
+      <Route path={"/documentos"} component={Documents} />
+      <Route path={"/documentos/:documentId"} component={DocumentDetail} />
+      <Route path={"/sistemas"} component={Systems} />
+      <Route path={"/checklists"} component={Checklists} />
+      <Route path={"/checklists/:checklistId"} component={ChecklistDetail} />
+      <Route path={"/ajuda"} component={Help} />
+      <Route path={"/emergencia"} component={Emergency} />
+      <Route path={"/siglas"} component={Glossary} />
+      <Route path={"/biblioteca"} component={Library} />
+      <Route path={"/historico"} component={History} />
+      <Route path={"/minhas-rotinas"} component={Routines} />
+      <Route path={"/perfil"} component={Profile} />
+      <Route path={"/editor"} component={Editor} />
+      <Route path={"/admin"} component={Admin} />
+      <Route path={"/404"} component={NotFound} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  const [location] = useLocation();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location]);
+
+  useEffect(() => {
+    const message = loginErrorMessage();
+    if (message) toast.error(message);
+  }, []);
+
+  return (
+    <ErrorBoundary>
+      <ThemeProvider defaultTheme="light">
+        <TooltipProvider>
+          <Toaster />
+          <LocationAccess />
+          <Router />
+        </TooltipProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}
+
+export default App;
