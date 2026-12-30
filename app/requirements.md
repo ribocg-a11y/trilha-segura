@@ -20,8 +20,8 @@ O protótipo usa conteúdo de exemplo inspirado no material recebido, sem substi
 
 ## Navegação
 
-- Início
-- Buscar
+- Início, com a busca do app
+- Calendário Vazante
 - Prazos e rotinas
 - Documentos
 - Sistemas e acessos

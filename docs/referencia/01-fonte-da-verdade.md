@@ -24,7 +24,7 @@ Quando houver conflito entre documentos, vale esta ordem:
 
 - A home começa por busca e atalhos. **Meu Dia** não é a tela inicial.
 - Calendário Vazante é página de primeiro nível.
-- No celular, a barra inferior é: Início, Buscar, Calendário, Prazos, Mais.
+- No celular, a barra inferior é: Início, Calendário, Prazos, Mais. A busca fica na home.
 - Ranking, streak de login e pontos por clique ficam fora do produto.
 - A troca de perfil em `/prazos` é lente de experiência, não autorização.
 - A IA não publica regra, não inventa data e não aprova APR.

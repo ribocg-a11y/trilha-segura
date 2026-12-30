@@ -25,14 +25,13 @@ A primeira visita não deve exigir cadastro de tarefa, preenchimento de checklis
 O menu lateral deve apresentar, nesta ordem:
 
 1. **Início**
-2. **Buscar**
-3. **Calendário Vazante**
-4. **Prazos e rotinas**
-5. **Documentos**
-6. **Sistemas e acessos**
-7. **Checklists**
-8. **Ajuda e contatos**
-9. **Mais opções**
+2. **Calendário Vazante**
+3. **Prazos e rotinas**
+4. **Documentos**
+5. **Sistemas e acessos**
+6. **Checklists**
+7. **Ajuda e contatos**
+8. **Mais opções**
 
 A ordem coloca o Calendário no primeiro nível porque ele reúne o movimento da unidade e antecipa necessidades que ainda não viraram dúvidas.
 
@@ -41,7 +40,6 @@ A ordem coloca o Calendário no primeiro nível porque ele reúne o movimento da
 A barra inferior deve conter:
 
 - **Início**;
-- **Buscar**;
 - **Calendário**;
 - **Prazos**;
 - **Mais**.
@@ -51,8 +49,7 @@ O menu “Mais” abre Documentos, Sistemas, Checklists, Ajuda, Emergência, Dic
 ### 2.3 Rotas estáveis
 
 ```text
-/                         Início
-/buscar                   Busca e respostas
+/                         Início, com a busca do app
 /calendario               Calendário Vazante
 /calendario/:eventId      Detalhe de evento
 /prazos                   Prazos e rotinas
@@ -77,8 +74,7 @@ A rota deve reabrir o mesmo contexto. Um link para `/calendario/evento-id` deve 
 
 | Página | O que mostra | Ação principal | Conexões |
 |---|---|---|---|
-| Início | busca, atalhos, próximos eventos, avisos e estado de conexão | resolver uma necessidade | Busca, Calendário, Prazos, Documentos |
-| Buscar | pergunta, filtros, resultados e baixa confiança | abrir resposta | Cartão, Fonte, Ajuda, Checklist |
+| Início | busca, atalhos, próximos eventos, avisos e estado de conexão | resolver uma necessidade | Calendário, Prazos, Documentos |
 | Resposta | ação, passos, responsável, prazo, evidência, fonte e confiança | executar ou encaminhar | Documento, Checklist, Evento, Sistema |
 | Calendário Vazante | eventos da unidade em mês, semana e lista | abrir evento ou salvar alerta | Fonte, Prazos, Campanhas, Aprendizagem |
 | Detalhe do evento | data, horário, local, público, descrição, responsável, fonte e anexos | participar, lembrar ou abrir orientação | Documento, Contato, Checklist |

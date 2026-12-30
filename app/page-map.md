@@ -23,14 +23,14 @@ A gestão de tarefas pessoais, alertas voluntários e acompanhamento de atividad
 ### Mobile — barra inferior
 
 1. **Início** — busca, atalhos úteis e avisos relevantes.
-2. **Buscar** — perguntas em linguagem natural, temas, documentos, sistemas e prazos.
+2. **Calendário** — eventos da unidade.
 3. **Prazos** — calendário de vencimentos e rotinas publicadas para o perfil.
 4. **Mais** — documentos, sistemas, checklists, ajuda, histórico e perfil.
 
 ### Desktop/tablet — menu lateral
 
 - Início
-- Buscar
+- Calendário Vazante
 - Prazos e rotinas
 - Documentos
 - Sistemas e acessos
@@ -112,8 +112,7 @@ Toda orientação deve exibir, de forma legível:
 
 | Página | Objetivo | Ação principal |
 | --- | --- | --- |
-| Início | Resolver uma necessidade rapidamente | Buscar ou abrir um atalho |
-| Buscar | Encontrar resposta por pergunta, tema ou palavra | Abrir cartão de orientação |
+| Início | Resolver uma necessidade rapidamente | Buscar na home ou abrir um atalho |
 | Resposta | Transformar informação em ação segura | Executar, abrir fonte ou encaminhar |
 | Prazos e rotinas | Consultar vencimentos e ciclos | Ver detalhe ou adicionar alerta voluntário |
 | Documentos | Encontrar PDF, modelo, evidência ou procedimento | Abrir documento na página correta |
@@ -177,8 +176,8 @@ O **Calendário Vazante** passa a ser uma página de primeiro nível no desktop/
 
 ### 10.1 Entrada
 
-- Desktop/tablet: item próprio entre Buscar e Prazos e rotinas.
-- Celular: item próprio na barra inferior entre Buscar e Prazos.
+- Desktop/tablet: item próprio entre Início e Prazos e rotinas.
+- Celular: item próprio na barra inferior entre Início e Prazos.
 - Home: mostrar no máximo três próximos eventos relevantes, sem transformar a tela inicial em agenda.
 
 ### 10.2 Visualizações

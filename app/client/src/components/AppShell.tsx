@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarDays, FileText, Home as HomeIcon, LayoutGrid, LifeBuoy, Menu, Search, Settings2, ShieldCheck, UsersRound } from "lucide-react";
+import { CalendarClock, CalendarDays, FileText, Home as HomeIcon, LayoutGrid, LifeBuoy, Menu, Settings2, ShieldCheck, UsersRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { assetUrl } from "@/lib/asset-url";
@@ -6,7 +6,6 @@ import { useIdentity } from "@/hooks/useIdentity";
 
 const menu = [
   { href: "/", label: "Início", icon: HomeIcon },
-  { href: "/buscar", label: "Buscar", icon: Search },
   { href: "/calendario", label: "Calendário Vazante", icon: CalendarDays },
   { href: "/prazos", label: "Prazos e rotinas", icon: CalendarClock },
   { href: "/documentos", label: "Documentos", icon: FileText },
@@ -67,7 +66,6 @@ export default function AppShell({
       )}
       <footer className="mobile-nav">
         <Link href="/" className={location === "/" ? "active" : ""}><HomeIcon size={19} /><span>Início</span></Link>
-        <Link href="/buscar" className={location.startsWith("/buscar") ? "active" : ""}><Search size={19} /><span>Buscar</span></Link>
         <Link href="/calendario" className={location.startsWith("/calendario") ? "active" : ""}><CalendarDays size={19} /><span>Calendário</span></Link>
         <Link href="/prazos" className={location.startsWith("/prazos") ? "active" : ""}><CalendarClock size={19} /><span>Prazos</span></Link>
         <Link href="/documentos" className={location.startsWith("/documentos") ? "active" : ""}><FileText size={19} /><span>Docs</span></Link>

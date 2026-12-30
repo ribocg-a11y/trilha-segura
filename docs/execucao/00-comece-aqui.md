@@ -5,7 +5,7 @@ Este é o ponto de partida da execução no GitHub.
 ## O que já está pronto
 
 - Pasta `trilha-segura/` organizada como repositório.
-- App em `app/`, com Início, Buscar, Calendário, Prazos, câmera no card Entender um documento, guia técnico CRM, identificação do piloto e área ADM.
+- App em `app/`, com Início (busca na home), Calendário, Prazos, câmera no card Entender um documento, guia técnico CRM, identificação do piloto e área ADM.
 - Acervo oficial em `acervo/originais/`, com catálogo em `acervo/catalogo.json` e índice pesquisável em `app/client/public/acervo-index.json`.
 - Runtime de IA: constituição, busca no acervo, crítica, resposta curta, feedback e memória do uso.
 - Espinha dorsal, stack, armazenamento e fases definidos nesta pasta.

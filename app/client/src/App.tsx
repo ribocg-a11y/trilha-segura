@@ -3,7 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { Route, Router, Switch, useLocation } from "wouter";
+import { Redirect, Route, Router, Switch, useLocation } from "wouter";
 import { routerBase } from "@/lib/asset-url";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { loginErrorMessage } from "./const";
@@ -11,7 +11,6 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import LocationAccess from "./components/LocationAccess";
 import IdentityGate from "./components/IdentityGate";
 import Home from "./pages/Home";
-import SearchPage from "./pages/Search";
 import Calendar from "./pages/Calendar";
 import CalendarEventPage from "./pages/CalendarEvent";
 import Deadlines from "./pages/Deadlines";
@@ -34,7 +33,7 @@ function AppRouter() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
-      <Route path={"/buscar"} component={SearchPage} />
+      <Route path={"/buscar"}>{() => <Redirect to="/" />}</Route>
       <Route path={"/calendario"} component={Calendar} />
       <Route path={"/calendario/:eventId"} component={CalendarEventPage} />
       <Route path={"/prazos"} component={Deadlines} />

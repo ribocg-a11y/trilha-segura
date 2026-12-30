@@ -7,7 +7,6 @@ export type AppRoute = {
 
 export const APP_ROUTES: AppRoute[] = [
   { path: "/", label: "Início", phase: 1, ready: true },
-  { path: "/buscar", label: "Buscar", phase: 1, ready: true },
   { path: "/calendario", label: "Calendário Vazante", phase: 1, ready: true },
   { path: "/calendario/:eventId", label: "Detalhe do evento", phase: 1, ready: true },
   { path: "/prazos", label: "Prazos e rotinas", phase: 2, ready: true },

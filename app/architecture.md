@@ -32,7 +32,7 @@ O resultado deve ser jovem e vibrante, mas compatível com ambiente industrial, 
 
 ## Layout paradigm
 
-Desktop usa uma coluna lateral curta e uma área principal com busca dominante e atalhos em sequência de necessidade. Mobile usa barra inferior fixa com Início, Buscar, Prazos e Mais. O conteúdo não depende de uma grade rígida: cards podem se reorganizar por prioridade e tamanho de tela.
+Desktop usa uma coluna lateral curta e uma área principal com busca dominante e atalhos em sequência de necessidade. Mobile usa barra inferior fixa com Início, Calendário, Prazos e Mais. A busca fica na home. O conteúdo não depende de uma grade rígida: cards podem se reorganizar por prioridade e tamanho de tela.
 
 ## Tipografia
 

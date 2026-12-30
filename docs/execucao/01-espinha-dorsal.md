@@ -50,12 +50,11 @@ A IA aprende sinônimos, intenções, fontes preferidas, respostas já marcadas 
 
 ## Superfícies
 
-Navegação no celular: Início, Buscar, Calendário, Prazos, Mais.
+Navegação no celular: Início, Calendário, Prazos, Mais.
 
 Rotas previstas:
 
 - `/` Início, com busca
-- `/buscar` Busca
 - `/calendario` e `/calendario/:eventId`
 - `/prazos` com lentes `colaborador`, `lider` e `tecnico`
 - No card Entender um documento, dentro de `/prazos` e da lente Colaborador: botão Usar câmera

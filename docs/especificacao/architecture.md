@@ -29,7 +29,7 @@ Wayfinding industrial contemporâneo.
 
 ```mermaid
 flowchart LR
-  ui[Início e Buscar] --> runtime[Runtime da IA]
+  ui[Início] --> runtime[Runtime da IA]
   runtime --> constituicao[Constituição]
   runtime --> memoria[Memória do uso]
   runtime --> acervo[Índice do acervo]

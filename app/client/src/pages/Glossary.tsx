@@ -13,7 +13,7 @@ export default function Glossary() {
   const current = filtered.find((entry) => entry.acronym === selected) ?? filtered[0];
 
   return (
-    <AppShell eyebrow="LINGUAGEM DE TRABALHO" title="Vazante · Siglas" active="Buscar">
+    <AppShell eyebrow="LINGUAGEM DE TRABALHO" title="Vazante · Siglas" active="Início">
       <section className="prazos-hero">
         <span className="eyebrow">DICIONÁRIO DE SIGLAS</span>
         <h1>Entenda a sigla no contexto do trabalho</h1>

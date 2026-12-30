@@ -5,7 +5,7 @@ export default function History() {
   const snapshot = readAdminSnapshot();
 
   return (
-    <AppShell eyebrow="USO NESTE DISPOSITIVO" title="Vazante · Histórico" active="Buscar">
+    <AppShell eyebrow="USO NESTE DISPOSITIVO" title="Vazante · Histórico" active="Início">
       <section className="prazos-hero">
         <span className="eyebrow">HISTÓRICO LOCAL</span>
         <h1>O que você já consultou aqui</h1>
