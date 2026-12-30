@@ -35,7 +35,7 @@ export default function Systems() {
       <section className="prazos-hero">
         <span className="eyebrow">SISTEMAS E ACESSOS</span>
         <h1>Onde entrar, para que serve e a quem pedir acesso</h1>
-        <p>Cada cartão usa só o que o padrão oficial da Nexa já descreve. Quando o endereço não está no acervo, o App declara a lacuna.</p>
+        <p>Escolha a obrigação de agora e entre no sistema certo. Assim a equipe mobiliza, relata e entrega no prazo, com o acesso pedido a quem pode liberar.</p>
       </section>
 
       <div className="system-summary">
