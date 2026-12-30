@@ -31,9 +31,9 @@ export default function Admin() {
   }, []);
 
   return (
-    <AppShell eyebrow="GOVERNANÇA LOCAL" title="Administração do piloto" active="Administração">
+    <AppShell eyebrow="GOVERNANÇA LOCAL" title="Administração" active="Administração">
       <section className="prazos-hero">
-        <span className="eyebrow">PAINEL ADM · PILOTO</span>
+        <span className="eyebrow">PAINEL ADM</span>
         <h1>O que o uso está mostrando</h1>
         <p>Perguntas frequentes, aprendizado do uso, fotos mal lidas, lacunas e localização dos acessos. O painel não expõe o conteúdo pessoal da imagem.</p>
       </section>

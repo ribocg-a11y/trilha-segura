@@ -85,7 +85,7 @@ export default function IdentityGate({ children }: { children: ReactNode }) {
           </label>
           {error && <p className="identity-error">{error}</p>}
           <button type="submit" disabled={saving}>{saving ? "Guardando…" : "Entrar"}</button>
-          <small>Este registro identifica o uso no piloto. Ele não autoriza atividade e ainda não confere a matrícula com o cadastro oficial da Nexa.</small>
+          <small>Este registro identifica o uso neste aparelho. Ele não autoriza atividade e ainda não confere a matrícula com o cadastro oficial da Nexa.</small>
         </form>
       </div>
     );

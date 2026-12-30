@@ -284,7 +284,7 @@ function simpleAnswer(intent: string, original: string): BuiltAnswer | null {
       source: {
         title: "Cartão ASO e mobilização — Trilha Segura",
         page: "Cartão do protótipo",
-        revision: "Revisão piloto",
+        revision: "Cartão do App",
         validity: "Não publicar como regra sem aprovação",
         owner: "Mobilização / governança local",
         status: "piloto",
@@ -302,9 +302,9 @@ function simpleAnswer(intent: string, original: string): BuiltAnswer | null {
       source: {
         title: "Cartão Direito de Recusa — Trilha Segura",
         page: "Cartão do protótipo",
-        revision: "Revisão piloto",
+        revision: "Cartão do App",
         validity: "Não publicar como regra sem aprovação",
-        owner: "Editorial do piloto",
+        owner: "Editorial do App",
         status: "piloto",
       },
     };

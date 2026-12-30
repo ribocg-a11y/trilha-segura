@@ -1,11 +1,11 @@
 {
   "unit": "Vazante",
-  "status": "piloto",
+  "status": "local",
   "note": "Pacote local para consulta sem conexão. Datas e fonte CRM oficial continuam a validar.",
   "criticalControls": [
     {
       "activity": "Trabalho em altura",
-      "status": "piloto",
+      "status": "demonstrativo",
       "source": "Conteúdo demonstrativo do protótipo. Fonte CRM oficial da unidade ainda não confirmada.",
       "controls": [
         "Proteção contra queda",

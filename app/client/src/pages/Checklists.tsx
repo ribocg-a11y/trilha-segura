@@ -6,7 +6,7 @@ export default function Checklists() {
   return (
     <AppShell eyebrow="VERIFICAÇÃO DE CAMPO" title="Vazante · Checklists" active="Checklists">
       <section className="prazos-hero">
-        <span className="eyebrow">CHECKLISTS · PILOTO</span>
+        <span className="eyebrow">CHECKLISTS</span>
         <h1>Confira a barreira antes de avançar</h1>
         <p>A lista abre pelos controles indispensáveis. Onde a fonte CRM oficial ainda não foi confirmada, o App declara a lacuna.</p>
       </section>

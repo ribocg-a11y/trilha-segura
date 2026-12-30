@@ -5,7 +5,7 @@ export default function Profile() {
   const { identity, initials } = useIdentity();
 
   return (
-    <AppShell eyebrow="CONTEXTO DO PILOTO" title="Vazante · Perfil" active="Início">
+    <AppShell eyebrow="CONTEXTO DA UNIDADE" title="Vazante · Perfil" active="Início">
       <section className="prazos-hero">
         <span className="eyebrow">PERFIL</span>
         <h1>{identity?.name ?? "Identificação pendente"}</h1>
@@ -13,7 +13,7 @@ export default function Profile() {
       </section>
       <div className="prazo-item">
         <div>
-          <span className="status-tag warning">PILOTO</span>
+          <span className="status-tag warning">IDENTIFICAÇÃO</span>
           <h3>{initials} · {identity?.name}</h3>
           <p>Matrícula {identity?.registration}. Empresa {identity?.company}. Contrato, papel e unidade oficiais entram depois da validação com a Nexa.</p>
           <small>Este cartão não autoriza acesso nem atividade. A matrícula ainda não é conferida com o cadastro oficial.</small>

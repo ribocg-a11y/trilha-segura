@@ -44,7 +44,7 @@ export default function LocationAccess() {
   return (
     <section className="location-banner" role="dialog" aria-labelledby="location-banner-title">
       <div>
-        <span className="eyebrow">USO DO APP · PILOTO</span>
+        <span className="eyebrow">USO DO APP</span>
         <h2 id="location-banner-title">Registrar a localização deste acesso</h2>
         <p>Ao abrir o app, a localização ajuda a ver se o uso acontece na frente de serviço, na área operacional ou no escritório. O navegador vai pedir sua permissão. A classificação oficial das áreas ainda será validada pela unidade.</p>
       </div>

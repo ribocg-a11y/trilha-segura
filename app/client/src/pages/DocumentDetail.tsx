@@ -21,7 +21,7 @@ export default function DocumentDetail() {
   return (
     <AppShell eyebrow="VERSÃO OFICIAL NO APP" title={document.code} active="Documentos">
       <section className="prazos-hero">
-        <span className="eyebrow">LEITOR DOCUMENTAL · PILOTO</span>
+        <span className="eyebrow">LEITOR DOCUMENTAL</span>
         <h1>{document.title}</h1>
         <p>{document.purpose}</p>
       </section>

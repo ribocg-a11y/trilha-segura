@@ -43,7 +43,7 @@ function buildFromMemory(query: string, memory: { answer: string; source: string
     source: {
       title: memory.source,
       page: "uso anterior",
-      revision: "Memória do piloto",
+      revision: "Memória do uso",
       validity: "Resposta já marcada como útil",
       owner: "Nexa",
       status: "recebida",
