@@ -246,6 +246,12 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .nexa-badge span{color:var(--nexa-orange-dark)}
 .shortcut-card{border-radius:20px 20px 20px 8px;box-shadow:0 10px 24px rgba(60,60,59,.05)}
 .shortcut-card .nexa-icon-tile.shortcut-icon{margin-bottom:2px;width:42px;height:42px}
+.shortcut-card .nexa-icon-tile.shortcut-icon.tone-orange,.shortcut-card.orange .nexa-icon-tile.shortcut-icon{background:#FF5000!important;color:#fff!important;box-shadow:0 8px 18px rgba(255,80,0,.28)}
+.shortcut-card .nexa-icon-tile.shortcut-icon.tone-blue,.shortcut-card.blue .nexa-icon-tile.shortcut-icon{background:#1F6F78!important;color:#fff!important;box-shadow:0 8px 16px rgba(31,111,120,.22)}
+.shortcut-card .nexa-icon-tile.shortcut-icon.tone-yellow,.shortcut-card.yellow .nexa-icon-tile.shortcut-icon{background:#F0B429!important;color:#3C3C3B!important;box-shadow:0 8px 16px rgba(240,180,41,.28)}
+.shortcut-card .nexa-icon-tile.shortcut-icon.tone-neutral,.shortcut-card.neutral .nexa-icon-tile.shortcut-icon{background:#3C3C3B!important;color:#fff!important;box-shadow:0 8px 16px rgba(60,60,59,.18)}
+.shortcut-card .nexa-icon-tile.shortcut-icon.tone-emergency,.shortcut-card.emergency .nexa-icon-tile.shortcut-icon{background:#FF5000!important;color:#fff!important;box-shadow:0 10px 20px rgba(255,80,0,.3)}
+.shortcut-card .nexa-icon-tile.shortcut-icon svg{color:inherit;stroke:currentColor}
 .nav-item.active{font-weight:800;box-shadow:inset 3px 0 0 var(--nexa-orange)}
 .drawer-link,.mobile-drawer>button.drawer-link{display:flex;align-items:center;gap:10px;width:100%}
 .identity-gate{background:radial-gradient(900px 380px at 10% -10%,#fff0e6 0%,transparent 60%),radial-gradient(700px 320px at 100% 0%,#f1f1ee 0%,transparent 55%),var(--paper)}
