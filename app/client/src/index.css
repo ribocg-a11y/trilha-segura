@@ -296,4 +296,28 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .emergency-source span{font-size:12px;color:var(--muted);margin-top:3px}
 .emergency-foot-note{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:12px;color:var(--muted)}
 @media(max-width:680px){.emergency-hero h1{font-size:30px}.emergency-call-grid,.emergency-trigger-grid,.siren-grid,.emergency-split{grid-template-columns:1fr}.emergency-call-card{min-height:0}.emergency-panel-grid{grid-template-columns:1fr}}
+.emergency-panel{padding:20px;border-radius:18px}
+.emergency-panel-head h2{font:800 24px/1.15 "Plus Jakarta Sans",sans-serif}
+.emergency-panel-head p{font-size:13px;line-height:1.45;max-width:640px}
+.emergency-channel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.emergency-channel-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border:1px solid #F0B6A0;border-radius:16px;background:#FFF9F6}
+.emergency-channel-top{display:flex;align-items:center;gap:10px;min-width:0}
+.emergency-channel-top .channel-icon{width:34px;height:34px;border-radius:10px;background:#FF5000;color:#fff;display:grid;place-items:center;flex:none}
+.emergency-channel-top strong{display:block;font-size:14px;color:var(--nexa-gray)}
+.emergency-channel-top small{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:var(--muted)}
+.emergency-channel-number{display:block;font:800 28px/1.05 Outfit,sans-serif;letter-spacing:-.4px;color:#3C3C3B;word-break:break-word}
+.emergency-channel-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto}
+.emergency-channel-actions .primary-button{text-decoration:none;min-height:38px;padding:0 14px}
+.emergency-channel-actions .text-button{display:inline-flex;align-items:center;gap:6px;color:var(--nexa-gray)}
+.emergency-channel-actions .emergency-radio-hint{color:#B84112}
+.emergency-foot{display:flex;align-items:flex-start;gap:8px;margin-top:16px;padding:12px 14px;border:1px solid #F0B6A0;border-radius:12px;background:#FFF4EE;color:#3C3C3B;font-size:13px;line-height:1.45}
+.emergency-foot svg{flex:none;margin-top:2px;color:#FF5000}
+.emergency-panel>.text-button{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:#3C3C3B;font-weight:700}
+.emergency-call-card{min-height:0;gap:14px}
+.emergency-call-top{display:flex;align-items:center;gap:12px}
+.emergency-call-card h2{margin:0}
+.emergency-call-card small{margin-top:3px;letter-spacing:0;font-weight:600}
+.emergency-call-card strong{font-size:30px;letter-spacing:-.5px}
+@media(max-width:980px){.emergency-channel-grid,.emergency-call-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.emergency-channel-number,.emergency-call-card strong{font-size:26px}.emergency-panel-head h2{font-size:22px}.emergency-foot{font-size:13px}}
 

@@ -30,12 +30,14 @@ export default function Emergency() {
       <section className="emergency-call-grid" aria-label="Canais oficiais de emergência">
         {emergencyActions.map((action) => (
           <article key={action.id} className="emergency-call-card">
-            <span className="emergency-call-icon">{action.id === "radio" ? <Radio size={20} /> : <PhoneCall size={20} />}</span>
-            <div>
-              <small>{action.detail}</small>
-              <h2>{action.label}</h2>
-              <strong>{action.value}</strong>
+            <div className="emergency-call-top">
+              <span className="emergency-call-icon">{action.id === "radio" ? <Radio size={20} /> : <PhoneCall size={20} />}</span>
+              <div>
+                <h2>{action.label}</h2>
+                <small>{action.detail}</small>
+              </div>
             </div>
+            <strong>{action.value}</strong>
             <div className="emergency-call-actions">
               {action.href ? (
                 <a className="primary-button" href={action.href}>Ligar</a>
@@ -51,6 +53,15 @@ export default function Emergency() {
       </section>
 
       <section className="emergency-block">
+        <span className="eyebrow">O QUE INFORMAR</span>
+        <h2>Passe estas informações na comunicação</h2>
+        <ol className="emergency-report-list">
+          {emergencyReportItems.map((item) => <li key={item}>{item}</li>)}
+        </ol>
+        <p className="emergency-note">No rádio, comece repetindo EMERGÊNCIA! EMERGÊNCIA! EMERGÊNCIA! Durante o atendimento, o Canal 02 fica exclusivo para quem está no controle da emergência. Depois de ligar, deixe o telefone livre para retorno.</p>
+      </section>
+
+      <section className="emergency-block">
         <span className="eyebrow">QUANDO ACIONAR</span>
         <h2>Situações que pedem o canal de emergência</h2>
         <div className="emergency-trigger-grid">
@@ -59,15 +70,6 @@ export default function Emergency() {
           ))}
         </div>
         <p className="emergency-note">O PAE da unidade também trata outras hipóteses, como espaço confinado, produto perigoso, animal peçonhento e emergência no subsolo. Na dúvida, acione o canal oficial.</p>
-      </section>
-
-      <section className="emergency-block">
-        <span className="eyebrow">O QUE INFORMAR</span>
-        <h2>Passe estas informações na comunicação</h2>
-        <ol className="emergency-report-list">
-          {emergencyReportItems.map((item) => <li key={item}>{item}</li>)}
-        </ol>
-        <p className="emergency-note">No rádio, comece repetindo EMERGÊNCIA! EMERGÊNCIA! EMERGÊNCIA! Durante o atendimento, o Canal 02 fica exclusivo para quem está no controle da emergência. Depois de ligar, deixe o telefone livre para retorno.</p>
       </section>
 
       <section className="emergency-block">

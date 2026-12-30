@@ -10,8 +10,8 @@ export type EmergencyAction = {
 export const emergencyActions: EmergencyAction[] = [
   {
     id: "ramal",
-    label: "Ramal 9191",
-    detail: "Telefone fixo interno da unidade",
+    label: "Ramal interno",
+    detail: "Telefone fixo da unidade",
     value: "9191",
     href: "tel:9191",
     copyValue: "9191",

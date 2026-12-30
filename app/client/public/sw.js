@@ -1,4 +1,4 @@
-const CACHE = "trilha-segura-offline-v6";
+const CACHE = "trilha-segura-offline-v7";
 const BASE = self.registration.scope;
 const PRECACHE = [
   "",
@@ -10,6 +10,9 @@ const PRECACHE = [
   "sources/pg-sus-sus-006-pt.pdf",
   "sources/apr-exemplo-a.jpg",
   "trilha-segura-mark.svg",
+  "favicon.svg",
+  "favicon-32.png",
+  "apple-touch-icon.png",
 ].map((path) => new URL(path, BASE).href);
 
 function isLive(url) {
