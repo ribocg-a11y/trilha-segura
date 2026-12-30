@@ -156,6 +156,19 @@ button { cursor:pointer; }
 .support-list{display:grid;gap:10px}
 .support-list .prazo-item{text-decoration:none;color:inherit}
 .support-glossary{margin-top:16px}
+.system-summary{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.system-summary span{background:#fff4ee;color:#8c3e1c;border-radius:999px;padding:6px 10px;font-size:11px}
+.system-needs{margin:14px 0 8px}
+.system-needs button.active{background:var(--nexa-gray);border-color:var(--nexa-gray);color:#fff}
+.system-group{margin-top:22px}
+.system-group .prazos-list-head p{margin:6px 0 0;font-size:12px;color:var(--muted);max-width:640px}
+.system-card{align-items:flex-start}
+.system-meta{display:grid;gap:8px;margin:10px 0}
+.system-meta div{display:grid;gap:2px}
+.system-meta dt{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8c3e1c}
+.system-meta dd{margin:0;font-size:12px;line-height:1.45;color:#554c47}
+.system-card .prazo-item-actions{margin-top:10px}
+.system-card .primary-button,.system-card .text-button{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 
 /* v1.0 — localização no acesso */
 .location-banner{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin:0;padding:16px 4vw;background:#fff8f4;border-bottom:1px solid #f0b6a0}
