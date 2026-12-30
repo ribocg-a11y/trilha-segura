@@ -1,3 +1,24 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "2026-12-30-previsao-tempo-el-nino",
+      "publishedAt": "2026-12-30T13:08:00.000Z",
+      "date": "2026-12-30",
+      "kind": "imagem",
+      "title": "Previsão do Tempo | Fenômeno El Niño",
+      "text": "Meio Ambiente Informa!\nConfira a previsão do tempo para Vazante hoje e fique atento às condições climáticas do dia.\nO Meio Ambiente reforça que acompanhar as mudanças no clima é importante para o planejamento das atividades e para a segurança de todos.\nInformação e prevenção fazem a diferença!\n\nVazante: 35°. Máx: 35°. Mín: 22°.\nUmidade 39%. Vento 14 km/h. Sensação térmica 35°C.\n\nCondições:\nHoje 22° a 35°.\nTerça-feira 22° a 35°.\nQuarta-feira 22° a 34°.\nQuinta-feira 23° a 34°.\nSexta-feira 23° a 34°.\nSábado 23° a 34°.\nDomingo 23° a 34°.",
+      "imagePath": "/comunicados/2026-12-30-previsao-tempo-el-nino.jpg",
+      "imageAlt": "Cartaz da previsão do tempo de Vazante com o tema Fenômeno El Niño"
+    },
+    {
+      "id": "2026-12-30-pilula-proa",
+      "publishedAt": "2026-12-30T13:06:00.000Z",
+      "date": "2026-12-30",
+      "kind": "imagem",
+      "title": "Movimento PROA: Ano novo, novas atitudes e o mesmo compromisso com a vida",
+      "text": "A chegada de um novo ano é uma oportunidade de renovar atitudes, valorizar os aprendizados e fortalecer nosso compromisso com a segurança.\nA prevenção não deve acontecer apenas durante campanhas, mas estar presente em cada atividade, decisão e comportamento.\nNa mineração, onde estamos expostos a riscos críticos, precisamos manter a atenção, cumprir os procedimentos, verificar os controles críticos, comunicar desvios, exercer o Direito de Recusa diante de situações de risco grave e iminente e cuidar uns dos outros.\n\nPara o novo ano, nosso compromisso é:\nNão normalizar desvios ou improvisações.\nAvaliar os riscos antes de iniciar qualquer atividade.\nVerificar se os controles críticos estão efetivos.\nIntervir diante de situações inseguras.\nPraticar o cuidado genuíno com os colegas.\nQue os aprendizados deste ano se transformem em atitudes e que ninguém se coloque em risco, nem seja indiferente ao risco do outro.\n\nCompromisso PROA: Começar o novo ano com responsabilidade, atenção aos riscos e cuidado genuíno com as pessoas.\nAno novo, novas oportunidades e o mesmo propósito: trabalhar com segurança e voltar para casa com saúde e vida!",
+      "imagePath": "/comunicados/2026-12-30-pilula-proa.jpg",
+      "imageAlt": "Cartaz do Movimento PROA sobre ano novo, novas atitudes e compromisso com a vida"
+    }
+  ]
 }

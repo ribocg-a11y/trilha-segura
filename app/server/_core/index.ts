@@ -7,7 +7,7 @@ import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
 import { listLocationEvents, parseLocationEvent, saveLocationEvent } from "../location-store";
 import { ensureIdentityTables, parseDeviceToken, parseIdentityInput, readIdentityByDevice, registerIdentity } from "../identity-store";
-import { ensureComunicadoTable, listComunicados, syncComunicadosFromCatalog } from "../comunicado-store";
+import { ensureComunicadoTable, listComunicados, readComunicadoCatalog, syncComunicadosFromCatalog } from "../comunicado-store";
 import { consultWeb } from "../web-consult";
 import { listLearningEvents, parseLearningEvent, saveLearningEvent } from "../learning-store";
 import { createContext } from "./context";
@@ -26,8 +26,8 @@ async function startServer() {
   app.get("/api/comunicados", async (_req, res) => {
     try {
       res.json({ items: await listComunicados() });
-    } catch (error) {
-      res.status(503).json({ error: error instanceof Error ? error.message : "Não foi possível ler os comunicados." });
+    } catch {
+      res.json({ items: await readComunicadoCatalog() });
     }
   });
   app.post("/api/search/web", async (req, res) => {

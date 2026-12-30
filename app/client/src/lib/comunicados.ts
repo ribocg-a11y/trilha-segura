@@ -5,6 +5,7 @@ export type Comunicado = {
   publishedAt: string;
   date: string;
   kind: "texto" | "imagem";
+  title?: string;
   text?: string;
   imagePath?: string;
   imageAlt?: string;
@@ -52,7 +53,7 @@ function parseCatalog(payload: unknown): Comunicado[] {
   const items = payload && typeof payload === "object" && Array.isArray((payload as { items?: unknown }).items)
     ? (payload as { items: Comunicado[] }).items
     : Array.isArray(payload) ? payload as Comunicado[] : [];
-  return sortComunicados(items.filter((item) => item?.id && item?.publishedAt && item?.date && (item.kind === "texto" || item.kind === "imagem")));
+  return sortComunicados(items.filter((item) => item?.id && item?.publishedAt && item?.date && (item.kind === "texto" || item.kind === "imagem") && (item.text || item.imagePath)));
 }
 
 export async function loadComunicados(): Promise<Comunicado[]> {

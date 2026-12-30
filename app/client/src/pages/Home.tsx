@@ -47,6 +47,7 @@ import NexaWordmark from "@/components/NexaWordmark";
 import { assetUrl } from "@/lib/asset-url";
 import { useIdentity } from "@/hooks/useIdentity";
 import { useComunicados } from "@/hooks/useComunicados";
+import { formatComunicadoDate, latestComunicados } from "@/lib/comunicados";
 import { emergencyActions } from "@/lib/emergency-data";
 import { glossaryEntries, type GlossaryEntry } from "@/lib/glossary-data";
 
@@ -176,7 +177,8 @@ function sourceStatusLabel(status: SourceStatus) {
 export default function Home() {
   const [, navigate] = useLocation();
   const { initials } = useIdentity();
-  const { unread } = useComunicados();
+  const { items: comunicados, unread } = useComunicados();
+  const latestAvisos = latestComunicados(comunicados, 2);
   const [active, setActive] = useState("Início");
   const [query, setQuery] = useState("");
   const [selectedAnswer, setSelectedAnswer] = useState<Answer | null>(null);
@@ -457,7 +459,7 @@ export default function Home() {
 
           {selectedAnswer && <AnswerCard answer={selectedAnswer.answer} feedback={feedback} onFeedback={giveFeedback} />}
 
-          <section className="section-head secondary-head"><div><span className="eyebrow">INFORMAÇÃO VIVA</span><h2>O que merece atenção</h2></div><button className="link-button" onClick={() => openSection("Avisos da unidade")}>Ver todos <ArrowRight size={15} /></button></section><div className="notice-grid"><button className="notice-card orange" onClick={() => navigate("/prazos")}><CalendarClock size={20} /><div><strong>Relatório mensal de SSMA</strong><p>Prazo e evidências para a próxima entrega.</p></div><ChevronRight size={17} /></button><button className="notice-card blue" onClick={() => navigate("/documentos")}><AlertTriangle size={20} /><div><strong>Confira documentos vigentes</strong><p>Evite iniciar uma atividade com documentação vencida.</p></div><ChevronRight size={17} /></button></div><div className="offline-footer">{offline ? <><CloudOff size={15} /> Você está no modo offline de teste. Conteúdo previamente carregado continua visível.</> : synced ? <><Wifi size={15} /> Conteúdo principal disponível e sincronizado.</> : <><Cloud size={15} /> Há uma ação aguardando sincronização.</>}{!synced && <button onClick={simulateSync}>Sincronizar agora</button>}</div>
+          <section className="section-head secondary-head"><div><span className="eyebrow">INFORMAÇÃO VIVA</span><h2>O que merece atenção</h2></div><button className="link-button" onClick={() => navigate("/comunicados")}>Ver todos <ArrowRight size={15} /></button></section>{latestAvisos.length > 0 ? <div className="notice-grid">{latestAvisos.map((item) => <button className="notice-card orange" key={item.id} onClick={() => navigate("/comunicados")}><Megaphone size={20} /><div><strong>{item.title || "Comunicado da unidade"}</strong><p>{formatComunicadoDate(item.publishedAt)}</p></div><ChevronRight size={17} /></button>)}</div> : <div className="notice-grid"><button className="notice-card orange" onClick={() => navigate("/prazos")}><CalendarClock size={20} /><div><strong>Relatório mensal de SSMA</strong><p>Prazo e evidências para a próxima entrega.</p></div><ChevronRight size={17} /></button><button className="notice-card blue" onClick={() => navigate("/documentos")}><AlertTriangle size={20} /><div><strong>Confira documentos vigentes</strong><p>Evite iniciar uma atividade com documentação vencida.</p></div><ChevronRight size={17} /></button></div>}<div className="offline-footer">{offline ? <><CloudOff size={15} /> Você está no modo offline de teste. Conteúdo previamente carregado continua visível.</> : synced ? <><Wifi size={15} /> Conteúdo principal disponível e sincronizado.</> : <><Cloud size={15} /> Há uma ação aguardando sincronização.</>}{!synced && <button onClick={simulateSync}>Sincronizar agora</button>}</div>
         </main>
       </div>
 

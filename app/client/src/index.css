@@ -189,13 +189,31 @@ button { cursor:pointer; }
 .identity-error{color:var(--red)!important;font-weight:600}
 .search-status{margin:14px 0 0;color:var(--muted);font-size:13px}
 .admin-card p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.45}
+.comunicado-hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin-bottom:18px}
+.comunicado-hero h1{font:800 34px/1.05 "Plus Jakarta Sans",Outfit,sans-serif;margin:8px 0;color:var(--nexa-gray);max-width:680px}
+.comunicado-hero p{margin:0;color:var(--muted);font-size:14px;max-width:620px;line-height:1.45}
+.comunicado-count{min-width:132px;padding:14px 16px;border-radius:16px;background:#3C3C3B;color:#fff;text-align:right}
+.comunicado-count strong{display:block;font:800 32px/1 Outfit,sans-serif}
+.comunicado-count span{display:block;margin-top:4px;font-size:11px;color:#F0D2C4}
 .comunicado-filter{display:flex;align-items:flex-end;gap:12px;margin:0 0 18px;flex-wrap:wrap}
 .comunicado-filter label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}
 .comunicado-filter input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
-.comunicado-list{display:grid;gap:12px}
+.comunicado-dates{display:flex;flex-wrap:wrap;gap:8px}
+.comunicado-dates button{border:1px solid var(--nexa-line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12px;color:var(--nexa-gray)}
+.comunicado-dates button.active{background:#3C3C3B;border-color:#3C3C3B;color:#fff}
+.comunicado-list{display:grid;gap:16px}
 .comunicado-card{background:#fff;border:1px solid var(--nexa-line);border-left:4px solid var(--nexa-orange);border-radius:15px;padding:16px 18px;display:grid;gap:10px}
-.comunicado-card p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
-.comunicado-card img{width:100%;height:auto;border-radius:12px;display:block;background:#fff}
+.comunicado-card-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.comunicado-kind{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8c3e1c;background:#FFF4EE;border-radius:999px;padding:4px 8px}
+.comunicado-card h2{margin:0;font:800 22px/1.2 "Plus Jakarta Sans",sans-serif;color:var(--nexa-gray)}
+.comunicado-card p{margin:0;font-size:15px;line-height:1.5;color:var(--ink);white-space:pre-line}
+.comunicado-poster{border:0;padding:0;background:transparent;display:grid;gap:8px;text-align:left}
+.comunicado-poster img{width:100%;max-height:420px;object-fit:cover;object-position:top;border-radius:12px;display:block;background:#fff}
+.comunicado-poster span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#8c3e1c}
+.comunicado-lightbox{position:fixed;inset:0;z-index:50;background:rgba(28,25,23,.94);display:grid;place-items:center;padding:18px}
+.comunicado-lightbox img{max-width:min(920px,100%);max-height:calc(100vh - 36px);width:auto;height:auto;border-radius:12px;background:#fff}
+.comunicado-lightbox-close{position:absolute;top:16px;right:16px;border:0;border-radius:50%;width:36px;height:36px;background:#fff;color:#3C3C3B;display:grid;place-items:center}
+@media(max-width:680px){.comunicado-hero{align-items:flex-start;flex-direction:column}.comunicado-hero h1{font-size:28px}.comunicado-count{text-align:left}.comunicado-poster img{max-height:280px}.comunicado-card h2{font-size:19px}}
 .nav-item b,.mobile-nav b{margin-left:auto}
 
 /* v1.1 — identidade Nexa mais viva (cores provisórias: #FF5000 / #3C3C3B) */

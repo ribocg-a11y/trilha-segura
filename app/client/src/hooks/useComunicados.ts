@@ -12,6 +12,7 @@ import {
 export function useComunicados() {
   const [items, setItems] = useState<Comunicado[]>([]);
   const [unread, setUnread] = useState(0);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -23,6 +24,7 @@ export function useComunicados() {
       const incoming = detectNewComunicados(next);
       setItems(next);
       setUnread(unreadComunicadoCount(next));
+      setReady(true);
       if (playIfNew && incoming.length > 0) void playComunicadoSound();
     }
 
@@ -33,6 +35,7 @@ export function useComunicados() {
         if (!active) return;
         setItems(next);
         setUnread(unreadComunicadoCount(next));
+        setReady(true);
       });
     };
     window.addEventListener(COMUNICADOS_EVENT, sync);
@@ -45,5 +48,5 @@ export function useComunicados() {
     };
   }, []);
 
-  return { items, unread };
+  return { items, unread, ready };
 }

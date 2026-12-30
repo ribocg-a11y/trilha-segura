@@ -58,6 +58,7 @@ export const comunicados = mysqlTable("comunicados", {
   publishedAt: timestamp("publishedAt").notNull(),
   date: varchar("date", { length: 10 }).notNull(),
   kind: varchar("kind", { length: 16 }).notNull(),
+  title: varchar("title", { length: 255 }),
   text: text("text"),
   imagePath: varchar("imagePath", { length: 255 }),
   imageAlt: varchar("imageAlt", { length: 255 }),
