@@ -25,7 +25,7 @@ export default function NexaIconTile({
 }) {
   return (
     <span className={`${tones[tone]} ${className}`.trim()} aria-hidden>
-      {children ?? (Icon ? <Icon size={size} strokeWidth={2.15} /> : null)}
+      {children ?? (Icon ? <Icon size={size} strokeWidth={2.35} /> : null)}
     </span>
   );
 }
