@@ -44,4 +44,4 @@ Há duas fotos do mesmo formulário APR com listas de riscos críticos ligeirame
 
 ## Identidade visual
 
-Laranja `#F15A24` e grafite `#3C3C3B` são aproximação digital. Confirmar com o manual de marca Nexa.
+Laranja `#FF5000` (referência pública) e grafite `#3C3C3B` são aproximação digital no App v1.1. Confirmar com o manual de marca Nexa e com a tipografia oficial (Votorantim Sans não está licenciada no piloto web).

@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState, type ReactNode } from "react";
-import { assetUrl } from "@/lib/asset-url";
+import BrandLockup from "@/components/BrandLockup";
 import {
   hasCompleteIdentity,
   readIdentity,
@@ -67,10 +67,7 @@ export default function IdentityGate({ children }: { children: ReactNode }) {
     return (
       <div className="identity-gate">
         <form className="identity-card" onSubmit={submit}>
-          <div className="brand">
-            <div className="brand-mark"><img src={assetUrl("/trilha-segura-mark.svg")} alt="" /></div>
-            <div><strong>Trilha Segura</strong><span>CONTRATADAS NEXA</span></div>
-          </div>
+          <BrandLockup />
           <span className="eyebrow">PRIMEIRO ACESSO</span>
           <h1>Quem está usando o App?</h1>
           <p>Informe nome, matrícula e empresa uma vez. Nas próximas aberturas, este aparelho reconhece você sem pedir de novo.</p>

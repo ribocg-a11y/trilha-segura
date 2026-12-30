@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -197,4 +197,62 @@ button { cursor:pointer; }
 .comunicado-card p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
 .comunicado-card img{width:100%;height:auto;border-radius:12px;display:block;background:#fff}
 .nav-item b,.mobile-nav b{margin-left:auto}
+
+/* v1.1 — identidade Nexa mais viva (cores provisórias: #FF5000 / #3C3C3B) */
+:root{--nexa-orange:#FF5000;--nexa-orange-dark:#DB4500;--nexa-orange-soft:#FFF0E8;--nexa-gray:#3C3C3B;--paper:#FBFAF7;--orange:#FF5000;--orange-dark:#DB4500}
+body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+.brand-lockup{align-items:center;gap:11px;min-width:200px}
+.brand-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.brand-lockup strong{font:800 17px/1.05 Outfit,"Plus Jakarta Sans",sans-serif;color:var(--nexa-gray);letter-spacing:-.3px}
+.brand-partner{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.brand-partner-label{font-size:9px;letter-spacing:1.1px;font-weight:800;color:var(--nexa-gray);opacity:.72;text-transform:uppercase}
+.brand-lockup-compact{min-width:165px}
+.brand-lockup-compact .brand-lockup strong{font-size:16px}
+.brand-lockup-compact .brand-partner-label{display:none}
+.app-shell{min-height:100vh;background:radial-gradient(1200px 420px at 8% -8%,#fff4ec 0%,transparent 62%),radial-gradient(800px 320px at 96% 0%,#f2f2ee 0%,transparent 55%),var(--paper)}
+.topbar,.calendar-topbar{box-shadow:0 10px 28px rgba(60,60,59,.06);border-bottom-color:var(--nexa-line)}
+.side-intro h2,.home-intro h1,.hero-row h1,.prazos-hero h1,.section-head h2,.identity-card h1{font-family:"Plus Jakarta Sans",Outfit,sans-serif;font-weight:800}
+.nexa-wordmark{display:inline-block;font-family:"Plus Jakarta Sans",Outfit,sans-serif;font-weight:800;letter-spacing:-.07em;line-height:1;padding:1px 0 2px;background:linear-gradient(to bottom,#3C3C3B 0 58%,#FF5000 58% 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nexa-wordmark-sm{font-size:18px}
+.nexa-wordmark-md{font-size:22px}
+.nexa-wordmark-lg{font-size:32px}
+.brand-lockup-compact .nexa-wordmark{font-size:20px}
+.utility-icon.nexa-icon-tile{width:40px;height:40px;background:transparent}
+.notice-card{border-radius:18px 18px 18px 8px}
+.shortcut-card{border-radius:20px 20px 20px 8px}
+.nav-icon-tile,.drawer-icon-tile,.mobile-nav-tile{width:34px;height:34px;border-radius:13px 13px 13px 5px;flex:none}
+.nav-item.active .nav-icon-tile.tone-orange,.mobile-nav a.active .mobile-nav-tile.tone-orange{box-shadow:0 10px 18px rgba(255,80,0,.22)}
+.nexa-icon-tile{display:grid;place-items:center;width:40px;height:40px;border-radius:15px 15px 15px 6px;position:relative;flex:none;transition:transform .18s ease,box-shadow .18s ease}
+.nexa-icon-tile:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.55),transparent 45%);pointer-events:none}
+.nexa-icon-tile.tone-orange{background:linear-gradient(145deg,#ffe2d2,#ffcba8);color:var(--nexa-orange-dark);box-shadow:0 10px 22px rgba(255,80,0,.16)}
+.nexa-icon-tile.tone-graphite,.nexa-icon-tile.tone-neutral{background:linear-gradient(145deg,#f4f4f1,#e6e6e1);color:var(--nexa-gray);box-shadow:0 8px 18px rgba(60,60,59,.08)}
+.nexa-icon-tile.tone-blue{background:linear-gradient(145deg,#e7f3f2,#d5e8e6);color:#0d5662;box-shadow:0 8px 18px rgba(18,63,72,.1)}
+.nexa-icon-tile.tone-yellow{background:linear-gradient(145deg,#fff4d8,#ffe7ab);color:#8b6207;box-shadow:0 8px 18px rgba(158,105,0,.12)}
+.nexa-icon-tile.tone-emergency{background:linear-gradient(145deg,#ff5000,#ff6e2e);color:#fff;box-shadow:0 12px 24px rgba(255,80,0,.28)}
+.shortcut-card:hover .nexa-icon-tile{transform:translateY(-2px) rotate(-2deg)}
+.search-panel{background:linear-gradient(125deg,#3C3C3B 0%,#2B2A29 58%,#1f1e1d 100%)!important;border:1px solid #4a4947;padding-top:26px}
+.search-panel:before{content:"";position:absolute;left:0;top:0;width:118px;height:8px;background:var(--nexa-orange);border-radius:20px 0 8px 0;z-index:0}
+.search-panel:after{display:none}
+.search-label,.search-box,.suggestions{position:relative;z-index:1}
+.search-label{color:#FFD2BE}
+.search-box{box-shadow:0 14px 30px rgba(0,0,0,.18)}
+.primary-button{background:linear-gradient(180deg,#ff6a24 0%,var(--nexa-orange) 100%);box-shadow:0 10px 22px rgba(255,80,0,.28)}
+.ask-button{background:linear-gradient(180deg,#ff6a24 0%,var(--nexa-orange) 100%)}
+.nexa-badge{background:#fff;border:1px solid var(--nexa-line);border-left:4px solid var(--nexa-orange);border-radius:16px;padding:12px 14px;box-shadow:0 12px 28px rgba(60,60,59,.07)}
+.nexa-badge-word{display:flex;flex-direction:column;gap:4px}
+.nexa-badge-word small{font-size:10px;color:#7d817d;margin:0}
+.nexa-badge span{color:var(--nexa-orange-dark)}
+.shortcut-card{border-radius:20px 20px 20px 8px;box-shadow:0 10px 24px rgba(60,60,59,.05)}
+.shortcut-card .nexa-icon-tile.shortcut-icon{margin-bottom:2px;width:42px;height:42px}
+.nav-item.active{font-weight:800;box-shadow:inset 3px 0 0 var(--nexa-orange)}
+.drawer-link,.mobile-drawer>button.drawer-link{display:flex;align-items:center;gap:10px;width:100%}
+.identity-gate{background:radial-gradient(900px 380px at 10% -10%,#fff0e6 0%,transparent 60%),radial-gradient(700px 320px at 100% 0%,#f1f1ee 0%,transparent 55%),var(--paper)}
+.identity-card{border-color:var(--nexa-line);border-radius:22px}
+.identity-card .brand-lockup{margin-bottom:4px}
+.identity-card button{background:linear-gradient(180deg,#ff6a24 0%,var(--nexa-orange) 100%)}
+.mobile-nav{border-top-color:var(--nexa-line);box-shadow:0 -8px 24px rgba(60,60,59,.06)}
+.mobile-nav a.active .mobile-nav-tile,.mobile-nav button.active .mobile-nav-tile{transform:translateY(-2px)}
+.mobile-nav button{border:0;background:transparent;color:#948980;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px}
+.mobile-nav button.active{color:var(--nexa-orange-dark);font-weight:800}
+@media(max-width:680px){.brand-lockup{min-width:auto}.nexa-badge{margin-top:14px}}
 

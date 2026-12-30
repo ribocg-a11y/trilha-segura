@@ -1,7 +1,8 @@
 import { CalendarClock, CalendarDays, FileText, Home as HomeIcon, LayoutGrid, LifeBuoy, Megaphone, Menu, Settings2, ShieldCheck, UsersRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { assetUrl } from "@/lib/asset-url";
+import BrandLockup from "@/components/BrandLockup";
+import NexaIconTile from "@/components/NexaIconTile";
 import { useIdentity } from "@/hooks/useIdentity";
 import { useComunicados } from "@/hooks/useComunicados";
 
@@ -36,10 +37,7 @@ export default function AppShell({
   return (
     <div className="app-shell">
       <header className="topbar">
-        <Link href="/" className="brand">
-          <div className="brand-mark"><img src={assetUrl("/trilha-segura-mark.svg")} alt="" /></div>
-          <div><strong>Trilha Segura</strong><span>CONTRATADAS NEXA</span></div>
-        </Link>
+        <BrandLockup asLink compact />
         <div className="location"><span className="eyebrow">{eyebrow}</span><strong>{title}</strong></div>
         <div className="top-actions">
           <span className="status-pill online">Conteúdo local disponível</span>
@@ -53,7 +51,7 @@ export default function AppShell({
           <nav>
             {menu.map((item) => (
               <Link key={item.label} href={item.href} className={active === item.label || location === item.href ? "nav-item active" : "nav-item"}>
-                <item.icon size={18} /><span>{item.label}</span>
+                <NexaIconTile icon={item.icon} tone={active === item.label || location === item.href ? "orange" : "neutral"} size={17} className="nav-icon-tile" /><span>{item.label}</span>
                 {item.label === "Comunicado" && unread > 0 && <b>{unread}</b>}
               </Link>
             ))}
@@ -66,18 +64,19 @@ export default function AppShell({
         <div className="mobile-drawer">
           <div className="drawer-head"><strong>Menu Trilha Segura</strong><button onClick={() => setOpen(false)}>Fechar</button></div>
           {menu.map((item) => (
-            <Link key={item.label} href={item.href} onClick={() => setOpen(false)}>
-              {item.label}{item.label === "Comunicado" && unread > 0 ? ` ${unread}` : ""}
+            <Link key={item.label} href={item.href} onClick={() => setOpen(false)} className="drawer-link">
+              <NexaIconTile icon={item.icon} tone="neutral" size={17} className="drawer-icon-tile" />
+              <span>{item.label}{item.label === "Comunicado" && unread > 0 ? ` · ${unread}` : ""}</span>
             </Link>
           ))}
         </div>
       )}
       <footer className="mobile-nav">
-        <Link href="/" className={location === "/" ? "active" : ""}><HomeIcon size={19} /><span>Início</span></Link>
-        <Link href="/comunicados" className={location.startsWith("/comunicados") ? "active" : ""}><Megaphone size={19} /><span>Comunicado{unread > 0 ? ` ${unread}` : ""}</span></Link>
-        <Link href="/calendario" className={location.startsWith("/calendario") ? "active" : ""}><CalendarDays size={19} /><span>Calendário</span></Link>
-        <Link href="/prazos" className={location.startsWith("/prazos") ? "active" : ""}><CalendarClock size={19} /><span>Prazos</span></Link>
-        <Link href="/documentos" className={location.startsWith("/documentos") ? "active" : ""}><FileText size={19} /><span>Docs</span></Link>
+        <Link href="/" className={location === "/" ? "active" : ""}><NexaIconTile icon={HomeIcon} tone={location === "/" ? "orange" : "neutral"} size={18} className="mobile-nav-tile" /><span>Início</span></Link>
+        <Link href="/comunicados" className={location.startsWith("/comunicados") ? "active" : ""}><NexaIconTile icon={Megaphone} tone={location.startsWith("/comunicados") ? "orange" : "neutral"} size={18} className="mobile-nav-tile" /><span>Comunicado{unread > 0 ? ` ${unread}` : ""}</span></Link>
+        <Link href="/calendario" className={location.startsWith("/calendario") ? "active" : ""}><NexaIconTile icon={CalendarDays} tone={location.startsWith("/calendario") ? "orange" : "neutral"} size={18} className="mobile-nav-tile" /><span>Calendário</span></Link>
+        <Link href="/prazos" className={location.startsWith("/prazos") ? "active" : ""}><NexaIconTile icon={CalendarClock} tone={location.startsWith("/prazos") ? "orange" : "neutral"} size={18} className="mobile-nav-tile" /><span>Prazos</span></Link>
+        <Link href="/documentos" className={location.startsWith("/documentos") ? "active" : ""}><NexaIconTile icon={FileText} tone={location.startsWith("/documentos") ? "orange" : "neutral"} size={18} className="mobile-nav-tile" /><span>Docs</span></Link>
       </footer>
     </div>
   );
