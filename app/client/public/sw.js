@@ -1,4 +1,4 @@
-const CACHE = "trilha-segura-offline-v2";
+const CACHE = "trilha-segura-offline-v3";
 const BASE = self.registration.scope;
 const PRECACHE = [
   "",
@@ -11,6 +11,18 @@ const PRECACHE = [
   "sources/apr-exemplo-a.jpg",
   "trilha-segura-mark.svg",
 ].map((path) => new URL(path, BASE).href);
+
+function isLive(url) {
+  return url.pathname.endsWith("/comunicados.json")
+    || url.pathname.includes("/comunicados/")
+    || url.pathname.endsWith("/api/comunicados")
+    || url.pathname.endsWith("/sw.js")
+    || url.pathname.endsWith(".html")
+    || url.pathname.endsWith("/")
+    || url.pathname.includes("/assets/")
+    || url.pathname.endsWith(".js")
+    || url.pathname.endsWith(".css");
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -25,10 +37,15 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  const live = url.pathname.endsWith("/comunicados.json") || url.pathname.includes("/comunicados/") || url.pathname.endsWith("/api/comunicados");
   event.respondWith(
-    live
-      ? fetch(event.request).catch(() => caches.match(event.request).then((cached) => cached || caches.match(BASE)))
+    isLive(url)
+      ? fetch(event.request)
+          .then((response) => {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+            return response;
+          })
+          .catch(() => caches.match(event.request).then((cached) => cached || caches.match(BASE)))
       : caches.match(event.request).then((cached) => {
           const fetched = fetch(event.request)
             .then((response) => {
