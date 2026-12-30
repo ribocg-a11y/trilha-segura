@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState, type ReactNode } from "react";
 import { assetUrl } from "@/lib/asset-url";
 import {
+  hasCompleteIdentity,
   readIdentity,
   registerIdentity,
   restoreIdentity,
@@ -9,10 +10,12 @@ import {
 } from "@/lib/identity";
 
 export default function IdentityGate({ children }: { children: ReactNode }) {
-  const [identity, setIdentity] = useState<PilotIdentity | null>(readIdentity);
-  const [ready, setReady] = useState(Boolean(readIdentity()));
-  const [name, setName] = useState("");
-  const [registration, setRegistration] = useState("");
+  const stored = readIdentity();
+  const [identity, setIdentity] = useState<PilotIdentity | null>(hasCompleteIdentity(stored) ? stored : null);
+  const [ready, setReady] = useState(hasCompleteIdentity(stored));
+  const [name, setName] = useState(stored?.name ?? "");
+  const [registration, setRegistration] = useState(stored?.registration ?? "");
+  const [company, setCompany] = useState(stored?.company ?? "");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -20,10 +23,16 @@ export default function IdentityGate({ children }: { children: ReactNode }) {
     let active = true;
     void restoreIdentity().then((value) => {
       if (!active) return;
-      setIdentity(value);
+      if (value?.name) setName(value.name);
+      if (value?.registration) setRegistration(value.registration);
+      if (value?.company) setCompany(value.company);
+      setIdentity(hasCompleteIdentity(value) ? value : null);
       setReady(true);
     });
-    const sync = () => setIdentity(readIdentity());
+    const sync = () => {
+      const next = readIdentity();
+      setIdentity(hasCompleteIdentity(next) ? next : null);
+    };
     window.addEventListener("trilha-identity", sync);
     return () => {
       active = false;
@@ -33,7 +42,7 @@ export default function IdentityGate({ children }: { children: ReactNode }) {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const problem = validateIdentity(name, registration);
+    const problem = validateIdentity(name, registration, company);
     if (problem) {
       setError(problem);
       return;
@@ -41,8 +50,8 @@ export default function IdentityGate({ children }: { children: ReactNode }) {
     setSaving(true);
     setError("");
     try {
-      const next = await registerIdentity(name, registration);
-      setIdentity(next);
+      const next = await registerIdentity(name, registration, company);
+      setIdentity(hasCompleteIdentity(next) ? next : null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Não foi possível guardar a identificação.");
     } finally {
@@ -64,7 +73,7 @@ export default function IdentityGate({ children }: { children: ReactNode }) {
           </div>
           <span className="eyebrow">PRIMEIRO ACESSO</span>
           <h1>Quem está usando o App?</h1>
-          <p>Informe nome e matrícula uma vez. Nas próximas aberturas, este aparelho reconhece você sem pedir de novo.</p>
+          <p>Informe nome, matrícula e empresa uma vez. Nas próximas aberturas, este aparelho reconhece você sem pedir de novo.</p>
           <label>
             Nome
             <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Nome completo" />
@@ -72,6 +81,10 @@ export default function IdentityGate({ children }: { children: ReactNode }) {
           <label>
             Matrícula
             <input value={registration} onChange={(event) => setRegistration(event.target.value)} autoComplete="off" placeholder="Matrícula" />
+          </label>
+          <label>
+            Empresa
+            <input value={company} onChange={(event) => setCompany(event.target.value)} autoComplete="organization" placeholder="Nome da empresa" />
           </label>
           {error && <p className="identity-error">{error}</p>}
           <button type="submit" disabled={saving}>{saving ? "Guardando…" : "Entrar"}</button>

@@ -7,6 +7,7 @@ export type PilotIdentity = {
   id?: string;
   name: string;
   registration: string;
+  company: string;
   pendingSync?: boolean;
 };
 
@@ -23,7 +24,7 @@ export function readIdentity(): PilotIdentity | null {
     if (!raw) return null;
     const value = JSON.parse(raw) as PilotIdentity;
     if (!value?.name || !value?.registration) return null;
-    return value;
+    return { ...value, company: value.company ?? "" };
   } catch {
     return null;
   }
@@ -50,12 +51,24 @@ export function normalizeRegistration(value: string) {
   return value.replace(/\s+/g, "").trim().toUpperCase();
 }
 
-export function validateIdentity(name: string, registration: string) {
+export function normalizeCompany(value: string) {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+export function hasCompleteIdentity(identity: PilotIdentity | null): identity is PilotIdentity {
+  return Boolean(identity?.name && identity?.registration && identity?.company);
+}
+
+export function validateIdentity(name: string, registration: string, company: string) {
   const cleanName = normalizeName(name);
   const cleanRegistration = normalizeRegistration(registration);
+  const cleanCompany = normalizeCompany(company);
   if (cleanName.length < 3) return "Informe o nome completo.";
   if (!/^[\p{L}][\p{L}\s'.-]*$/u.test(cleanName)) return "Use apenas letras no nome.";
   if (!/^[A-Z0-9-]{2,32}$/.test(cleanRegistration)) return "Informe a matrícula com letras ou números.";
+  if (cleanCompany.length < 2) return "Informe o nome da empresa.";
+  if (cleanCompany.length > 120) return "Informe o nome da empresa.";
+  if (!/^[\p{L}\p{N}][\p{L}\p{N}\s.&'/-]*$/u.test(cleanCompany)) return "Informe o nome da empresa.";
   return null;
 }
 
@@ -74,12 +87,16 @@ export async function restoreIdentity(): Promise<PilotIdentity | null> {
   try {
     const result = await postIdentity("/api/identity/session", { deviceToken: deviceToken() });
     if (result.ok && result.payload.identity) {
-      const identity = { ...result.payload.identity, pendingSync: false };
+      const identity = {
+        ...result.payload.identity,
+        company: result.payload.identity.company || local?.company || "",
+        pendingSync: false,
+      };
       saveIdentity(identity);
       return identity;
     }
-    if (local?.pendingSync) {
-      const synced = await registerIdentity(local.name, local.registration);
+    if (local?.pendingSync && hasCompleteIdentity(local)) {
+      const synced = await registerIdentity(local.name, local.registration, local.company);
       return synced;
     }
   } catch {
@@ -88,14 +105,16 @@ export async function restoreIdentity(): Promise<PilotIdentity | null> {
   return local;
 }
 
-export async function registerIdentity(name: string, registration: string): Promise<PilotIdentity> {
+export async function registerIdentity(name: string, registration: string, company: string): Promise<PilotIdentity> {
   const cleanName = normalizeName(name);
   const cleanRegistration = normalizeRegistration(registration);
-  const local: PilotIdentity = { name: cleanName, registration: cleanRegistration, pendingSync: true };
+  const cleanCompany = normalizeCompany(company);
+  const local: PilotIdentity = { name: cleanName, registration: cleanRegistration, company: cleanCompany, pendingSync: true };
   try {
     const result = await postIdentity("/api/identity/register", {
       name: cleanName,
       registration: cleanRegistration,
+      company: cleanCompany,
       deviceToken: deviceToken(),
     });
     if (result.status === 409) throw new Error(result.payload.error || "Esta matrícula já foi informada com outro nome.");

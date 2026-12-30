@@ -55,7 +55,7 @@ async function startServer() {
   app.post("/api/identity/register", async (req, res) => {
     const input = parseIdentityInput(req.body);
     if (!input) {
-      res.status(400).json({ error: "Informe nome e matrícula válidos." });
+      res.status(400).json({ error: "Informe nome, matrícula e empresa válidos." });
       return;
     }
     try {

@@ -9,13 +9,13 @@ export default function Profile() {
       <section className="prazos-hero">
         <span className="eyebrow">PERFIL</span>
         <h1>{identity?.name ?? "Identificação pendente"}</h1>
-        <p>O App reconhece este aparelho pelo nome e pela matrícula informados no primeiro acesso.</p>
+        <p>O App reconhece este aparelho pelo nome, pela matrícula e pela empresa informados no primeiro acesso.</p>
       </section>
       <div className="prazo-item">
         <div>
           <span className="status-tag warning">PILOTO</span>
           <h3>{initials} · {identity?.name}</h3>
-          <p>Matrícula {identity?.registration}. Empresa, contrato, papel e unidade oficiais entram depois da validação com a Nexa.</p>
+          <p>Matrícula {identity?.registration}. Empresa {identity?.company}. Contrato, papel e unidade oficiais entram depois da validação com a Nexa.</p>
           <small>Este cartão não autoriza acesso nem atividade. A matrícula ainda não é conferida com o cadastro oficial.</small>
         </div>
       </div>

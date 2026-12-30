@@ -33,11 +33,12 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-/** Identificação do piloto: nome e matrícula informados uma vez, sem cadastro oficial da Nexa. */
+/** Identificação do piloto: nome, matrícula e empresa informados uma vez, sem cadastro oficial da Nexa. */
 export const pilotIdentities = mysqlTable("pilot_identities", {
   id: varchar("id", { length: 36 }).primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   registration: varchar("registration", { length: 64 }).notNull().unique(),
+  company: varchar("company", { length: 255 }).notNull().default(""),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
