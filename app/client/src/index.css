@@ -176,4 +176,12 @@ button { cursor:pointer; }
 .identity-error{color:var(--red)!important;font-weight:600}
 .search-status{margin:14px 0 0;color:var(--muted);font-size:13px}
 .admin-card p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.45}
+.comunicado-filter{display:flex;align-items:flex-end;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.comunicado-filter label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--ink)}
+.comunicado-filter input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.comunicado-list{display:grid;gap:12px}
+.comunicado-card{background:#fff;border:1px solid var(--nexa-line);border-left:4px solid var(--nexa-orange);border-radius:15px;padding:16px 18px;display:grid;gap:10px}
+.comunicado-card p{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+.comunicado-card img{width:100%;height:auto;border-radius:12px;display:block;background:#fff}
+.nav-item b,.mobile-nav b{margin-left:auto}
 

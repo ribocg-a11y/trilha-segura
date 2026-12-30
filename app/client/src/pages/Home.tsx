@@ -17,6 +17,7 @@ import {
   Home as HomeIcon,
   LayoutGrid,
   LifeBuoy,
+  Megaphone,
   Menu,
   Mic,
   PhoneCall,
@@ -41,6 +42,7 @@ import AnswerCard from "@/components/AnswerCard";
 import ClarifyCard from "@/components/ClarifyCard";
 import { assetUrl } from "@/lib/asset-url";
 import { useIdentity } from "@/hooks/useIdentity";
+import { useComunicados } from "@/hooks/useComunicados";
 
 type SourceStatus = "recebida" | "piloto" | "pendente";
 type Panel = "deadlines" | "documents" | "glossary" | null;
@@ -202,6 +204,7 @@ function sourceStatusLabel(status: SourceStatus) {
 export default function Home() {
   const [, navigate] = useLocation();
   const { initials } = useIdentity();
+  const { unread } = useComunicados();
   const [active, setActive] = useState("Início");
   const [query, setQuery] = useState("");
   const [selectedAnswer, setSelectedAnswer] = useState<Answer | null>(null);
@@ -329,6 +332,10 @@ export default function Home() {
 
   function openSection(label: string) {
     setActive(label);
+    if (label === "Comunicado") {
+      navigate("/comunicados");
+      return;
+    }
     if (label === "Calendário Vazante") {
       navigate("/calendario");
       return;
@@ -362,7 +369,7 @@ export default function Home() {
       return;
     }
     if (label === "Avisos da unidade") {
-      navigate("/calendario");
+      navigate("/comunicados");
       return;
     }
     toast(label, { description: "Esta área ainda depende de validação local." });
@@ -421,6 +428,7 @@ export default function Home() {
 
   const menuItems = [
     { label: "Início", icon: HomeIcon },
+    { label: "Comunicado", icon: Megaphone },
     { label: "Calendário Vazante", icon: CalendarDays },
     { label: "Prazos e rotinas", icon: CalendarClock },
     { label: "Documentos", icon: FileText },
@@ -448,7 +456,7 @@ export default function Home() {
       <div className="layout">
         <aside className="sidebar">
           <div className="side-intro"><span className="eyebrow">TRILHA SEGURA</span><h2>O caminho para resolver.</h2><div className="trail-line"><span /><span /><span /><span /><span /></div></div>
-          <nav>{menuItems.map((item) => <button key={item.label} className={active === item.label ? "nav-item active" : "nav-item"} onClick={() => item.label === "Início" ? setActive("Início") : openSection(item.label)}><item.icon size={18} /><span>{item.label}</span></button>)}</nav>
+          <nav>{menuItems.map((item) => <button key={item.label} className={active === item.label ? "nav-item active" : "nav-item"} onClick={() => item.label === "Início" ? setActive("Início") : openSection(item.label)}><item.icon size={18} /><span>{item.label}</span>{item.label === "Comunicado" && unread > 0 && <b>{unread}</b>}</button>)}</nav>
           <button className="nav-item more-item" onClick={() => openSection("Mais opções")}><LayoutGrid size={18} /><span>Mais opções</span></button>
           <div className="help-card"><div className="help-icon"><UsersRound size={19} /></div><strong>Não achou?</strong><p>Encaminhe sua dúvida para a pessoa responsável pelo assunto.</p><button onClick={() => openSection("Ajuda e contatos")}>Pedir ajuda <ArrowRight size={14} /></button></div>
           <div className="side-footer"><ShieldCheck size={15} /> Fontes com revisão e vigência</div>
@@ -484,8 +492,8 @@ export default function Home() {
         </main>
       </div>
 
-      {showMenu && <div className="mobile-drawer"><div className="drawer-head"><strong>Menu Trilha Segura</strong><button onClick={() => setShowMenu(false)}><X size={19} /></button></div>{menuItems.map((item) => <button key={item.label} onClick={() => { setShowMenu(false); item.label === "Início" ? setActive("Início") : openSection(item.label); }}><item.icon size={18} />{item.label}</button>)}</div>}
-      <footer className="mobile-nav">{[{ label: "Início", icon: HomeIcon }, { label: "Calendário", icon: CalendarDays }, { label: "Prazos", icon: CalendarClock }, { label: "Mais", icon: Menu }].map((item) => <button key={item.label} className={active === item.label ? "active" : ""} onClick={() => item.label === "Início" ? setActive("Início") : item.label === "Calendário" ? openSection("Calendário Vazante") : item.label === "Prazos" ? openSection("Prazos e rotinas") : navigate("/biblioteca")}><item.icon size={19} /><span>{item.label}</span></button>)}</footer>
+      {showMenu && <div className="mobile-drawer"><div className="drawer-head"><strong>Menu Trilha Segura</strong><button onClick={() => setShowMenu(false)}><X size={19} /></button></div>{menuItems.map((item) => <button key={item.label} onClick={() => { setShowMenu(false); item.label === "Início" ? setActive("Início") : openSection(item.label); }}><item.icon size={18} />{item.label}{item.label === "Comunicado" && unread > 0 ? ` ${unread}` : ""}</button>)}</div>}
+      <footer className="mobile-nav">{[{ label: "Início", icon: HomeIcon }, { label: "Comunicado", icon: Megaphone }, { label: "Calendário", icon: CalendarDays }, { label: "Prazos", icon: CalendarClock }, { label: "Mais", icon: Menu }].map((item) => <button key={item.label} className={active === item.label ? "active" : ""} onClick={() => item.label === "Início" ? setActive("Início") : item.label === "Comunicado" ? openSection("Comunicado") : item.label === "Calendário" ? openSection("Calendário Vazante") : item.label === "Prazos" ? openSection("Prazos e rotinas") : navigate("/biblioteca")}><item.icon size={19} /><span>{item.label}{item.label === "Comunicado" && unread > 0 ? ` ${unread}` : ""}</span></button>)}</footer>
     </div>
   );
 }

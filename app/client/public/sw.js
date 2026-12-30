@@ -1,4 +1,4 @@
-const CACHE = "trilha-segura-offline-v1";
+const CACHE = "trilha-segura-offline-v2";
 const BASE = self.registration.scope;
 const PRECACHE = [
   "",
@@ -24,16 +24,20 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  const live = url.pathname.endsWith("/comunicados.json") || url.pathname.includes("/comunicados/") || url.pathname.endsWith("/api/comunicados");
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetched = fetch(event.request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-          return response;
-        })
-        .catch(() => cached || caches.match(BASE));
-      return cached || fetched;
-    }),
+    live
+      ? fetch(event.request).catch(() => caches.match(event.request).then((cached) => cached || caches.match(BASE)))
+      : caches.match(event.request).then((cached) => {
+          const fetched = fetch(event.request)
+            .then((response) => {
+              const copy = response.clone();
+              caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+              return response;
+            })
+            .catch(() => cached || caches.match(BASE));
+          return cached || fetched;
+        }),
   );
 });

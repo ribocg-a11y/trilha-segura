@@ -11,6 +11,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import LocationAccess from "./components/LocationAccess";
 import IdentityGate from "./components/IdentityGate";
 import Home from "./pages/Home";
+import Comunicados from "./pages/Comunicados";
 import Calendar from "./pages/Calendar";
 import CalendarEventPage from "./pages/CalendarEvent";
 import Deadlines from "./pages/Deadlines";
@@ -33,6 +34,7 @@ function AppRouter() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/comunicados"} component={Comunicados} />
       <Route path={"/buscar"}>{() => <Redirect to="/" />}</Route>
       <Route path={"/calendario"} component={Calendar} />
       <Route path={"/calendario/:eventId"} component={CalendarEventPage} />

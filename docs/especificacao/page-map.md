@@ -6,15 +6,16 @@ Promessa da home: encontrar rapidamente o que preciso para trabalhar corretament
 
 ## Navegação
 
-Desktop/tablet: Início, Calendário Vazante, Prazos e rotinas, Documentos, Sistemas e acessos, Checklists, Ajuda e contatos, Mais opções.
+Desktop/tablet: Início, Comunicado, Calendário Vazante, Prazos e rotinas, Documentos, Sistemas e acessos, Checklists, Ajuda e contatos, Mais opções.
 
-Celular: Início, Calendário, Prazos, Mais.
+Celular: Início, Comunicado, Calendário, Prazos, Docs.
 
 Mais: Documentos, Sistemas, Checklists, Ajuda, Emergência, Dicionário, Biblioteca, Histórico, Favoritos, Minhas rotinas, Perfil.
 
 ## Rotas
 
 - `/` Início, com a busca do app
+- `/comunicados` Comunicado, com os quatro mais recentes, histórico por data e contador de não lidos
 - `/calendario` e `/calendario/:eventId` usam o mesmo AppShell das demais páginas do app.
 - `/prazos`
 - `/documentos` e `/documentos/:documentId`

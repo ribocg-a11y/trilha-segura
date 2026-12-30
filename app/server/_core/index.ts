@@ -7,6 +7,7 @@ import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
 import { listLocationEvents, parseLocationEvent, saveLocationEvent } from "../location-store";
 import { ensureIdentityTables, parseDeviceToken, parseIdentityInput, readIdentityByDevice, registerIdentity } from "../identity-store";
+import { ensureComunicadoTable, listComunicados, syncComunicadosFromCatalog } from "../comunicado-store";
 import { consultWeb } from "../web-consult";
 import { listLearningEvents, parseLearningEvent, saveLearningEvent } from "../learning-store";
 import { createContext } from "./context";
@@ -16,10 +17,19 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
   await ensureIdentityTables().catch(error => console.warn("[Identity] Tabelas não preparadas:", error));
+  await ensureComunicadoTable().catch(error => console.warn("[Comunicado] Tabela não preparada:", error));
+  await syncComunicadosFromCatalog().catch(error => console.warn("[Comunicado] Catálogo não sincronizado:", error));
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
+  app.get("/api/comunicados", async (_req, res) => {
+    try {
+      res.json({ items: await listComunicados() });
+    } catch (error) {
+      res.status(503).json({ error: error instanceof Error ? error.message : "Não foi possível ler os comunicados." });
+    }
+  });
   app.post("/api/search/web", async (req, res) => {
     const query = typeof req.body?.query === "string" ? req.body.query.trim() : "";
     if (query.length < 2) {

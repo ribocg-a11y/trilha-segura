@@ -52,6 +52,18 @@ export const pilotIdentityDevices = mysqlTable("pilot_identity_devices", {
   lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
 });
 
+/** Comunicados da unidade. Os quatro mais recentes aparecem na página; o histórico fica no banco. */
+export const comunicados = mysqlTable("comunicados", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  publishedAt: timestamp("publishedAt").notNull(),
+  date: varchar("date", { length: 10 }).notNull(),
+  kind: varchar("kind", { length: 16 }).notNull(),
+  text: text("text"),
+  imagePath: varchar("imagePath", { length: 255 }),
+  imageAlt: varchar("imageAlt", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
 const contentStatus = [
   "received",
   "pilot",
