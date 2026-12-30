@@ -16,7 +16,7 @@ Mais: Documentos, Sistemas, Checklists, Ajuda, Emergência, Dicionário, Bibliot
 
 - `/` Início
 - `/buscar` Busca
-- `/calendario` e `/calendario/:eventId`
+- `/calendario` e `/calendario/:eventId` usam o mesmo AppShell das demais páginas do app.
 - `/prazos`
 - `/documentos` e `/documentos/:documentId`
 - `/sistemas`

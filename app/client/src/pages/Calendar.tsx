@@ -2,34 +2,25 @@ import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   Bell,
-  CalendarClock,
   CalendarDays,
   CheckCircle2,
   ChevronRight,
-  Cloud,
-  CloudOff,
   FileCheck2,
   FileText,
   Filter,
   Flag,
-  Home as HomeIcon,
-  LayoutGrid,
-  LifeBuoy,
   List,
   MapPin,
   RefreshCw,
-  Search,
-  Settings2,
-  ShieldCheck,
   SlidersHorizontal,
   UsersRound,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "wouter";
+import AppShell from "@/components/AppShell";
 import { calendarEvents, type CalendarEvent } from "@/lib/calendar-data";
 import { assetUrl } from "@/lib/asset-url";
-import { useIdentity } from "@/hooks/useIdentity";
 
 type CalendarView = "lista" | "mes" | "semana" | "alertas";
 type Category = "Todos" | CalendarEvent["category"];
@@ -92,7 +83,6 @@ function monthCells(year: number, month: number) {
 }
 
 export default function Calendar() {
-  const { initials } = useIdentity();
   const today = useMemo(() => new Date(), []);
   const [view, setView] = useState<CalendarView>("lista");
   const [category, setCategory] = useState<Category>("Todos");
@@ -119,15 +109,6 @@ export default function Calendar() {
   function persistQueue(next: SyncOperation[]) {
     setQueue(next);
     writeStorage("trilha-calendar-queue", next);
-  }
-
-  function toggleOffline() {
-    const next = !offline;
-    setOffline(next);
-    writeStorage("trilha-calendar-offline", next);
-    toast(next ? "Modo offline de teste ativado" : "Conexão simulada restaurada", {
-      description: next ? "Novos alertas ficam na fila local até a sincronização." : "A fila idempotente está pronta para envio.",
-    });
   }
 
   function toggleReminder(eventId: string) {
@@ -160,25 +141,6 @@ export default function Calendar() {
     toast.success("Calendário sincronizado", { description: "Alterações locais enviadas sem duplicar operações." });
   }
 
-  const sideMenu = [
-    { href: "/", label: "Início", icon: HomeIcon },
-    { href: "/buscar", label: "Buscar", icon: Search },
-    { href: "/calendario", label: "Calendário Vazante", icon: CalendarDays },
-    { href: "/prazos", label: "Prazos e rotinas", icon: CalendarClock },
-    { href: "/documentos", label: "Documentos", icon: FileText },
-    { href: "/sistemas", label: "Sistemas e acessos", icon: Settings2 },
-    { href: "/checklists", label: "Checklists", icon: LayoutGrid },
-    { href: "/ajuda", label: "Ajuda e contatos", icon: LifeBuoy },
-  ];
-
-  const navigation = [
-    { label: "Início", href: "/", icon: HomeIcon },
-    { label: "Buscar", href: "/buscar", icon: Search },
-    { label: "Calendário", href: "/calendario", icon: CalendarDays },
-    { label: "Prazos", href: "/prazos", icon: CalendarClock },
-    { label: "Mais", href: "/", icon: LayoutGrid },
-  ];
-
   function renderEventCard(event: CalendarEvent) {
     const Icon = categoryIcons[event.category];
     const saved = reminders.includes(event.id);
@@ -208,118 +170,85 @@ export default function Calendar() {
   }
 
   return (
-    <div className="calendar-shell">
-      <header className="calendar-topbar">
-        <Link className="calendar-brand" href="/">
-          <span className="calendar-brand-mark"><img src={assetUrl("/trilha-segura-mark.svg")} alt="" /></span>
-          <span><strong>Trilha Segura</strong><small>CONTRATADAS NEXA</small></span>
-        </Link>
-        <div className="calendar-context"><span>CALENDÁRIO DA UNIDADE</span><strong>Vazante <ChevronRight size={14} /> Contratadas</strong></div>
-        <div className="calendar-top-actions">
-          <button className={`calendar-connection ${offline ? "is-offline" : ""}`} onClick={toggleOffline}>{offline ? <CloudOff size={15} /> : <Cloud size={15} />} {offline ? "Offline de teste" : "Online"}</button>
-          <Link className="calendar-avatar" href="/perfil" aria-label="Perfil">{initials}</Link>
-        </div>
-      </header>
+    <AppShell eyebrow="CALENDÁRIO DA UNIDADE" title="Vazante · Contratadas" active="Calendário Vazante">
+      <section className="prazos-hero">
+        <span className="eyebrow">CALENDÁRIO VAZANTE</span>
+        <h1>O que vai movimentar a unidade?</h1>
+        <p>Reuniões, campanhas, prazos, simulados e rotinas reunidos em uma visão temporal para as contratadas.</p>
+      </section>
 
-      <div className="calendar-layout">
-        <aside className="calendar-sidebar">
-          <div className="calendar-side-intro"><span>TRILHA SEGURA</span><h2>O movimento da unidade, em um só caminho.</h2><div className="trail-line"><i /><i /><i /><i /><i /></div></div>
-          <nav className="calendar-side-nav">
-            {sideMenu.map((item) => (
-              <Link key={item.label} className={item.href === "/calendario" ? "active" : ""} href={item.href}>
-                <item.icon size={17} /> {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="calendar-sidebar-note"><ShieldCheck size={16} /><span>Os documentos do acervo são o padrão oficial da Nexa.</span></div>
-        </aside>
+      <section className="calendar-toolbar"><div className="calendar-tabs">{([['lista', List, "Lista"], ['mes', CalendarDays, "Mês"], ['semana', SlidersHorizontal, "Semana"], ['alertas', Bell, "Meus alertas"]] as const).map(([key, Icon, label]) => <button key={key} className={view === key ? "active" : ""} onClick={() => setView(key)}><Icon size={15} /> {label}{key === "alertas" && reminders.length > 0 && <b>{reminders.length}</b>}</button>)}</div><div className="calendar-filter"><Filter size={15} /><select value={category} onChange={(event) => setCategory(event.target.value as Category)} aria-label="Filtrar eventos por categoria"><option>Todos</option><option>Prazos</option><option>Reuniões</option><option>Campanhas</option><option>Emergência</option><option>Rotinas</option></select></div></section>
 
-        <main className="calendar-content">
-          <section className="calendar-hero">
+      {view === "mes" && (
+        <section className="calendar-period-view">
+          <div className="calendar-list-head">
             <div>
-              <span className="calendar-eyebrow">CALENDÁRIO VAZANTE</span>
-              <h1>O que vai movimentar a unidade?</h1>
-              <p>Reuniões, campanhas, prazos, simulados e rotinas reunidos em uma visão temporal para as contratadas.</p>
+              <span className="calendar-eyebrow">VISÃO MENSAL</span>
+              <h2>{monthNames[today.getMonth()]} {today.getFullYear()}</h2>
             </div>
-            <div className="calendar-hero-mark"><CalendarDays size={25} /><strong>{unitEvents.length}</strong><span>eventos</span><small>Unidade Vazante</small></div>
-          </section>
+          </div>
+          <div className="calendar-month-grid">
+            {weekDays.map((day) => <span className="calendar-month-weekday" key={day}>{day}</span>)}
+            {monthGrid.map((day, index) => (
+              <span className={`calendar-month-day${day === today.getDate() ? " is-today" : ""}${day ? "" : " is-empty"}`} key={`${day ?? "empty"}-${index}`}>{day ?? ""}</span>
+            ))}
+          </div>
+          <div className="calendar-list-head calendar-period-events">
+            <div>
+              <span className="calendar-eyebrow">NESTE MÊS</span>
+              <h2>Eventos e regras da unidade</h2>
+            </div>
+            <span className="calendar-count">{filteredEvents.length} {filteredEvents.length === 1 ? "item" : "itens"}</span>
+          </div>
+          <div className="calendar-event-list">{filteredEvents.map(renderEventCard)}</div>
+        </section>
+      )}
 
-          <section className="calendar-toolbar"><div className="calendar-tabs">{([['lista', List, "Lista"], ['mes', CalendarDays, "Mês"], ['semana', SlidersHorizontal, "Semana"], ['alertas', Bell, "Meus alertas"]] as const).map(([key, Icon, label]) => <button key={key} className={view === key ? "active" : ""} onClick={() => setView(key)}><Icon size={15} /> {label}{key === "alertas" && reminders.length > 0 && <b>{reminders.length}</b>}</button>)}</div><div className="calendar-filter"><Filter size={15} /><select value={category} onChange={(event) => setCategory(event.target.value as Category)} aria-label="Filtrar eventos por categoria"><option>Todos</option><option>Prazos</option><option>Reuniões</option><option>Campanhas</option><option>Emergência</option><option>Rotinas</option></select></div></section>
+      {view === "semana" && (
+        <section className="calendar-period-view">
+          <div className="calendar-list-head">
+            <div>
+              <span className="calendar-eyebrow">VISÃO SEMANAL</span>
+              <h2>Semana de {weekGrid[0].getDate()} a {weekGrid[6].getDate()} de {monthNames[weekGrid[6].getMonth()]}</h2>
+            </div>
+          </div>
+          <div className="calendar-week-grid">
+            {weekGrid.map((date) => (
+              <div className={`calendar-week-day${date.toDateString() === today.toDateString() ? " is-today" : ""}`} key={date.toISOString()}>
+                <span>{weekDays[(date.getDay() + 6) % 7]}</span>
+                <strong>{date.getDate()}</strong>
+              </div>
+            ))}
+          </div>
+          <div className="calendar-list-head calendar-period-events">
+            <div>
+              <span className="calendar-eyebrow">NESTA SEMANA</span>
+              <h2>Eventos e regras da unidade</h2>
+            </div>
+            <span className="calendar-count">{filteredEvents.length} {filteredEvents.length === 1 ? "item" : "itens"}</span>
+          </div>
+          <div className="calendar-event-list">{filteredEvents.map(renderEventCard)}</div>
+        </section>
+      )}
 
-          {view === "mes" && (
-            <section className="calendar-period-view">
-              <div className="calendar-list-head">
-                <div>
-                  <span className="calendar-eyebrow">VISÃO MENSAL</span>
-                  <h2>{monthNames[today.getMonth()]} {today.getFullYear()}</h2>
-                </div>
-              </div>
-              <div className="calendar-month-grid">
-                {weekDays.map((day) => <span className="calendar-month-weekday" key={day}>{day}</span>)}
-                {monthGrid.map((day, index) => (
-                  <span className={`calendar-month-day${day === today.getDate() ? " is-today" : ""}${day ? "" : " is-empty"}`} key={`${day ?? "empty"}-${index}`}>{day ?? ""}</span>
-                ))}
-              </div>
-              <div className="calendar-list-head calendar-period-events">
-                <div>
-                  <span className="calendar-eyebrow">NESTE MÊS</span>
-                  <h2>Eventos e regras da unidade</h2>
-                </div>
-                <span className="calendar-count">{filteredEvents.length} {filteredEvents.length === 1 ? "item" : "itens"}</span>
-              </div>
-              <div className="calendar-event-list">{filteredEvents.map(renderEventCard)}</div>
-            </section>
+      {(view === "lista" || view === "alertas") && (
+        <section className="calendar-list-section">
+          <div className="calendar-list-head">
+            <div>
+              <span className="calendar-eyebrow">{view === "alertas" ? "MEUS ALERTAS" : "LISTA DE EVENTOS"}</span>
+              <h2>{view === "alertas" ? "O que você escolheu acompanhar" : "Eventos e regras da unidade"}</h2>
+            </div>
+            <span className="calendar-count">{filteredEvents.length} {filteredEvents.length === 1 ? "item" : "itens"}</span>
+          </div>
+          {filteredEvents.length === 0 ? (
+            <div className="calendar-no-results"><Bell size={19} /><strong>Nenhum alerta salvo nesta categoria.</strong><span>Salve um evento para acompanhá-lo.</span></div>
+          ) : (
+            <div className="calendar-event-list">{filteredEvents.map(renderEventCard)}</div>
           )}
+        </section>
+      )}
 
-          {view === "semana" && (
-            <section className="calendar-period-view">
-              <div className="calendar-list-head">
-                <div>
-                  <span className="calendar-eyebrow">VISÃO SEMANAL</span>
-                  <h2>Semana de {weekGrid[0].getDate()} a {weekGrid[6].getDate()} de {monthNames[weekGrid[6].getMonth()]}</h2>
-                </div>
-              </div>
-              <div className="calendar-week-grid">
-                {weekGrid.map((date) => (
-                  <div className={`calendar-week-day${date.toDateString() === today.toDateString() ? " is-today" : ""}`} key={date.toISOString()}>
-                    <span>{weekDays[(date.getDay() + 6) % 7]}</span>
-                    <strong>{date.getDate()}</strong>
-                  </div>
-                ))}
-              </div>
-              <div className="calendar-list-head calendar-period-events">
-                <div>
-                  <span className="calendar-eyebrow">NESTA SEMANA</span>
-                  <h2>Eventos e regras da unidade</h2>
-                </div>
-                <span className="calendar-count">{filteredEvents.length} {filteredEvents.length === 1 ? "item" : "itens"}</span>
-              </div>
-              <div className="calendar-event-list">{filteredEvents.map(renderEventCard)}</div>
-            </section>
-          )}
-
-          {(view === "lista" || view === "alertas") && (
-            <section className="calendar-list-section">
-              <div className="calendar-list-head">
-                <div>
-                  <span className="calendar-eyebrow">{view === "alertas" ? "MEUS ALERTAS" : "LISTA DE EVENTOS"}</span>
-                  <h2>{view === "alertas" ? "O que você escolheu acompanhar" : "Eventos e regras da unidade"}</h2>
-                </div>
-                <span className="calendar-count">{filteredEvents.length} {filteredEvents.length === 1 ? "item" : "itens"}</span>
-              </div>
-              {filteredEvents.length === 0 ? (
-                <div className="calendar-no-results"><Bell size={19} /><strong>Nenhum alerta salvo nesta categoria.</strong><span>Salve um evento para acompanhá-lo.</span></div>
-              ) : (
-                <div className="calendar-event-list">{filteredEvents.map(renderEventCard)}</div>
-              )}
-            </section>
-          )}
-
-          <section className="calendar-offline-card"><div className="calendar-offline-copy"><span className={`offline-dot ${offline ? "pending" : "ready"}`} />{offline ? <><strong>Modo offline de teste</strong><span>Eventos e alertas locais continuam disponíveis.</span></> : <><strong>{queue.length ? `${queue.length} alteração(ões) aguardando envio` : "Sincronização pronta"}</strong><span>Fila idempotente para alertas voluntários e mudanças locais.</span></>}</div><button onClick={syncQueue}><RefreshCw size={14} /> {queue.length ? "Sincronizar agora" : "Verificar fila"}</button></section>
-        </main>
-      </div>
-
-      <nav className="calendar-mobile-nav">{navigation.map((item) => <Link key={item.label} className={item.label === "Calendário" ? "active" : ""} href={item.href}><item.icon size={18} /><span>{item.label}</span></Link>)}</nav>
+      <section className="calendar-offline-card"><div className="calendar-offline-copy"><span className={`offline-dot ${offline ? "pending" : "ready"}`} />{offline ? <><strong>Modo offline de teste</strong><span>Eventos e alertas locais continuam disponíveis.</span></> : <><strong>{queue.length ? `${queue.length} alteração(ões) aguardando envio` : "Sincronização pronta"}</strong><span>Fila idempotente para alertas voluntários e mudanças locais.</span></>}</div><button onClick={syncQueue}><RefreshCw size={14} /> {queue.length ? "Sincronizar agora" : "Verificar fila"}</button></section>
 
       {selectedEvent && (
         <div className="calendar-modal-backdrop" role="presentation" onClick={() => setSelectedEvent(null)}>
@@ -344,6 +273,6 @@ export default function Calendar() {
           </section>
         </div>
       )}
-    </div>
+    </AppShell>
   );
 }
