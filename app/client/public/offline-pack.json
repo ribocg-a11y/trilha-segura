@@ -1,7 +1,7 @@
 {
   "unit": "Vazante",
   "status": "piloto",
-  "note": "Pacote local para consulta sem conexão. Datas, telefones internos e fonte CRM oficial continuam a validar.",
+  "note": "Pacote local para consulta sem conexão. Datas e fonte CRM oficial continuam a validar.",
   "criticalControls": [
     {
       "activity": "Trabalho em altura",
@@ -27,12 +27,18 @@
     }
   ],
   "emergency": {
-    "internal": "Canais internos da Unidade Vazante · a validar",
-    "public": [
-      { "label": "SAMU", "number": "192" },
-      { "label": "Corpo de Bombeiros", "number": "193" },
-      { "label": "Polícia Militar", "number": "190" }
-    ]
+    "unit": "Unidade Vazante",
+    "channels": [
+      { "label": "Ramal interno", "number": "9191" },
+      { "label": "Portaria", "number": "(34) 3813-9191" },
+      { "label": "Rádio", "number": "Canal 02" }
+    ],
+    "siren": [
+      { "tones": "1 toque", "meaning": "Liberação da área e retorno aos postos, ou teste da sirene" },
+      { "tones": "2 toques", "meaning": "Convocação das brigadas" },
+      { "tones": "3 toques", "meaning": "Evacuação geral da superfície" }
+    ],
+    "source": "PAE MU-VZ-HSM-SST-001-PT rev. 6.0 · Guia de Bolso SSMA · APR DD-VZ-HSM-SST-133-PT"
   },
   "requiredDocuments": [
     { "code": "DD-VZ-HSM-SST-133-PT", "title": "APR", "revision": "a confirmar" },

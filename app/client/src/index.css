@@ -263,4 +263,37 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .mobile-nav button{border:0;background:transparent;color:#948980;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px}
 .mobile-nav button.active{color:var(--nexa-orange-dark);font-weight:800}
 @media(max-width:680px){.brand-lockup{min-width:auto}.nexa-badge{margin-top:14px}.section-head{align-items:flex-start;flex-direction:column;gap:6px}.search-box input{font-size:14px}}
+.emergency-hero{margin-bottom:18px}
+.emergency-hero h1{font:800 36px/1.05 "Plus Jakarta Sans",Outfit,sans-serif;margin:8px 0;color:var(--nexa-gray)}
+.emergency-hero p{margin:0;color:var(--muted);font-size:14px;max-width:680px}
+.emergency-call-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.emergency-call-card{background:#3C3C3B;color:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:210px;box-shadow:0 14px 30px rgba(60,60,59,.16);border-top:4px solid #FF5000}
+.emergency-call-icon{width:40px;height:40px;border-radius:12px;background:#FF5000;color:#fff;display:grid;place-items:center}
+.emergency-call-card small{display:block;color:#F8B49A;font-size:11px;font-weight:700;letter-spacing:.4px}
+.emergency-call-card h2{font:800 18px "Plus Jakarta Sans",sans-serif;margin:4px 0;color:#fff!important}
+.emergency-call-card strong{font:800 22px Outfit,sans-serif;color:#fff}
+.emergency-call-actions{margin-top:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.emergency-call-actions .primary-button{text-decoration:none}
+.emergency-call-actions .text-button{color:#fff}
+.emergency-radio-hint{font-size:12px;font-weight:700;color:#FFD2BE}
+.emergency-block{background:#fff;border:1px solid var(--nexa-line);border-radius:16px;padding:18px;margin-bottom:12px}
+.emergency-block h2{font:800 22px "Plus Jakarta Sans",sans-serif;margin:6px 0 12px;color:var(--nexa-gray)}
+.emergency-block p,.emergency-block li{font-size:14px;line-height:1.5;color:var(--nexa-gray)}
+.emergency-block ul,.emergency-report-list{margin:0;padding-left:18px}
+.emergency-block li+li,.emergency-report-list li+li{margin-top:8px}
+.emergency-trigger-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.emergency-trigger{background:#FFF4EE;border:1px solid #F0B6A0;border-radius:12px;padding:12px;font-size:13px;font-weight:700;color:#B84112}
+.emergency-note{margin:12px 0 0;color:var(--muted)!important;font-size:13px!important}
+.siren-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.siren-card{border:1px solid var(--nexa-line);border-radius:14px;padding:14px;background:#FFFcfA}
+.siren-card strong{display:block;font:800 20px Outfit,sans-serif;color:#FF5000}
+.siren-card small{color:var(--muted);font-size:11px}
+.siren-card h3{font:700 15px "Plus Jakarta Sans",sans-serif;margin:8px 0 6px;color:var(--nexa-gray)}
+.siren-card p{margin:0;font-size:13px;color:var(--muted)}
+.emergency-split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.emergency-source{display:flex;gap:10px;align-items:flex-start;background:#F1F1EE;border-radius:14px;padding:14px;margin-top:4px}
+.emergency-source strong,.emergency-source span{display:block}
+.emergency-source span{font-size:12px;color:var(--muted);margin-top:3px}
+.emergency-foot-note{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-size:12px;color:var(--muted)}
+@media(max-width:680px){.emergency-hero h1{font-size:30px}.emergency-call-grid,.emergency-trigger-grid,.siren-grid,.emergency-split{grid-template-columns:1fr}.emergency-call-card{min-height:0}.emergency-panel-grid{grid-template-columns:1fr}}
 

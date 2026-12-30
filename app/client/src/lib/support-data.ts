@@ -13,7 +13,9 @@ export type EmergencyChannel = {
   label: string;
   detail: string;
   number?: string;
-  internal: boolean;
+  href?: string;
+  copyValue?: string;
+  radio?: boolean;
 };
 
 export type SystemAudience = "contratada" | "interno" | "citado";
@@ -46,12 +48,9 @@ export const glossaryEntries: GlossaryEntry[] = [
 ];
 
 export const emergencyChannels: EmergencyChannel[] = [
-  { label: "Emergência da Unidade Vazante", detail: "Contato oficial da unidade", internal: true },
-  { label: "Brigada / ambulância interna", detail: "Atendimento no site", internal: true },
-  { label: "Responsável da contratada", detail: "Líder ou gestor de plantão", internal: true },
-  { label: "SAMU", detail: "Urgência médica", number: "192", internal: false },
-  { label: "Corpo de Bombeiros", detail: "Incêndio e resgate", number: "193", internal: false },
-  { label: "Polícia Militar", detail: "Emergência policial", number: "190", internal: false },
+  { label: "Ramal 9191", detail: "Telefone fixo interno", number: "9191", href: "tel:9191", copyValue: "9191" },
+  { label: "Portaria", detail: "Fixo interno e externo", number: "(34) 3813-9191", href: "tel:+553438139191", copyValue: "3438139191" },
+  { label: "Rádio Canal 02", detail: "Faixa 2 · repetir EMERGÊNCIA 3 vezes", number: "Canal 02", copyValue: "Canal 02", radio: true },
 ];
 
 export const systemNeeds = [

@@ -463,7 +463,7 @@ export default function Deadlines() {
         <CloudOff size={18} />
         <div>
           <strong>Pacote offline de campo</strong>
-          <span>Controles críticos, emergência e documentos obrigatórios para consulta sem conexão. Canais internos continuam a validar.</span>
+          <span>Controles críticos, canais de emergência da unidade e documentos obrigatórios para consulta sem conexão.</span>
         </div>
         <button className="primary-button" onClick={() => void saveOfflinePack()}>{offlinePack ? "Pacote salvo" : "Salvar pacote"}</button>
       </section>

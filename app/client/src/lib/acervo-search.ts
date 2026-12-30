@@ -599,6 +599,14 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
     return "O teste de sirene é às quartas-feiras, às 07h05, com 1 toque de 10 segundos.";
   }
 
+  if (/(sirene|toque)/.test(normalized) && /(2 toques|Dois Toques)/i.test(source) && /(3 toques|Três Toques|Tres Toques)/i.test(source)) {
+    return "Na superfície, 1 toque libera a área ou testa a sirene; 2 toques convocam a brigada; 3 toques pedem evacuação geral.";
+  }
+
+  if (/(9191|canal 02|faixa 2|ramal|portaria|numero de emergencia|telefone de emergencia|acionar emergencia)/.test(normalized) && /9191/.test(source) && /Canal 02|canal 02|faixa 2/i.test(source)) {
+    return "Em Vazante, comunique a emergência pelo ramal 9191, pelo telefone (34) 3813-9191 da Portaria ou pelo rádio Canal 02.";
+  }
+
   if (/(direito de recusa|regras de ouro|recusar)/.test(normalized) && /direito de recusa/i.test(source) && /NR\s*-?\s*01/i.test(source)) {
     return "Tolerância zero: as 12 Regras de Ouro e o Direito de Recusa (NR-01).";
   }

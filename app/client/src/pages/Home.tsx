@@ -46,6 +46,7 @@ import NexaWordmark from "@/components/NexaWordmark";
 import { assetUrl } from "@/lib/asset-url";
 import { useIdentity } from "@/hooks/useIdentity";
 import { useComunicados } from "@/hooks/useComunicados";
+import { emergencyChannels } from "@/lib/support-data";
 
 type SourceStatus = "recebida" | "piloto" | "pendente";
 type Panel = "deadlines" | "documents" | "glossary" | null;
@@ -82,14 +83,6 @@ type GlossaryEntry = {
   context: string;
   source: Source;
 };
-type EmergencyChannel = {
-  label: string;
-  detail: string;
-  number?: string;
-  internal: boolean;
-  status: "validar" | "publico";
-};
-
 const guideSource: Source = {
   title: "Trilha Segura da Contratada — Guia de Bolso SSMA",
   page: "p. 4",
@@ -173,15 +166,6 @@ const glossaryEntries: GlossaryEntry[] = [
   { acronym: "LTCAT", term: "Laudo Técnico das Condições Ambientais do Trabalho", area: "Saúde ocupacional", definition: "Laudo técnico que registra condições ambientais e exposição a agentes no trabalho.", context: "Pode ser exigido conforme o contrato, atividade e documentação aplicável.", source: guideSource },
   { acronym: "PAE", term: "Plano de Atendimento a Emergências", area: "Emergência", definition: "Plano que orienta o acionamento, a resposta e a evacuação em situações de emergência.", context: "Use junto dos canais oficiais da Unidade Vazante e dos procedimentos locais.", source: guideSource },
   { acronym: "ASO", term: "Atestado de Saúde Ocupacional", area: "Mobilização", definition: "Documento que registra a conclusão do exame ocupacional e a aptidão correspondente.", context: "Antes de avançar, confirme validade, escopo e autorização com o responsável.", source: guideSource },
-];
-
-const emergencyChannels: EmergencyChannel[] = [
-  { label: "Emergência da Unidade Vazante", detail: "Contato oficial da unidade", internal: true, status: "validar" },
-  { label: "Brigada / ambulância interna", detail: "Atendimento no site", internal: true, status: "validar" },
-  { label: "Responsável da contratada", detail: "Líder ou gestor de plantão", internal: true, status: "validar" },
-  { label: "SAMU", detail: "Urgência médica", number: "192", internal: false, status: "publico" },
-  { label: "Corpo de Bombeiros", detail: "Incêndio e resgate", number: "193", internal: false, status: "publico" },
-  { label: "Polícia Militar", detail: "Emergência policial", number: "190", internal: false, status: "publico" },
 ];
 
 function storageRead<T>(key: string, fallback: T): T {
@@ -474,7 +458,7 @@ export default function Home() {
           <section className="section-head"><div><span className="eyebrow">ACESSOS RÁPIDOS</span><h2>Comece por aqui</h2></div><span className="section-note">Você escolhe o que precisa agora.</span></section>
           <div className="shortcut-grid">{shortcuts.map((item) => <button className={`shortcut-card ${item.tone}`} key={item.label} onClick={() => openShortcut(item.label)}><NexaIconTile icon={item.icon} tone={item.tone} size={21} className="shortcut-icon" /><div><h3>{item.label}</h3><p>{item.detail}</p></div><ArrowRight size={17} className="shortcut-arrow" /></button>)}</div>
 
-          {showEmergency && <section className="emergency-panel"><div className="emergency-panel-head"><div><span className="eyebrow">EMERGÊNCIA VAZANTE</span><h2>Canais oficiais de acionamento</h2><p>Use o canal adequado à situação. Em caso de dúvida, acione o canal oficial da unidade.</p></div><button className="icon-button" onClick={() => setShowEmergency(false)} aria-label="Fechar canais de emergência"><X size={17} /></button></div><div className="emergency-panel-grid">{emergencyChannels.map((channel) => <button className="emergency-panel-channel" key={channel.label} onClick={() => channel.internal ? toast("Contato interno pendente", { description: "O número precisa ser validado pela Nexa, pela Unidade Vazante e pela contratada." }) : copyText(channel.number ?? "", channel.label)}><span className="channel-icon">{channel.internal ? <PhoneCall size={16} /> : <ShieldAlert size={16} />}</span><span className="channel-copy"><strong>{channel.label}</strong><small>{channel.detail}</small></span><b>{channel.internal ? "Validar contato" : `${channel.number} · copiar`}</b></button>)}</div><div className="emergency-foot"><AlertTriangle size={14} /><span>Os canais internos só podem ser publicados depois da validação formal. Os números públicos ficam disponíveis para cópia.</span></div><button className="text-button" onClick={() => navigate("/emergencia")}>Abrir página de emergência <ArrowRight size={15} /></button></section>}
+          {showEmergency && <section className="emergency-panel"><div className="emergency-panel-head"><div><span className="eyebrow">EMERGÊNCIA VAZANTE</span><h2>Canais oficiais de acionamento</h2><p>Ramal 9191, Portaria (34) 3813-9191 ou rádio Canal 02. Qualquer pessoa pode comunicar a emergência.</p></div><button className="icon-button" onClick={() => setShowEmergency(false)} aria-label="Fechar canais de emergência"><X size={17} /></button></div><div className="emergency-panel-grid">{emergencyChannels.map((channel) => <button className="emergency-panel-channel" key={channel.label} onClick={() => copyText(channel.copyValue ?? channel.number ?? "", channel.label)}><span className="channel-icon">{channel.radio ? <ShieldAlert size={16} /> : <PhoneCall size={16} />}</span><span className="channel-copy"><strong>{channel.label}</strong><small>{channel.detail}</small></span><b>{channel.number} · copiar</b></button>)}</div><div className="emergency-foot"><AlertTriangle size={14} /><span>No rádio, repita 3 vezes: EMERGÊNCIA! Informe nome, local, o que aconteceu, vítimas e riscos.</span></div><button className="text-button" onClick={() => navigate("/emergencia")}>Abrir página de emergência <ArrowRight size={15} /></button></section>}
 
           {panel === "deadlines" && <section className="work-panel"><div className="work-panel-head"><div><span className="eyebrow">PRAZOS E ROTINAS · PILOTO</span><h2>O que precisa acontecer e quando</h2><p>Prazo do padrão oficial da Nexa.</p></div><button className="icon-button" onClick={() => setPanel(null)} aria-label="Fechar prazos"><X size={17} /></button></div><div className="deadline-card"><div className="deadline-icon"><CalendarClock size={21} /></div><div className="deadline-copy"><span className="status-tag warning">PADRÃO NEXA</span><h3>Relatório mensal de SSMA e evidências</h3><p>Entrega mensal · <strong>até o 5º dia útil</strong>.</p><small>SSMA / governança local · documento e evidências.</small></div><div className="deadline-actions"><button className="primary-button" onClick={saveReminder}>{reminderSaved ? <><CheckCircle2 size={15} /> Lembrete salvo</> : <>Adicionar alerta <ArrowRight size={15} /></>}</button><a className="text-button source-link" href={assetUrl(guideSource.path)} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Abrir fonte · p. 4</a></div></div><div className="source-proof"><FileCheck2 size={18} /><div><strong>{guideSource.title}</strong><span>{sourceStatusLabel(guideSource.status)} · {guideSource.revision} · {guideSource.validity}</span></div></div></section>}
 
