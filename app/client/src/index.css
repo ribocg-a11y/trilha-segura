@@ -320,4 +320,44 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .emergency-call-card strong{font-size:30px;letter-spacing:-.5px}
 @media(max-width:980px){.emergency-channel-grid,.emergency-call-grid{grid-template-columns:1fr}}
 @media(max-width:680px){.emergency-channel-number,.emergency-call-card strong{font-size:26px}.emergency-panel-head h2{font-size:22px}.emergency-foot{font-size:13px}}
+.siglas-hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin-bottom:18px}
+.siglas-hero h1{font:800 34px/1.05 "Plus Jakarta Sans",Outfit,sans-serif;margin:8px 0;color:var(--nexa-gray);max-width:680px}
+.siglas-hero p{margin:0;color:var(--muted);font-size:14px;max-width:620px;line-height:1.45}
+.siglas-count{min-width:132px;padding:14px 16px;border-radius:16px;background:#3C3C3B;color:#fff;text-align:right}
+.siglas-count strong{display:block;font:800 32px/1 Outfit,sans-serif}
+.siglas-count span{display:block;margin-top:4px;font-size:11px;color:#F0D2C4}
+.siglas-search{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border:1px solid var(--nexa-line);border-radius:14px;background:#fff;color:#7c898b}
+.siglas-search input{border:0;outline:0;flex:1;font-size:15px;color:var(--nexa-gray);background:transparent}
+.siglas-filters,.siglas-letters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.siglas-filters button,.siglas-letters button{border:1px solid var(--nexa-line);background:#fff;border-radius:999px;padding:8px 12px;font-size:12px;color:var(--nexa-gray)}
+.siglas-filters button.active,.siglas-letters button.active{background:#3C3C3B;border-color:#3C3C3B;color:#fff}
+.siglas-letters button{min-width:36px;padding:8px 0;border-radius:10px;font-weight:700}
+.siglas-result{margin:14px 0 0;font-size:12px;color:var(--muted)}
+.siglas-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:16px;margin-top:12px;align-items:start}
+.siglas-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sigla-card{border:1px solid var(--nexa-line);background:#fff;border-radius:16px;padding:14px;text-align:left;display:grid;gap:6px;min-height:118px;color:var(--nexa-gray)}
+.sigla-card:hover,.sigla-card.selected{border-color:#F0B6A0;background:#FFF8F4}
+.sigla-card.selected{box-shadow:inset 0 0 0 1px #FF5000}
+.sigla-card strong{font:800 22px/1 Outfit,sans-serif;color:#FF5000}
+.sigla-card span{font-size:13px;line-height:1.3}
+.sigla-card small{font-size:11px;color:var(--muted)}
+.sigla-detail{position:sticky;top:18px;border:1px solid #F0B6A0;border-radius:18px;padding:20px;background:#fff;box-shadow:0 12px 28px rgba(60,60,59,.08)}
+.sigla-detail-acronym{margin:14px 0 0;font:800 36px/1 Outfit,sans-serif;color:#FF5000}
+.sigla-detail h2{font:800 22px/1.2 "Plus Jakarta Sans",sans-serif;margin:8px 0 10px;color:var(--nexa-gray)}
+.sigla-detail>p{margin:0;font-size:14px;line-height:1.5;color:#554d49}
+.sigla-context{display:flex;flex-direction:column;gap:6px;margin:16px 0;padding:12px;border-radius:12px;background:#FFF4EE}
+.sigla-context strong{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#8c3e1c}
+.sigla-context span{font-size:13px;line-height:1.45;color:#3C3C3B}
+.sigla-detail>small{font-size:12px;color:var(--muted)}
+.siglas-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px;border:1px dashed #F0B6A0;border-radius:16px;background:#fff}
+.siglas-replaced{margin-top:28px;padding:20px;border:1px solid var(--nexa-line);border-radius:18px;background:#fff}
+.siglas-replaced h2{font:800 22px/1.15 "Plus Jakarta Sans",sans-serif;margin:6px 0 8px;color:var(--nexa-gray)}
+.siglas-replaced>p{margin:0 0 14px;color:var(--muted);font-size:13px}
+.siglas-replaced-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.siglas-replaced-grid article{padding:14px;border-radius:14px;background:#F7F4F1;display:grid;gap:4px}
+.siglas-replaced-grid strong{font:800 18px Outfit,sans-serif;color:#3C3C3B}
+.siglas-replaced-grid span{font-size:13px;font-weight:700;color:#FF5000}
+.siglas-replaced-grid small{font-size:12px;line-height:1.4;color:var(--muted)}
+@media(max-width:980px){.siglas-layout,.siglas-grid,.siglas-replaced-grid{grid-template-columns:1fr 1fr}.sigla-detail{position:static}.siglas-hero{align-items:flex-start;flex-direction:column}.siglas-count{text-align:left}}
+@media(max-width:680px){.siglas-hero h1{font-size:28px}.siglas-grid,.siglas-replaced-grid,.siglas-layout{grid-template-columns:1fr}.sigla-card{min-height:0}}
 

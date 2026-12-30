@@ -48,6 +48,7 @@ import { assetUrl } from "@/lib/asset-url";
 import { useIdentity } from "@/hooks/useIdentity";
 import { useComunicados } from "@/hooks/useComunicados";
 import { emergencyActions } from "@/lib/emergency-data";
+import { glossaryEntries, type GlossaryEntry } from "@/lib/glossary-data";
 
 type SourceStatus = "recebida" | "piloto" | "pendente";
 type Panel = "deadlines" | "documents" | "glossary" | null;
@@ -75,14 +76,6 @@ type Shortcut = {
   detail: string;
   icon: typeof Search;
   tone: "orange" | "blue" | "yellow" | "neutral" | "emergency";
-};
-type GlossaryEntry = {
-  acronym: string;
-  term: string;
-  area: string;
-  definition: string;
-  context: string;
-  source: Source;
 };
 const guideSource: Source = {
   title: "Trilha Segura da Contratada — Guia de Bolso SSMA",
@@ -158,15 +151,6 @@ const shortcuts: Shortcut[] = [
   { label: "Ajuda e contatos", detail: "Fale com a pessoa certa", icon: LifeBuoy, tone: "neutral" },
   { label: "Emergência Vazante", detail: "Canais oficiais de acionamento", icon: ShieldAlert, tone: "emergency" },
   { label: "Dicionário de siglas", detail: "Significados e contexto", icon: BookOpen, tone: "neutral" },
-];
-
-const glossaryEntries: GlossaryEntry[] = [
-  { acronym: "SSMA", term: "Segurança, Saúde e Meio Ambiente", area: "SSMA", definition: "Área e conjunto de práticas que cuidam das condições de segurança, saúde ocupacional e meio ambiente.", context: "Aparece em relatórios, evidências, indicadores e rotinas das empresas contratadas.", source: guideSource },
-  { acronym: "PGR", term: "Programa de Gerenciamento de Riscos", area: "Saúde e segurança", definition: "Programa que organiza a identificação, avaliação e controle dos riscos ocupacionais.", context: "Consulte o PGR aplicável antes de iniciar ou alterar uma atividade.", source: guideSource },
-  { acronym: "PCMSO", term: "Programa de Controle Médico de Saúde Ocupacional", area: "Saúde ocupacional", definition: "Programa que orienta o acompanhamento médico ocupacional dos trabalhadores.", context: "Relaciona-se a exames ocupacionais, ASO e aptidão para atividades.", source: guideSource },
-  { acronym: "LTCAT", term: "Laudo Técnico das Condições Ambientais do Trabalho", area: "Saúde ocupacional", definition: "Laudo técnico que registra condições ambientais e exposição a agentes no trabalho.", context: "Pode ser exigido conforme o contrato, atividade e documentação aplicável.", source: guideSource },
-  { acronym: "PAE", term: "Plano de Atendimento a Emergências", area: "Emergência", definition: "Plano que orienta o acionamento, a resposta e a evacuação em situações de emergência.", context: "Use junto dos canais oficiais da Unidade Vazante e dos procedimentos locais.", source: guideSource },
-  { acronym: "ASO", term: "Atestado de Saúde Ocupacional", area: "Mobilização", definition: "Documento que registra a conclusão do exame ocupacional e a aptidão correspondente.", context: "Antes de avançar, confirme validade, escopo e autorização com o responsável.", source: guideSource },
 ];
 
 function storageRead<T>(key: string, fallback: T): T {
@@ -465,7 +449,7 @@ export default function Home() {
 
           {panel === "documents" && <section className="work-panel"><div className="work-panel-head"><div><span className="eyebrow">DOCUMENTOS E FORMULÁRIOS · PADRÃO NEXA</span><h2>Abra a referência antes de executar</h2><p>Os documentos do acervo são oficiais e são o padrão da Nexa.</p></div><button className="icon-button" onClick={() => setPanel(null)} aria-label="Fechar documentos"><X size={17} /></button></div><div className="document-grid"><div className="document-card"><div className="document-card-icon"><BookOpen size={20} /></div><div><span className="status-tag received">PADRÃO NEXA</span><h3>Guia de Bolso SSMA</h3><p>Resumo de rotinas, prazos, sistemas e canais para contratadas.</p><small>{guideSource.page} · {guideSource.revision}</small></div><a className="document-open" href={assetUrl(guideSource.path)} target="_blank" rel="noreferrer" aria-label="Abrir Guia de Bolso SSMA"><ExternalLink size={17} /></a></div><div className="document-card"><div className="document-card-icon"><FileText size={20} /></div><div><span className="status-tag received">PADRÃO NEXA</span><h3>Avaliação de desempenho</h3><p>Documento de referência para indicadores e desempenho de SSMA.</p><small>{performanceSource.page} · {performanceSource.revision}</small></div><a className="document-open" href={assetUrl(performanceSource.path)} target="_blank" rel="noreferrer" aria-label="Abrir avaliação de desempenho"><ExternalLink size={17} /></a></div></div><div className="source-proof"><ShieldCheck size={18} /><div><strong>Padrão oficial da Nexa.</strong><span>A fonte e a revisão aparecem em cada cartão.</span></div></div></section>}
 
-          {panel === "glossary" && <section className="work-panel glossary-panel"><div className="work-panel-head"><div><span className="eyebrow">DICIONÁRIO DE SIGLAS · PESQUISA RÁPIDA</span><h2>Entenda a sigla no contexto do trabalho</h2><p>Busque pela sigla, pelo termo completo ou pela área. O significado vem acompanhado de fonte e exemplo de uso.</p></div><button className="icon-button" onClick={() => setPanel(null)} aria-label="Fechar dicionário"><X size={17} /></button></div><div className="glossary-search"><Search size={18} /><input value={glossaryQuery} onChange={(event) => setGlossaryQuery(event.target.value)} placeholder="Ex.: PGR, saúde ocupacional, emergência" aria-label="Buscar uma sigla" /></div><div className="glossary-layout"><div className="glossary-list">{filteredGlossary.map((entry) => <button key={entry.acronym} className={selectedGlossary?.acronym === entry.acronym ? "glossary-item selected" : "glossary-item"} onClick={() => setSelectedGlossary(entry)}><strong>{entry.acronym}</strong><span>{entry.term}</span><small>{entry.area}</small></button>)}{filteredGlossary.length === 0 && <p className="panel-empty">Nenhuma sigla encontrada. Encaminhe o termo para a equipe editorial.</p>}</div>{selectedGlossary ? <div className="glossary-detail"><span className="status-tag received">{selectedGlossary.area}</span><h3>{selectedGlossary.acronym} · {selectedGlossary.term}</h3><p>{selectedGlossary.definition}</p><div className="glossary-context"><strong>Onde aparece</strong><span>{selectedGlossary.context}</span></div><a className="text-button source-link" href={assetUrl(selectedGlossary.source.path)} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Ver fonte recebida</a></div> : <div className="glossary-placeholder"><BookOpen size={27} /><strong>Escolha uma sigla</strong><span>O contexto aparece aqui sem exigir leitura de um manual inteiro.</span></div>}</div></section>}
+          {panel === "glossary" && <section className="work-panel glossary-panel"><div className="work-panel-head"><div><span className="eyebrow">DICIONÁRIO DE SIGLAS · PESQUISA RÁPIDA</span><h2>Entenda a sigla no contexto do trabalho</h2><p>Busque pela sigla, pelo termo completo ou pela área. O significado vem acompanhado de fonte e exemplo de uso.</p></div><button className="icon-button" onClick={() => setPanel(null)} aria-label="Fechar dicionário"><X size={17} /></button></div><div className="glossary-search"><Search size={18} /><input value={glossaryQuery} onChange={(event) => setGlossaryQuery(event.target.value)} placeholder="Ex.: PGR, saúde ocupacional, emergência" aria-label="Buscar uma sigla" /></div><div className="glossary-layout"><div className="glossary-list">{filteredGlossary.map((entry) => <button key={entry.acronym} className={selectedGlossary?.acronym === entry.acronym ? "glossary-item selected" : "glossary-item"} onClick={() => setSelectedGlossary(entry)}><strong>{entry.acronym}</strong><span>{entry.term}</span><small>{entry.area}</small></button>)}{filteredGlossary.length === 0 && <p className="panel-empty">Nenhuma sigla encontrada. Encaminhe o termo para a equipe editorial.</p>}</div>{selectedGlossary ? <div className="glossary-detail"><span className="status-tag received">{selectedGlossary.area}</span><h3>{selectedGlossary.acronym} · {selectedGlossary.term}</h3><p>{selectedGlossary.definition}</p><div className="glossary-context"><strong>Onde aparece</strong><span>{selectedGlossary.context}</span></div>{selectedGlossary.source.path ? <a className="text-button source-link" href={assetUrl(selectedGlossary.source.path)} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Ver fonte recebida</a> : <small>{selectedGlossary.source.title} · {selectedGlossary.source.page}</small>}</div> : <div className="glossary-placeholder"><BookOpen size={27} /><strong>Escolha uma sigla</strong><span>O contexto aparece aqui sem exigir leitura de um manual inteiro.</span></div>}</div></section>}
 
           <section className="utility-strip"><NexaIconTile icon={BookOpen} tone="graphite" size={19} className="utility-icon" /><div><span className="eyebrow">PARA CONSULTAR SEM PRESSA</span><strong>Explore por tema na Biblioteca</strong><p>Segurança, pessoas, meio ambiente, qualidade, mobilização e operação.</p></div><button onClick={() => openSection("Biblioteca")}>Ver temas <ArrowRight size={15} /></button></section>
 

@@ -1,13 +1,6 @@
-import { guideSource, type SourceRef } from "@/lib/pilot-data";
+import { glossaryEntries, type GlossaryEntry } from "@/lib/glossary-data";
 
-export type GlossaryEntry = {
-  acronym: string;
-  term: string;
-  area: string;
-  definition: string;
-  context: string;
-  source: SourceRef;
-};
+export { glossaryEntries, type GlossaryEntry };
 
 export type EmergencyChannel = {
   label: string;
@@ -35,17 +28,6 @@ export type SupportSystem = {
   source: string;
   tags: string[];
 };
-
-export const glossaryEntries: GlossaryEntry[] = [
-  { acronym: "SSMA", term: "Segurança, Saúde e Meio Ambiente", area: "SSMA", definition: "Área e conjunto de práticas que cuidam das condições de segurança, saúde ocupacional e meio ambiente.", context: "Aparece em relatórios, evidências, indicadores e rotinas das empresas contratadas.", source: guideSource },
-  { acronym: "PGR", term: "Programa de Gerenciamento de Riscos", area: "Saúde e segurança", definition: "Programa que organiza a identificação, avaliação e controle dos riscos ocupacionais.", context: "Consulte o PGR aplicável antes de iniciar ou alterar uma atividade.", source: guideSource },
-  { acronym: "PCMSO", term: "Programa de Controle Médico de Saúde Ocupacional", area: "Saúde ocupacional", definition: "Programa que orienta o acompanhamento médico ocupacional dos trabalhadores.", context: "Relaciona-se a exames ocupacionais, ASO e aptidão para atividades.", source: guideSource },
-  { acronym: "LTCAT", term: "Laudo Técnico das Condições Ambientais do Trabalho", area: "Saúde ocupacional", definition: "Laudo técnico que registra condições ambientais e exposição a agentes no trabalho.", context: "Pode ser exigido conforme o contrato, atividade e documentação aplicável.", source: guideSource },
-  { acronym: "PAE", term: "Plano de Atendimento a Emergências", area: "Emergência", definition: "Plano que orienta o acionamento, a resposta e a evacuação em situações de emergência.", context: "Use junto dos canais oficiais da Unidade Vazante e dos procedimentos locais.", source: guideSource },
-  { acronym: "ASO", term: "Atestado de Saúde Ocupacional", area: "Mobilização", definition: "Documento que registra a conclusão do exame ocupacional e a aptidão correspondente.", context: "Antes de avançar, confirme validade, escopo e autorização com o responsável.", source: guideSource },
-  { acronym: "APR", term: "Análise Preliminar de Risco", area: "Execução", definition: "Documento que registra a análise preliminar de risco da atividade antes da execução.", context: "A leitura no App orienta e não aprova a atividade.", source: { title: "APR DD-VZ-HSM-SST-133-PT", page: "foto oficial", revision: "Padrão Nexa", status: "recebida", path: "/sources/apr-exemplo-a.jpg" } },
-  { acronym: "CRM", term: "Critical Risk Management", area: "Riscos críticos", definition: "Gestão de riscos críticos: controles indispensáveis, regra de parada e verificação em camadas.", context: "O resumo do App abre pelos controles indispensáveis quando houver risco crítico.", source: { title: "Anexo 7 — Risco Crítico", page: "p. 1–2", revision: "Padrão Nexa", status: "recebida" } },
-];
 
 export const emergencyChannels: EmergencyChannel[] = [
   { label: "Ramal 9191", detail: "Telefone fixo interno", number: "9191", href: "tel:9191", copyValue: "9191" },
