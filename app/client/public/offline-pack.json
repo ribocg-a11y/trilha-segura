@@ -1,7 +1,7 @@
 {
   "unit": "Vazante",
   "status": "local",
-  "note": "Pacote local para consulta sem conexão. Datas e fonte CRM oficial continuam a validar.",
+  "note": "Pacote local para consulta sem conexão. A leitura no App não aprova atividade.",
   "criticalControls": [
     {
       "activity": "Trabalho em altura",
@@ -29,9 +29,15 @@
   "emergency": {
     "unit": "Unidade Vazante",
     "channels": [
-      { "label": "Ramal interno", "number": "9191" },
-      { "label": "Portaria", "number": "(34) 3813-9191" },
-      { "label": "Rádio", "number": "Canal 02" }
+      { "label": "Ramal interno", "detail": "Telefone fixo da unidade", "number": "9191", "href": "tel:9191" },
+      { "label": "Portaria", "detail": "Fixo interno e externo", "number": "(34) 3813-9191", "href": "tel:+553438139191" },
+      { "label": "Rádio Canal 02", "detail": "Faixa 2 · superfície e subsolo", "number": "Canal 02" }
+    ],
+    "report": [
+      "Seu nome e o local exato, com pontos de referência e o acesso mais rápido",
+      "O tipo de ocorrência: o que aconteceu",
+      "Número de vítimas e as condições delas: consciente, inconsciente, ferimentos",
+      "Os riscos existentes no local"
     ],
     "siren": [
       { "tones": "1 toque", "meaning": "Liberação da área e retorno aos postos, ou teste da sirene" },
@@ -41,9 +47,9 @@
     "source": "PAE MU-VZ-HSM-SST-001-PT rev. 6.0 · Guia de Bolso SSMA · APR DD-VZ-HSM-SST-133-PT"
   },
   "requiredDocuments": [
-    { "code": "DD-VZ-HSM-SST-133-PT", "title": "APR", "revision": "a confirmar" },
-    { "code": "GUIA-BOLSO-SSMA", "title": "Guia de Bolso SSMA", "revision": "a confirmar" },
-    { "code": "PG-SUS-SUS-006-PT", "title": "Gestão de SSMA para empresas contratadas", "revision": "a conferir" },
-    { "code": "ANEXO-7", "title": "Requisitos por risco crítico", "revision": "SSMA / 01" }
+    { "id": "apr-133", "code": "DD-VZ-HSM-SST-133-PT", "title": "APR — Análise Preliminar de Risco", "revision": "Padrão Nexa", "path": "/sources/apr-exemplo-a.jpg" },
+    { "id": "guia-bolso", "code": "GUIA-BOLSO-SSMA", "title": "Guia de Bolso SSMA", "revision": "Padrão Nexa", "path": "/sources/guia-de-bolso-ssma.pdf" },
+    { "id": "pg-006", "code": "PG-SUS-SUS-006-PT", "title": "Gestão de SSMA para empresas contratadas", "revision": "2.1", "path": "/sources/pg-sus-sus-006-pt.pdf" },
+    { "id": "anexo-7", "code": "ANEXO-7", "title": "Requisitos por risco crítico", "revision": "SSMA / 01" }
   ]
 }

@@ -1,4 +1,4 @@
-const CACHE = "trilha-segura-offline-v22";
+const CACHE = "trilha-segura-offline-v23";
 const BASE = self.registration.scope;
 const PRECACHE = [
   "",
@@ -6,6 +6,7 @@ const PRECACHE = [
   "404.html",
   "offline-pack.json",
   "acervo-catalog.json",
+  "acervo-index.json",
   "sources/guia-de-bolso-ssma.pdf",
   "sources/pg-sus-sus-006-pt.pdf",
   "sources/apr-exemplo-a.jpg",

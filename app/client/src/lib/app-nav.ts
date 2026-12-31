@@ -3,6 +3,7 @@ import {
   CalendarClock,
   CalendarDays,
   CircleHelp,
+  CloudOff,
   FileText,
   Hash,
   History,
@@ -43,6 +44,7 @@ export const moreNav: NavGroup[] = [
     title: "No campo",
     items: [
       { href: "/emergencia", label: "Emergência", icon: PhoneCall },
+      { href: "/offline", label: "Consulta offline", icon: CloudOff },
       { href: "/regras-de-ouro", label: "Regras de Ouro", icon: ShieldCheck },
       { href: "/direito-de-recusa", label: "Direito de recusa", icon: ShieldAlert },
       { href: "/fadiga", label: "Fadiga e prontidão", icon: CircleHelp },

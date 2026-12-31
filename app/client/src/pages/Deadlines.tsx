@@ -46,6 +46,7 @@ import {
 } from "@/lib/pilot-data";
 import { listenOnce } from "@/lib/voice";
 import { catalogToDocument, findCatalogDocument, loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
+import { readSavedOfflinePack, saveOfflinePack as persistOfflinePack } from "@/lib/offline-pack";
 
 type Lens = "colaborador" | "lider" | "tecnico";
 type Tab = "agora" | "ciclos" | "acoes";
@@ -117,7 +118,7 @@ export default function Deadlines() {
   const [dialogueStep, setDialogueStep] = useState<DialogueStep | null>(null);
   const [openTopic, setOpenTopic] = useState<Topic | null>(null);
   const [fieldQuestion, setFieldQuestion] = useState("");
-  const [offlinePack, setOfflinePack] = useState(false);
+  const [offlinePack, setOfflinePack] = useState(() => Boolean(readSavedOfflinePack()));
   const [layerChecks, setLayerChecks] = useState<Record<string, string>>(() => readAdminSnapshot().verifications);
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
 
@@ -261,12 +262,14 @@ export default function Deadlines() {
   }
 
   async function saveOfflinePack() {
-    const response = await fetch(assetUrl("/offline-pack.json"));
-    const pack = await response.json();
-    localStorage.setItem("trilha-offline-pack", JSON.stringify(pack));
-    setOfflinePack(true);
-    recordUsage("offline", "pacote salvo");
-    toast.success("Pacote offline salvo neste dispositivo", { description: "Controles, emergência e documentos obrigatórios ficam disponíveis sem conexão." });
+    try {
+      await persistOfflinePack();
+      setOfflinePack(true);
+      recordUsage("offline", "pacote salvo");
+      toast.success("Consulta offline salva neste aparelho", { description: "Abra o pacote para ver emergência, controles e documentos sem conexão." });
+    } catch {
+      toast("Não foi possível salvar agora", { description: "Conecte-se e tente de novo." });
+    }
   }
 
   function markLayer(layerId: string, control: string, value: string) {
@@ -519,9 +522,12 @@ export default function Deadlines() {
         <CloudOff size={18} />
         <div>
           <strong>Pacote offline de campo</strong>
-          <span>Controles críticos, canais de emergência da unidade e documentos obrigatórios para consulta sem conexão.</span>
+          <span>{offlinePack ? "Pacote salvo neste aparelho. Abra a consulta para ver emergência, controles e documentos." : "Salve e abra a consulta com emergência, controles e documentos obrigatórios."}</span>
         </div>
-        <button className="primary-button" onClick={() => void saveOfflinePack()}>{offlinePack ? "Pacote salvo" : "Salvar pacote"}</button>
+        <div className="offline-pack-actions">
+          <Link href="/offline" className="primary-button">Abrir consulta offline</Link>
+          <button className="text-button" onClick={() => void saveOfflinePack()}>{offlinePack ? "Atualizar pacote" : "Salvar pacote"}</button>
+        </div>
       </section>
       </section>
     </AppShell>
