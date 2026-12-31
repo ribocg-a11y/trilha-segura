@@ -18,7 +18,12 @@ export const fatigueCameraStates = [
   { id: "comprometido", title: "Alerta Comprometido", tone: "comprometido", signal: "Olhos fechados por 2 segundos." },
 ] as const;
 
-export const fatigueCameraExtras = ["Cinto", "Celular", "Velocidade", "Câmera tampada"] as const;
+export const fatigueCameraSafety = {
+  title: "A câmera também vê",
+  lead: "Além da fadiga, o sistema monitora:",
+  items: ["Cinto de segurança", "Celular", "Velocidade", "Câmera tampada ou obstruída"],
+  after: "Esses eventos são descumprimento de segurança. Seguem na hora para a liderança, diferente do alerta de fadiga.",
+} as const;
 
 export const fatigueAlertPaths = [
   {

@@ -6,7 +6,7 @@ import { fatigueGuide, fatigueSources } from "@/lib/field-guides";
 import {
   fatigueActors,
   fatigueAlertPaths,
-  fatigueCameraExtras,
+  fatigueCameraSafety,
   fatigueCameraStates,
   fatigueEligibleStages,
   fatiguePulse,
@@ -101,9 +101,25 @@ export default function Fatigue() {
             ))}
           </div>
 
-          <div className="fatigue-chips" aria-label="Além da fadiga, a câmera também vê">
-            {fatigueCameraExtras.map((item) => <span key={item}>{item}</span>)}
-          </div>
+          <article className="fatigue-card fatigue-camera-safety">
+            <span className="eyebrow">ALÉM DA FADIGA</span>
+            <h3>{fatigueCameraSafety.title}</h3>
+            <p>{fatigueCameraSafety.lead}</p>
+            <ul>
+              {fatigueCameraSafety.items.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+            <p>{fatigueCameraSafety.after}</p>
+            <button
+              type="button"
+              className="fatigue-text-btn"
+              onClick={() => {
+                setAlertId("seguranca");
+                setBeat(2);
+              }}
+            >
+              Ver o tratamento desse alerta
+            </button>
+          </article>
 
           <article className="fatigue-card quiet">
             <h3>Se a câmera falhar</h3>
