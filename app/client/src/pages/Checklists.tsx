@@ -1,41 +1,80 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import AppShell from "@/components/AppShell";
 import { loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
-import { resolveAllContentSlots, SLOT_STATE_LABEL } from "@/lib/content-slots";
-import { TST_CHECK_PURPOSE } from "@/lib/tst-check";
+import {
+  activityHue,
+  activityIcon,
+  activityMapProgress,
+} from "@/lib/checklist-map";
+import { resolveAllContentSlots } from "@/lib/content-slots";
+import { readCurrentShiftVerifications } from "@/lib/local-store";
+import { currentShiftContext, formatShiftDate } from "@/lib/shift-verification";
 
 export default function Checklists() {
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
+  const [now] = useState(() => new Date());
+  const context = useMemo(() => currentShiftContext(now), [now]);
 
   useEffect(() => {
     void loadAcervoCatalog().then((catalog) => setCatalogItems(catalog.itens)).catch(() => setCatalogItems([]));
   }, []);
 
   const slots = resolveAllContentSlots(catalogItems);
+  const records = readCurrentShiftVerifications(now);
+  const missingCount = slots.filter((slot) => {
+    const record = records.find((item) => item.activityId === slot.activityId);
+    return activityMapProgress(record, slot.controls.length).tone !== "seen";
+  }).length;
 
   return (
     <AppShell eyebrow="VERIFICAÇÃO DE CAMPO" title="Vazante · Checklists" active="Checklists">
-      <section className="prazos-hero">
-        <span className="eyebrow">CHECKLISTS</span>
-        <h1>Confira a barreira antes de avançar</h1>
-        <p>{TST_CHECK_PURPOSE} A lista abre pelos controles indispensáveis. Sem o documento Nexa da atividade, o App testa o fluxo com norma geral marcada como teste.</p>
+      <section
+        className="mind-map risk-mind-map"
+        data-map-complete={missingCount === 0 ? "true" : "false"}
+      >
+        <div className="mind-map-legend" aria-label="Cores do mapa">
+          <span className="mind-map-swatch missing">Falta ver</span>
+          <span className="mind-map-swatch seen">Visto</span>
+          <span className="mind-map-swatch gap">Lacuna</span>
+        </div>
+        <div className="mind-map-stage">
+          <div className="mind-map-center">
+            <h1>Riscos críticos</h1>
+            <p className="mind-map-shift-note">
+              {formatShiftDate(context.date)} · {context.shiftLabel} · {missingCount} incompletos
+            </p>
+          </div>
+          <div className="mind-map-branches risk-branches" role="list">
+            {slots.map((slot, index) => {
+              const record = records.find((item) => item.activityId === slot.activityId);
+              const progress = activityMapProgress(record, slot.controls.length);
+              const Icon = activityIcon(slot.activityId);
+              return (
+                <Link
+                  key={slot.activityId}
+                  href={`/checklists/${slot.activityId}`}
+                  role="listitem"
+                  className={`mind-map-branch ${progress.tone} ${progress.seen + progress.gaps > 0 ? "formed" : "incomplete"} ${index % 2 === 0 ? "left" : "right"}`}
+                  style={{ ["--map-hue" as string]: activityHue(slot.activityId) }}
+                  data-activity-id={slot.activityId}
+                  data-map-tone={progress.tone}
+                >
+                  <span className="mind-map-connector" aria-hidden />
+                  <span className="mind-map-node">
+                    <span className="mind-map-node-icon" aria-hidden>
+                      <Icon size={18} strokeWidth={2.2} />
+                    </span>
+                    <span className="mind-map-node-copy">
+                      <strong>{slot.activityName}</strong>
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
       </section>
-      <div className="support-list">
-        {slots.map((slot) => (
-          <Link key={slot.activityId} href={`/checklists/${slot.activityId}`} className="prazo-item">
-            <div>
-              {slot.stateLabels.map((label) => (
-                <span key={label} className={slot.state === "padrao_nexa" ? "status-tag received" : "status-tag warning"}>{label}</span>
-              ))}
-              <h3>{slot.activityName}</h3>
-              <p>{slot.severeEvent}</p>
-              <small>{slot.sourceLabel}</small>
-              {slot.waitingForNexa && <small>{SLOT_STATE_LABEL.aguardando_nexa}: {slot.nexaDocumentCode}</small>}
-            </div>
-          </Link>
-        ))}
-      </div>
     </AppShell>
   );
 }

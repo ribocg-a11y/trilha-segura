@@ -3,6 +3,7 @@ import {
   readCurrentShiftVerification,
   readCurrentShiftVerifications,
   saveControlGapVerification,
+  saveControlSeenVerification,
   saveControlUnmarkVerification,
   saveHappyPathVerification,
   saveVerification,
@@ -72,6 +73,22 @@ describe("shift verification store", () => {
     });
     expect(saved.controls.every((control) => control.state === "consigo_mostrar")).toBe(true);
     expect(readCurrentShiftVerifications(morning)).toHaveLength(1);
+  });
+
+  it("marks one control as seen and keeps the others unverified", () => {
+    const saved = saveControlSeenVerification("altura", "Trabalho em altura", alturaControls, "altura-sistema", morning);
+    expect(saved.controls.find((control) => control.id === "altura-sistema")?.state).toBe("consigo_mostrar");
+    expect(saved.controls.find((control) => control.id === "altura-analise")?.state).toBe("nao_verificado");
+    expect(saved.state).toBe("nao_verificado");
+    const reloaded = readCurrentShiftVerification("altura", "Trabalho em altura", alturaControls, morning);
+    expect(reloaded.controls.find((control) => control.id === "altura-sistema")?.state).toBe("consigo_mostrar");
+  });
+
+  it("returns a seen control to Não verificado", () => {
+    saveControlSeenVerification("altura", "Trabalho em altura", alturaControls, "altura-sistema", morning);
+    const unmarked = saveControlUnmarkVerification("altura", "Trabalho em altura", alturaControls, "altura-sistema", morning);
+    expect(unmarked.controls.find((control) => control.id === "altura-sistema")?.state).toBe("nao_verificado");
+    expect(unmarked.state).toBe("nao_verificado");
   });
 
   it("opens only the chosen control gap", () => {
