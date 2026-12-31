@@ -276,6 +276,8 @@ button { cursor:pointer; }
 .search-status{margin:14px 0 0;color:var(--muted);font-size:13px}
 .search-answer{margin-top:14px}
 .search-answer .answer-card{margin-top:0}
+.answer-source{margin:12px 0 0;font-size:12px;line-height:1.45;color:#554c47}
+.answer-source strong{color:var(--nexa-gray)}
 .search-answer:empty{display:none;margin:0}
 .admin-card p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.45}
 .comunicado-hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin-bottom:18px}

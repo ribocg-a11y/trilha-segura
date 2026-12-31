@@ -448,8 +448,8 @@ export default function Home() {
               {searching && <p className="search-status">Buscando no acervo…</p>}
               {dialogueStep && dialogueStep.kind !== "ready" && <ClarifyCard step={dialogueStep} onChoose={chooseClarify} onExplain={explainClarify} onReset={resetDialogue} />}
               {dialogueStep?.kind === "ready" && <div className="understood-strip">{dialogueStep.understood.map((item) => <span key={item}>{item}</span>)}</div>}
-              {clarifiedAnswer && <AnswerCard answer={clarifiedAnswer.answer} feedback={feedback} onFeedback={giveFeedback} />}
-              {selectedAnswer && <AnswerCard answer={selectedAnswer.answer} feedback={feedback} onFeedback={giveFeedback} />}
+              {clarifiedAnswer && <AnswerCard answer={clarifiedAnswer.answer} source={clarifiedAnswer.source} feedback={feedback} onFeedback={giveFeedback} />}
+              {selectedAnswer && <AnswerCard answer={selectedAnswer.answer} source={selectedAnswer.source} feedback={feedback} onFeedback={giveFeedback} />}
             </div>
           )}
 
