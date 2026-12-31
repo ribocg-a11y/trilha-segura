@@ -115,6 +115,8 @@ button { cursor:pointer; }
 .document-reading{margin-top:12px;display:grid;gap:8px}
 .document-reading h3{margin:0;font:700 18px Outfit,sans-serif}
 .reading-actions,.prazo-item-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.prazo-item-actions{flex-direction:column;align-items:stretch;min-width:220px}
+.prazo-item-actions button{justify-content:center}
 .official-qr{display:flex;gap:12px;align-items:center;margin-top:8px}
 .official-qr img,.official-qr-fallback{width:120px;height:120px;border:1px solid var(--nexa-line);border-radius:10px;background:#fff}
 .official-qr div{display:flex;flex-direction:column;gap:4px;font-size:12px}
@@ -157,7 +159,20 @@ button { cursor:pointer; }
 .shift-gap-note{color:#8b2e12}
 .shift-verification .primary-button{justify-content:center}
 .shift-verification small{font-size:12px;color:var(--muted)}
-@media (max-width:680px){.shift-verification-meta{grid-template-columns:1fr}.shift-control{align-items:flex-start}.shift-control button,.shift-verification .primary-button{width:100%;justify-content:center}}
+.travou-help-block,.travou-flow,.travou-record,.travou-manual{background:#fff;border:1px solid var(--nexa-line);border-radius:16px;padding:16px;margin:12px 0;display:grid;gap:10px}
+.travou-help-block h2,.travou-flow h3,.travou-record h3{margin:0;font:700 20px Outfit,sans-serif}
+.travou-help-block p,.travou-flow p,.travou-record p,.travou-manual p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.travou-gap-list,.travou-queue{display:grid;gap:10px}
+.travou-reasons{display:flex;flex-wrap:wrap;gap:8px}
+.travou-reasons button,.travou-manual .activity-chips button{border:1px solid var(--nexa-line);background:#fff;border-radius:10px;padding:9px 11px;font-size:12px;color:var(--nexa-gray);text-align:left}
+.travou-reasons button.active,.travou-manual .activity-chips button.active{background:var(--nexa-gray);border-color:var(--nexa-gray);color:#fff}
+.travou-flow .primary-button{justify-content:center}
+.travou-flow .primary-button:disabled{opacity:.45;cursor:not-allowed}
+.travou-device-notice{margin:0;font-size:13px;line-height:1.45;color:#8b2e12;font-weight:700}
+.travou-copy{display:grid;gap:6px;font-size:12px;color:var(--nexa-gray)}
+.travou-copy textarea{width:100%;min-height:220px;border:1px solid var(--nexa-line);border-radius:10px;padding:10px 12px;resize:vertical;font:12px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:#fffdfb}
+.travou-record .text-button,.travou-flow .text-button{justify-self:start}
+@media (max-width:680px){.shift-verification-meta{grid-template-columns:1fr}.shift-control{align-items:flex-start}.shift-control button,.shift-verification .primary-button,.travou-flow .primary-button,.travou-reasons button{width:100%;justify-content:center}}
 .limit-note{font-size:12px;color:#826415}
 .offline-pack-card{display:flex;gap:12px;align-items:center;margin-top:16px}
 .offline-pack-card span{display:block;font-size:12px;color:var(--muted)}
@@ -187,7 +202,7 @@ button { cursor:pointer; }
 .admin-row,.admin-gap{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--nexa-line);padding:9px 0;font-size:12px}
 .admin-gap{flex-direction:column}
 .document-card{text-decoration:none;color:inherit}
-@media(max-width:680px){.prazos-hero h1{font-size:30px}.prazos-section-head h2{font-size:21px}.lens-card,.prazo-item,.offline-pack-card,.official-qr{flex-direction:column;align-items:flex-start}.prazos-stats,.admin-grid,.prazos-now-grid{grid-template-columns:1fr}.field-ask{flex-wrap:wrap}.prazos-tabs{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.prazos-hero h1{font-size:30px}.prazos-section-head h2{font-size:21px}.lens-card,.prazo-item,.offline-pack-card,.official-qr{flex-direction:column;align-items:flex-start}.prazo-item-actions{min-width:0;width:100%}.prazos-stats,.admin-grid,.prazos-now-grid{grid-template-columns:1fr}.field-ask{flex-wrap:wrap}.prazos-tabs{grid-template-columns:1fr 1fr}}
 
 /* v0.9 — esclarecimento antes da resposta */
 .ask-button{border:0;background:var(--nexa-orange);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700}

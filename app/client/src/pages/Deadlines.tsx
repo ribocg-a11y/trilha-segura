@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
-  Bell,
   BookOpen,
   CalendarClock,
   Camera,
@@ -46,6 +45,7 @@ import {
 import { listenOnce } from "@/lib/voice";
 import { catalogToDocument, findCatalogDocument, loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
 import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot } from "@/lib/content-slots";
+import { TRAVOU_DEVICE_NOTICE } from "@/lib/travou";
 import { readSavedOfflinePack, saveOfflinePack as persistOfflinePack } from "@/lib/offline-pack";
 
 type Lens = "colaborador" | "lider" | "tecnico";
@@ -105,6 +105,7 @@ export default function Deadlines() {
   const [tab, setTab] = useState<Tab>("agora");
   const [preparations, setPreparations] = useState(readPreparations);
   const [alerts, setAlerts] = useState(readAlerts);
+  const [reminderNotice, setReminderNotice] = useState<string | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [quality, setQuality] = useState<PhotoQuality | null>(null);
   const [ocrText, setOcrText] = useState("");
@@ -205,7 +206,7 @@ export default function Deadlines() {
     setMatchedDocument(document);
     if (!document) {
       const escalation = saveEscalation(`Documento não encontrado no acervo: ${typedIdentity || "sem código"}`);
-      toast("Lacuna registrada", { description: `${escalation.owner}. ${escalation.returnDeadline}.` });
+      toast("Lacuna registrada neste aparelho", { description: `${TRAVOU_DEVICE_NOTICE} Dono e prazo: a validar pela unidade.` });
       return;
     }
     recordUsage("documento", document.code);
@@ -218,7 +219,7 @@ export default function Deadlines() {
     recordUsage("atividade", text);
     if (!found && !/solda|oxicorte|esmerilh|quente|macarico|maçarico/i.test(text)) {
       const escalation = saveEscalation(`Atividade sem catálogo confirmado: ${text}`);
-      toast("Atividade ainda sem briefing publicado", { description: `${escalation.owner}. ${escalation.returnDeadline}.` });
+      toast("Atividade ainda sem briefing publicado", { description: `${TRAVOU_DEVICE_NOTICE} Dono e prazo: a validar pela unidade.` });
     }
   }
 
@@ -266,8 +267,19 @@ export default function Deadlines() {
   }
 
   function escalate(question: string) {
-    const escalation = saveEscalation(question);
-    toast.success("Encaminhamento registrado", { description: `${escalation.owner}. ${escalation.returnDeadline}.` });
+    saveEscalation(question);
+    toast("Registro ficou neste aparelho", { description: `${TRAVOU_DEVICE_NOTICE} Dono e prazo: a validar pela unidade.` });
+  }
+
+  function toggleDeadlineReminder(id: string) {
+    const next = toggleAlert(id);
+    setAlerts(next);
+    if (next.includes(id)) {
+      setReminderNotice("O lembrete ficou neste aparelho.");
+      toast("O lembrete ficou neste aparelho.", { description: "Isso não envia notificação e não chega a uma pessoa." });
+    } else {
+      setReminderNotice("O lembrete foi removido deste aparelho.");
+    }
   }
 
   async function saveOfflinePack() {
@@ -331,7 +343,7 @@ export default function Deadlines() {
       <div className="prazos-stats">
         <div><strong>{agoraItems.length + cicloItems.length}</strong><span>prazos nesta página</span></div>
         <div><strong>{preparations.length}</strong><span>preparações registradas</span></div>
-        <div><strong>{alerts.length}</strong><span>alertas voluntários</span></div>
+        <div><strong>{alerts.length}</strong><span>lembretes neste aparelho</span></div>
       </div>
       <div className="prazos-warning"><AlertTriangle size={16} /><span>Os prazos seguem o padrão oficial da Nexa.</span></div>
 
@@ -458,6 +470,7 @@ export default function Deadlines() {
                 controls={activitySlot.controls}
                 emptyControlsNote={`O documento Nexa desta atividade já está no acervo. Leia os controles em ${activitySlot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.`}
                 stopRule={activity.stopRule || STOP_RULE}
+                travouSource="briefing"
               />
               <div className="topic-list">
                 {(Object.keys(topicLabels) as Topic[]).map((topic) => (
@@ -484,8 +497,8 @@ export default function Deadlines() {
         <div className="prazos-section-break" />
         <div className="prazos-section-head">
           <span className="eyebrow">ACOMPANHAR OS PRAZOS</span>
-          <h2 id="prazos-acompanhar-titulo">Marcar preparação e salvar alerta</h2>
-          <p>Use as abas para ver os prazos de agora, os ciclos e entregas, ou só o que você marcou para acompanhar.</p>
+          <h2 id="prazos-acompanhar-titulo">Marcar preparação e guardar lembrete neste aparelho</h2>
+          <p>Use as abas para ver os prazos de agora, os ciclos e entregas, ou só o que você marcou para acompanhar. O lembrete fica neste aparelho e não envia notificação.</p>
         </div>
 
       <div className="prazos-tabs">
@@ -496,7 +509,8 @@ export default function Deadlines() {
 
       <section className="prazos-list" id="prazos-lista">
         <div className="prazos-list-head"><div><span className="eyebrow">PRAZOS DESTA VISÃO</span><h2>{tab === "acoes" ? "O que você marcou para acompanhar" : tab === "ciclos" ? "Ciclos e entregas oficiais" : "Prazos para agir agora"}</h2></div><span>{visibleItems.length} prazos</span></div>
-        {visibleItems.length === 0 && <p className="panel-empty">Nenhuma ação marcada ainda. Marque preparação ou salve alerta em Prazos de agora ou em Ciclos e entregas.</p>}
+        {visibleItems.length === 0 && <p className="panel-empty">Nenhuma ação marcada ainda. Marque preparação ou guarde um lembrete neste aparelho em Prazos de agora ou em Ciclos e entregas.</p>}
+        {reminderNotice && <p className="travou-device-notice">{reminderNotice}</p>}
         {visibleItems.map((item) => (
           <article className="prazo-item" key={item.id}>
             <div>
@@ -508,7 +522,7 @@ export default function Deadlines() {
             </div>
             <div className="prazo-item-actions">
               <button onClick={() => setPreparations(togglePreparation(item.id))}><CheckCircle2 size={14} /> {preparations.includes(item.id) ? "Preparação marcada" : "Marcar preparação"}</button>
-              <button onClick={() => setAlerts(toggleAlert(item.id))}><Bell size={14} /> {alerts.includes(item.id) ? "Alerta salvo" : "Salvar alerta"}</button>
+              <button onClick={() => toggleDeadlineReminder(item.id)}>{alerts.includes(item.id) ? "Lembrete ficou neste aparelho" : "Guardar lembrete neste aparelho"}</button>
             </div>
           </article>
         ))}
