@@ -731,7 +731,7 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
   .fatigue-scene,.fatigue-alert-flow li,.fatigue-pulse button,.fatigue-alert-picks button{animation:none;transition:none;transform:none}
 }
 
-/* Card Nexa da home: hierarquia tipográfica, sem alterar o texto */
+/* Card Nexa da home: hierarquia tipográfica */
 .nexa-badge{
   background:#fff;
   border:1px solid var(--nexa-line);
