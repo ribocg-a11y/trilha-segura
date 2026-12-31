@@ -84,3 +84,19 @@ export function pathMatches(location: string, href: string) {
 export function isPrimaryPath(location: string) {
   return primaryNav.some((item) => pathMatches(location, item.href));
 }
+
+export function isTabRoot(location: string) {
+  return primaryNav.some((item) => item.href === location);
+}
+
+export function labelForPath(path: string) {
+  if (path === "/") return "Início";
+  const items = [...primaryNav, ...moreNav.flatMap((group) => group.items)];
+  const exact = items.find((item) => item.href === path);
+  if (exact) return exact.label;
+  if (path.startsWith("/documentos/")) return "Documentos";
+  if (path.startsWith("/calendario/")) return "Calendário";
+  if (path.startsWith("/checklists/")) return "Checklists";
+  const nested = items.find((item) => pathMatches(path, item.href));
+  return nested?.label ?? "Voltar";
+}

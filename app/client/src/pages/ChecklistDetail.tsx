@@ -22,6 +22,7 @@ export default function ChecklistDetail() {
         <h1>{activity.name}</h1>
         <p>{activity.crmReady ? "Controles vinculados à fonte confirmada." : "Conteúdo demonstrativo. A fonte CRM oficial da unidade ainda não foi confirmada."}</p>
       </section>
+      <Link href="/checklists" className="page-back-link">Voltar aos checklists</Link>
       <div className="crm-briefing">
         <div className="crm-block">
           <h3>1 · Controles indispensáveis</h3>

@@ -56,6 +56,7 @@ export default function DocumentDetail() {
       </section>
       <div className="prazos-warning"><AlertTriangle size={16} /><span>Padrão oficial da Nexa · revisão {document.revision}.</span></div>
       {document.changed && <div className="changed-box"><strong>O que mudou</strong><span>{document.changed}</span></div>}
+      <Link href="/documentos" className="page-back-link">Voltar aos documentos</Link>
       <div className="document-reading">
         <p><strong>Como usar.</strong> {document.howToUse}</p>
         {document.path && <a className="text-button source-link" href={assetUrl(document.path)} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Abrir arquivo oficial</a>}

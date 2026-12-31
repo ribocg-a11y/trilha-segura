@@ -1,10 +1,11 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Redirect, Route, Router, Switch, useLocation } from "wouter";
 import { routerBase } from "@/lib/asset-url";
+import { syncNavStack } from "@/lib/nav-history";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { loginErrorMessage } from "./const";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -69,8 +70,10 @@ function AppRouter() {
 
 function App() {
   const [location] = useLocation();
+  const [, setNavStack] = useState<string[]>([]);
 
   useEffect(() => {
+    setNavStack(syncNavStack(location));
     window.scrollTo(0, 0);
   }, [location]);
 

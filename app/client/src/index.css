@@ -484,4 +484,7 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .nav-icon-wrap{position:relative;display:inline-flex}
 .mobile-nav-badge{position:absolute;top:-4px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--nexa-orange);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center}
 @media(min-width:681px){.more-sheet-backdrop{align-items:stretch;justify-content:flex-end}.more-sheet{width:min(380px,100%);max-height:100vh;border-radius:0;padding:22px 18px}}
+.mobile-pagebar{display:none}
+.page-back-link{display:inline-flex;align-items:center;min-height:44px;margin:0 0 12px;color:var(--nexa-orange-dark);font-size:13px;font-weight:700;text-decoration:none}
+@media(max-width:680px){.mobile-pagebar{display:flex;align-items:center;gap:8px;min-height:48px;padding:2px 14px 2px 8px;background:#fff;border-bottom:1px solid var(--nexa-line)}.mobile-back{border:0;background:transparent;color:var(--nexa-orange-dark);display:inline-flex;align-items:center;gap:1px;min-height:44px;min-width:44px;max-width:46%;padding:0 4px 0 0;font-size:14px;font-weight:700}.mobile-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mobile-pagebar strong{flex:1;min-width:0;font:700 15px Outfit,sans-serif;color:var(--nexa-gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}.mobile-pagebar-spacer{display:none}.page-back-link{display:none}.content{padding-top:18px}}
 

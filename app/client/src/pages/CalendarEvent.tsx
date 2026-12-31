@@ -22,6 +22,7 @@ export default function CalendarEventPage() {
         <h1>{event.title}</h1>
         <p>{event.summary}</p>
       </section>
+      <Link href="/calendario" className="page-back-link">Voltar ao calendário</Link>
       <div className="crm-briefing">
         <div className="crm-block"><h3>Quando</h3><p>{event.recurrence}</p></div>
         <div className="crm-block"><h3>Para quem</h3><p>{event.audience} · {event.scope}</p></div>
