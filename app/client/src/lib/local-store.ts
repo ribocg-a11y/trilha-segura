@@ -5,6 +5,7 @@ import {
   isCurrentShiftRecord,
   isDatedShiftRecord,
   markControlGap,
+  markControlSeen,
   markHappyPath,
   mergeControls,
   overallState,
@@ -232,6 +233,17 @@ export function saveHappyPathVerification(
 ) {
   const current = readCurrentShiftVerification(activityId, activityName, controls, now);
   return saveShiftVerification(markHappyPath(current));
+}
+
+export function saveControlSeenVerification(
+  activityId: string,
+  activityName: string,
+  controls: ShiftControlInput[],
+  controlId: string,
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(activityId, activityName, controls, now);
+  return saveShiftVerification(markControlSeen(current, controlId));
 }
 
 export function saveControlGapVerification(

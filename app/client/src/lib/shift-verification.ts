@@ -178,6 +178,19 @@ export function markHappyPath(record: ShiftVerificationRecord): ShiftVerificatio
   };
 }
 
+export function markControlSeen(record: ShiftVerificationRecord, controlId: string): ShiftVerificationRecord {
+  const controls = record.controls.map((control) =>
+    control.id === controlId ? { ...control, state: "consigo_mostrar" as const } : control,
+  );
+  return {
+    ...record,
+    front: FRONT_UNCLASSIFIED,
+    state: overallState(controls),
+    controls,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export function markControlGap(record: ShiftVerificationRecord, controlId: string): ShiftVerificationRecord {
   const controls = record.controls.map((control) =>
     control.id === controlId ? { ...control, state: "nao_consigo_mostrar" as const } : control,
