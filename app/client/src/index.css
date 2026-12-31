@@ -445,4 +445,21 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .guide-next .primary-button{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#fff}
 @media(max-width:980px){.guide-hero,.guide-next{align-items:flex-start;flex-direction:column}.guide-callouts,.guide-steps,.guide-now-grid,.guide-split,.guide-rule-layout,.guide-duty-grid{grid-template-columns:1fr}.guide-rule-detail{position:static}}
 @media(max-width:680px){.guide-hero h1{font-size:28px}}
+.sidebar{overflow:auto}
+.sidebar-nav{display:grid;gap:14px}
+.nav-group{display:grid;gap:3px}
+.nav-group-title{padding:4px 13px 2px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#948980}
+.help-card{text-decoration:none;color:inherit;display:block}
+.help-card span{border:0;background:none;color:var(--blue);font-size:11px;font-weight:700;display:flex;align-items:center;gap:6px;padding:0}
+.more-sheet-backdrop{position:fixed;inset:0;z-index:25;background:rgba(28,37,39,.42);display:flex;align-items:flex-end}
+.more-sheet{width:100%;max-height:min(78vh,640px);overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 96px;box-shadow:0 -16px 40px rgba(0,0,0,.16)}
+.more-sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.more-sheet-head strong{display:block;font:700 20px Outfit,sans-serif;color:var(--nexa-gray)}
+.more-sheet-head button{border:0;background:#F1F1EE;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;color:var(--nexa-gray)}
+.more-sheet-group{display:grid;gap:4px;margin-bottom:16px}
+.more-sheet .drawer-link{padding:10px 8px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.more-sheet .drawer-link:hover{background:#fbf4ef}
+.nav-icon-wrap{position:relative;display:inline-flex}
+.mobile-nav-badge{position:absolute;top:-4px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--nexa-orange);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center}
+@media(min-width:681px){.more-sheet-backdrop{align-items:stretch;justify-content:flex-end}.more-sheet{width:min(380px,100%);max-height:100vh;border-radius:0;padding:22px 18px}}
 

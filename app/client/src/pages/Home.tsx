@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   CalendarClock,
-  CalendarDays,
   CheckCircle2,
   ChevronRight,
   CircleHelp,
@@ -14,9 +13,6 @@ import {
   ExternalLink,
   FileCheck2,
   FileText,
-  Home as HomeIcon,
-  LayoutGrid,
-  LifeBuoy,
   Megaphone,
   Menu,
   Mic,
@@ -24,7 +20,6 @@ import {
   Radio,
   Search,
   Send,
-  Settings2,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -42,6 +37,7 @@ import { searchTrilha } from "@/lib/trilha-search";
 import AnswerCard from "@/components/AnswerCard";
 import ClarifyCard from "@/components/ClarifyCard";
 import BrandLockup from "@/components/BrandLockup";
+import { AppMobileNav, AppMoreSheet, AppSidebar } from "@/components/AppNav";
 import NexaIconTile from "@/components/NexaIconTile";
 import NexaWordmark from "@/components/NexaWordmark";
 import { assetUrl } from "@/lib/asset-url";
@@ -181,7 +177,6 @@ export default function Home() {
   const { initials } = useIdentity();
   const { items: comunicados, unread } = useComunicados();
   const latestAvisos = latestComunicados(comunicados, 2);
-  const [active, setActive] = useState("Início");
   const [query, setQuery] = useState("");
   const [selectedAnswer, setSelectedAnswer] = useState<Answer | null>(null);
   const [dialogue, setDialogue] = useState<DialogueState | null>(null);
@@ -195,7 +190,7 @@ export default function Home() {
   const [episodeId, setEpisodeId] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const [synced, setSynced] = useState(true);
-  const [showMenu, setShowMenu] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [reminderSaved, setReminderSaved] = useState(() => storageRead("trilha-reminder-report", false));
   const [searching, setSearching] = useState(false);
 
@@ -244,7 +239,6 @@ export default function Home() {
     setClarifiedAnswer(null);
     setDialogue(null);
     setDialogueStep(null);
-    setActive("Início");
     setPanel(null);
     setSearching(true);
     setFeedback(null);
@@ -321,7 +315,6 @@ export default function Home() {
   }
 
   function openSection(label: string) {
-    setActive(label);
     if (label === "Comunicado") {
       navigate("/comunicados");
       return;
@@ -428,16 +421,6 @@ export default function Home() {
     }
   }
 
-  const menuItems = [
-    { label: "Início", icon: HomeIcon },
-    { label: "Comunicado", icon: Megaphone },
-    { label: "Calendário Vazante", icon: CalendarDays },
-    { label: "Prazos e rotinas", icon: CalendarClock },
-    { label: "Documentos", icon: FileText },
-    { label: "Sistemas e acessos", icon: Settings2 },
-    { label: "Checklists", icon: LayoutGrid },
-    { label: "Ajuda e contatos", icon: LifeBuoy },
-  ];
   const context = { unit: "Unidade Vazante", contractor: "Assistente" };
 
   return (
@@ -448,18 +431,12 @@ export default function Home() {
         <div className="top-actions">
           <button className={`status-pill ${offline ? "offline" : "online"}`} onClick={() => setOffline(!offline)}>{offline ? <CloudOff size={16} /> : <Cloud size={16} />} {offline ? "Offline de teste" : "Online"}</button>
           <button className="avatar" aria-label="Perfil da contratada" onClick={() => navigate("/perfil")}>{initials}</button>
-          <button className="mobile-menu" onClick={() => setShowMenu(!showMenu)} aria-label="Abrir menu"><Menu size={20} /></button>
+          <button className="mobile-menu" onClick={() => setMoreOpen(!moreOpen)} aria-label="Abrir menu"><Menu size={20} /></button>
         </div>
       </header>
 
       <div className="layout">
-        <aside className="sidebar">
-          <div className="side-intro"><span className="eyebrow">TRILHA SEGURA</span><h2>O caminho para resolver.</h2><div className="trail-line"><span /><span /><span /><span /><span /></div></div>
-          <nav>{menuItems.map((item) => <button key={item.label} className={active === item.label ? "nav-item active" : "nav-item"} onClick={() => item.label === "Início" ? setActive("Início") : openSection(item.label)}><NexaIconTile icon={item.icon} tone={active === item.label ? "orange" : "neutral"} size={17} className="nav-icon-tile" /><span>{item.label}</span>{item.label === "Comunicado" && unread > 0 && <b>{unread}</b>}</button>)}</nav>
-          <button className="nav-item more-item" onClick={() => openSection("Mais opções")}><NexaIconTile icon={LayoutGrid} tone="neutral" size={17} className="nav-icon-tile" /><span>Mais opções</span></button>
-          <div className="help-card"><div className="help-icon"><UsersRound size={19} /></div><strong>Não achou?</strong><p>Encaminhe sua dúvida para a pessoa responsável pelo assunto.</p><button onClick={() => openSection("Ajuda e contatos")}>Pedir ajuda <ArrowRight size={14} /></button></div>
-          <div className="side-footer"><ShieldCheck size={15} /> Fontes com revisão e vigência</div>
-        </aside>
+        <AppSidebar unread={unread} />
 
         <main className="content">
           <section className="home-intro"><div><span className="eyebrow">{currentDateLabel()} · VAZANTE</span><h1>O que você precisa resolver?</h1><p>Encontre a regra, o documento ou o próximo passo para trabalhar com segurança.</p></div><div className="nexa-badge"><span>MINERAÇÃO QUE MUDA COM O MUNDO</span><div className="nexa-badge-word"><NexaWordmark size="lg" /><small>padrão oficial · fonte visível</small></div></div></section>
@@ -493,8 +470,8 @@ export default function Home() {
         </main>
       </div>
 
-      {showMenu && <div className="mobile-drawer"><div className="drawer-head"><strong>Menu Trilha Segura</strong><button onClick={() => setShowMenu(false)}><X size={19} /></button></div>{menuItems.map((item) => <button key={item.label} className="drawer-link" onClick={() => { setShowMenu(false); item.label === "Início" ? setActive("Início") : openSection(item.label); }}><NexaIconTile icon={item.icon} tone="neutral" size={17} className="drawer-icon-tile" /><span>{item.label}{item.label === "Comunicado" && unread > 0 ? ` · ${unread}` : ""}</span></button>)}</div>}
-      <footer className="mobile-nav">{[{ label: "Início", icon: HomeIcon }, { label: "Comunicado", icon: Megaphone }, { label: "Calendário", icon: CalendarDays }, { label: "Prazos", icon: CalendarClock }, { label: "Mais", icon: Menu }].map((item) => <button key={item.label} className={active === item.label ? "active" : ""} onClick={() => item.label === "Início" ? setActive("Início") : item.label === "Comunicado" ? openSection("Comunicado") : item.label === "Calendário" ? openSection("Calendário Vazante") : item.label === "Prazos" ? openSection("Prazos e rotinas") : navigate("/biblioteca")}><NexaIconTile icon={item.icon} tone={active === item.label ? "orange" : "neutral"} size={18} className="mobile-nav-tile" /><span>{item.label}{item.label === "Comunicado" && unread > 0 ? ` ${unread}` : ""}</span></button>)}</footer>
+      <AppMoreSheet open={moreOpen} unread={unread} onClose={() => setMoreOpen(false)} />
+      <AppMobileNav unread={unread} moreOpen={moreOpen} onToggleMore={() => setMoreOpen((open) => !open)} />
     </div>
   );
 }
