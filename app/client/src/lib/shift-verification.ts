@@ -190,3 +190,16 @@ export function markControlGap(record: ShiftVerificationRecord, controlId: strin
     updatedAt: new Date().toISOString(),
   };
 }
+
+export function unmarkControlGap(record: ShiftVerificationRecord, controlId: string): ShiftVerificationRecord {
+  const controls = record.controls.map((control) =>
+    control.id === controlId ? { ...control, state: "nao_verificado" as const } : control,
+  );
+  return {
+    ...record,
+    front: FRONT_UNCLASSIFIED,
+    state: overallState(controls),
+    controls,
+    updatedAt: new Date().toISOString(),
+  };
+}

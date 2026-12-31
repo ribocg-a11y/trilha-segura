@@ -3,6 +3,7 @@ import TravouFlow from "@/components/TravouFlow";
 import {
   readCurrentShiftVerification,
   saveControlGapVerification,
+  saveControlUnmarkVerification,
   saveHappyPathVerification,
 } from "@/lib/local-store";
 import {
@@ -83,8 +84,23 @@ export default function ShiftVerification({
     setOpenGapId(controlId);
   }
 
+  function unmarkControl(controlId: string) {
+    const next = saveControlUnmarkVerification(activityId, activityName, liveControls, controlId, now);
+    setRecord(next);
+    setOpenGapId(next.controls.find((control) => control.state === "nao_consigo_mostrar")?.id ?? null);
+  }
+
+  function toggleControlGap(controlId: string) {
+    const marked = record.controls.find((control) => control.id === controlId)?.state === "nao_consigo_mostrar";
+    if (marked) {
+      unmarkControl(controlId);
+      return;
+    }
+    openControlGap(controlId);
+  }
+
   const happyPathDone = record.state === "consigo_mostrar";
-  const openGap = record.controls.find((control) => control.id === openGapId) ?? null;
+  const openGap = record.controls.find((control) => control.id === openGapId && control.state === "nao_consigo_mostrar") ?? null;
   const sourceReminder =
     sourceKind === "nexa"
       ? `Lembre o padrão: ${shortRuleSource(sourceLabel, sourceKind)}`
@@ -138,9 +154,10 @@ export default function ShiftVerification({
             <button
               type="button"
               className={control.state === "nao_consigo_mostrar" ? "active gap" : ""}
-              onClick={() => openControlGap(control.id)}
+              aria-pressed={control.state === "nao_consigo_mostrar"}
+              onClick={() => toggleControlGap(control.id)}
             >
-              Não consigo mostrar
+              {control.state === "nao_consigo_mostrar" ? "Desmarcar" : "Não consigo mostrar"}
             </button>
           </article>
         ))}
@@ -151,6 +168,9 @@ export default function ShiftVerification({
           <p>{controlRuleReminder(sourceLabel, sourceKind, openGap.criterion)}</p>
           <p className="shift-control-check">{controlGoCheck(openGap.id)}</p>
           <p className="travou-device-notice">{TST_DEVICE_NOTICE}</p>
+          <button type="button" className="shift-gap-undo" onClick={() => unmarkControl(openGap.id)}>
+            Desmarcar e voltar a Não verificado
+          </button>
           <TravouFlow
             activityId={activityId}
             activityName={activityName}
