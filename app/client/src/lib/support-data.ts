@@ -276,7 +276,7 @@ export const libraryThemes: LibraryTheme[] = [
     detail: "Fadiga, prontidão e aptidão para o turno.",
     intro: "Conteúdo oficial de fadiga, prontidão e aptidão. O ASO entra na mobilização e na validade da função.",
     screens: [
-      { href: "/fadiga", title: "Fadiga e prontidão", detail: "Processo do turno, Prontos, telemetria e alerta." },
+      { href: "/fadiga", title: "Fadiga e prontidão", detail: "Prontos, câmera, alerta e quem age no turno." },
     ],
     documents: [
       { href: "/documentos/src-pgu-vz-hsm-sst-034", title: "Programa Gestão de Fadiga", detail: "Gestão de fadiga na condução e operação de equipamentos em Vazante.", code: "PGU-VZ-HSM-SST-034-PT" },
