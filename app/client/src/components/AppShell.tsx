@@ -6,7 +6,7 @@ import { AppMobileNav, AppMoreSheet, AppSidebar } from "@/components/AppNav";
 import { useIdentity } from "@/hooks/useIdentity";
 import { useComunicados } from "@/hooks/useComunicados";
 import { isTabRoot, labelForPath } from "@/lib/app-nav";
-import { fallbackParent, mobilePageTitle, previousNavPath } from "@/lib/nav-history";
+import { fallbackParent, mobilePageTitle, normalizeAppPath, previousNavPath } from "@/lib/nav-history";
 
 export default function AppShell({
   eyebrow,
@@ -22,17 +22,18 @@ export default function AppShell({
   const [moreOpen, setMoreOpen] = useState(false);
   const { initials } = useIdentity();
   const { unread } = useComunicados();
-  const showBack = !isTabRoot(location);
-  const previous = previousNavPath(location);
+  const path = normalizeAppPath(location);
+  const showBack = !isTabRoot(path);
+  const previous = previousNavPath(path);
   const backLabel = previous ? labelForPath(previous) : "Voltar";
   const backAria = previous ? `Voltar para ${backLabel}` : "Voltar";
 
   function goBack() {
-    if (previousNavPath(location)) {
+    if (previousNavPath(path)) {
       window.history.back();
       return;
     }
-    navigate(fallbackParent(location));
+    navigate(fallbackParent(path));
   }
 
   return (

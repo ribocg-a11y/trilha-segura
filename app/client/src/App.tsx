@@ -35,6 +35,18 @@ import Profile from "./pages/Profile";
 import Editor from "./pages/Editor";
 import Admin from "./pages/Admin";
 
+function NavTracker() {
+  const [location] = useLocation();
+  const [, setNavStack] = useState<string[]>([]);
+
+  useEffect(() => {
+    setNavStack(syncNavStack(location));
+    window.scrollTo(0, 0);
+  }, [location]);
+
+  return null;
+}
+
 function AppRouter() {
   return (
     <Switch>
@@ -69,14 +81,6 @@ function AppRouter() {
 }
 
 function App() {
-  const [location] = useLocation();
-  const [, setNavStack] = useState<string[]>([]);
-
-  useEffect(() => {
-    setNavStack(syncNavStack(location));
-    window.scrollTo(0, 0);
-  }, [location]);
-
   useEffect(() => {
     const message = loginErrorMessage();
     if (message) toast.error(message);
@@ -90,6 +94,7 @@ function App() {
           <IdentityGate>
             <LocationAccess />
             <Router base={routerBase()}>
+              <NavTracker />
               <AppRouter />
             </Router>
           </IdentityGate>

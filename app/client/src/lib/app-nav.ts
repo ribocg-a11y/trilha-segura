@@ -86,7 +86,8 @@ export function isPrimaryPath(location: string) {
 }
 
 export function isTabRoot(location: string) {
-  return primaryNav.some((item) => item.href === location);
+  const path = location.split("?")[0] || "/";
+  return primaryNav.some((item) => item.href === path);
 }
 
 export function labelForPath(path: string) {
