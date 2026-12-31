@@ -3,6 +3,7 @@ import {
   readCurrentShiftVerification,
   readCurrentShiftVerifications,
   saveControlGapVerification,
+  saveControlUnmarkVerification,
   saveHappyPathVerification,
   saveVerification,
 } from "./local-store";
@@ -78,6 +79,40 @@ describe("shift verification store", () => {
     expect(saved.state).toBe("lacuna");
     expect(saved.controls.find((control) => control.id === "altura-sistema")?.state).toBe("nao_consigo_mostrar");
     expect(saved.controls.find((control) => control.id === "altura-analise")?.state).toBe("nao_verificado");
+  });
+
+  it("returns a marked control to Não verificado and leaves Lacuna aberta when none remain marked", () => {
+    saveControlGapVerification("altura", "Trabalho em altura", alturaControls, "altura-sistema", morning);
+    const unmarked = saveControlUnmarkVerification("altura", "Trabalho em altura", alturaControls, "altura-sistema", morning);
+    expect(unmarked.state).toBe("nao_verificado");
+    expect(unmarked.controls.find((control) => control.id === "altura-sistema")?.state).toBe("nao_verificado");
+    expect(unmarked.controls.find((control) => control.id === "altura-analise")?.state).toBe("nao_verificado");
+    const reloaded = readCurrentShiftVerification("altura", "Trabalho em altura", alturaControls, morning);
+    expect(reloaded.state).toBe("nao_verificado");
+    expect(reloaded.controls.every((control) => control.state === "nao_verificado")).toBe(true);
+  });
+
+  it("keeps Lacuna aberta when another control is still marked as not shown", () => {
+    saveControlGapVerification("altura", "Trabalho em altura", alturaControls, "altura-sistema", morning);
+    saveControlGapVerification("altura", "Trabalho em altura", alturaControls, "altura-analise", morning);
+    const unmarked = saveControlUnmarkVerification("altura", "Trabalho em altura", alturaControls, "altura-sistema", morning);
+    expect(unmarked.state).toBe("lacuna");
+    expect(unmarked.controls.find((control) => control.id === "altura-sistema")?.state).toBe("nao_verificado");
+    expect(unmarked.controls.find((control) => control.id === "altura-analise")?.state).toBe("nao_consigo_mostrar");
+    const reloaded = readCurrentShiftVerification("altura", "Trabalho em altura", alturaControls, morning);
+    expect(reloaded.state).toBe("lacuna");
+    expect(reloaded.controls.find((control) => control.id === "altura-analise")?.state).toBe("nao_consigo_mostrar");
+  });
+
+  it("keeps a remaining same-shift mark after reload", () => {
+    saveControlGapVerification("confinado", "Espaço confinado", [
+      { id: "confinado-pet", title: "Permissão de entrada emitida", criterion: "A permissão de entrada está emitida." },
+    ], "confinado-pet", morning);
+    const reloaded = readCurrentShiftVerification("confinado", "Espaço confinado", [
+      { id: "confinado-pet", title: "Permissão de entrada emitida", criterion: "A permissão de entrada está emitida." },
+    ], morning);
+    expect(reloaded.state).toBe("lacuna");
+    expect(reloaded.controls[0]?.state).toBe("nao_consigo_mostrar");
   });
 
   it("does not treat yesterday or another shift as the current verification", () => {

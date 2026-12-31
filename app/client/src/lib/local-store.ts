@@ -8,6 +8,7 @@ import {
   markHappyPath,
   mergeControls,
   overallState,
+  unmarkControlGap,
   type ShiftControlInput,
   type ShiftContext,
   type ShiftVerificationRecord,
@@ -242,6 +243,17 @@ export function saveControlGapVerification(
 ) {
   const current = readCurrentShiftVerification(activityId, activityName, controls, now);
   return saveShiftVerification(markControlGap(current, controlId));
+}
+
+export function saveControlUnmarkVerification(
+  activityId: string,
+  activityName: string,
+  controls: ShiftControlInput[],
+  controlId: string,
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(activityId, activityName, controls, now);
+  return saveShiftVerification(unmarkControlGap(current, controlId));
 }
 
 function readStoredTravou(): TravouRecord[] {
