@@ -10,20 +10,30 @@ export const TST_GAP_NOTE =
 export const TST_STOP_RULE =
   "Se uma barreira crítica não estiver presente, compatível, compreendida ou demonstrável, a atividade não deve ser tratada como controlada. Confira no campo o que ainda precisa estar garantido. A anotação desta verificação fica neste aparelho.";
 
-export const TST_TRAVOU_HEADING = "O que ainda precisa estar garantido";
+export const TST_TRAVOU_HEADING = "Anotar neste aparelho";
 
 export const TST_TRAVOU_INTRO =
-  "Anote neste aparelho o que você não conseguiu mostrar. Use a regra abaixo para voltar ao campo e conferir.";
+  "Guarde o motivo neste aparelho. Depois volte ao campo e faça a conferência indicada acima.";
 
-export function controlRuleReminder(sourceLabel: string, sourceKind: "norma_geral" | "nexa") {
-  if (sourceKind === "nexa") {
-    return `Lembre o padrão desta atividade: ${sourceLabel}`;
-  }
-  return `Lembre a norma: ${sourceLabel}`;
+export function shortRuleSource(sourceLabel: string, sourceKind: "norma_geral" | "nexa") {
+  if (sourceKind === "nexa") return sourceLabel;
+  return sourceLabel.match(/NR\s*\d+/i)?.[0] ?? sourceLabel;
 }
 
-export function controlGoCheck(title: string, criterion: string) {
-  return `Vá conferir no campo: ${title}. ${criterion}`;
+export function controlRuleReminder(
+  sourceLabel: string,
+  sourceKind: "norma_geral" | "nexa",
+  criterion: string,
+) {
+  const source = shortRuleSource(sourceLabel, sourceKind);
+  if (sourceKind === "nexa") {
+    return `Lembre o padrão (${source}): ${criterion}`;
+  }
+  return `Lembre a regra da ${source}: ${criterion}`;
+}
+
+export function controlGoCheck(title: string) {
+  return `Vá ao campo e observe agora: ${title}.`;
 }
 
 export function tstTravouCopyLooksLikeHandoff(text: string) {

@@ -28,7 +28,7 @@ describe("tst check copy", () => {
     expect(tstTravouCopyLooksLikeHandoff(TST_DEVICE_NOTICE)).toBe(false);
     expect(tstTravouCopyLooksLikeHandoff(TST_GAP_NOTE)).toBe(false);
     expect(tstTravouCopyLooksLikeHandoff(TST_TRAVOU_INTRO)).toBe(false);
-    expect(TST_TRAVOU_INTRO).toMatch(/voltar ao campo e conferir/);
+    expect(TST_TRAVOU_INTRO).toMatch(/volte ao campo/i);
   });
 
   it("rewrites the stop rule so a gap is checked in the field, not forwarded", () => {
@@ -37,14 +37,18 @@ describe("tst check copy", () => {
     expect(STOP_RULE).toMatch(/fica neste aparelho/);
   });
 
-  it("reminds the NR criterion already in the altura slot and says what to go check", () => {
+  it("keeps the NR criterion as the reminder and a different sentence for the field check", () => {
     const slot = resolveContentSlot("altura", publishedCatalog);
-    const control = slot?.controls.find((item) => item.id === "altura-sistema");
+    const control = slot?.controls.find((item) => item.id === "altura-analise");
+    const reminder = controlRuleReminder(slot!.sourceLabel, slot!.sourceKind, control!.criterion);
+    const goCheck = controlGoCheck(control!.title);
     expect(slot?.stateLabels).toContain("Norma geral de teste");
     expect(slot?.sourceLabel).toMatch(/NR 35/);
     expect(slot?.sourceLabel).not.toMatch(/Padrão Nexa/);
-    expect(controlRuleReminder(slot!.sourceLabel, slot!.sourceKind)).toContain("NR 35");
-    expect(controlGoCheck(control!.title, control!.criterion)).toContain(control!.criterion);
-    expect(controlGoCheck(control!.title, control!.criterion)).toMatch(/^Vá conferir no campo:/);
+    expect(reminder).toContain("NR 35");
+    expect(reminder).toContain(control!.criterion);
+    expect(goCheck).toBe(`Vá ao campo e observe agora: ${control!.title}.`);
+    expect(goCheck).not.toContain(control!.criterion);
+    expect(reminder).not.toBe(goCheck);
   });
 });

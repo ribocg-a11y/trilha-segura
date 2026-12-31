@@ -17,9 +17,9 @@ import type { TravouSource } from "@/lib/travou";
 import {
   TST_CHECK_PURPOSE,
   TST_DEVICE_NOTICE,
-  TST_GAP_NOTE,
   controlGoCheck,
   controlRuleReminder,
+  shortRuleSource,
 } from "@/lib/tst-check";
 
 type ShiftVerificationProps = {
@@ -27,7 +27,7 @@ type ShiftVerificationProps = {
   activityName: string;
   controls: ShiftControlInput[];
   emptyControlsNote?: string;
-  stopRule: string;
+  stopRule?: string;
   sourceLabel: string;
   sourceKind: "norma_geral" | "nexa";
   stateLabels?: string[];
@@ -39,7 +39,6 @@ export default function ShiftVerification({
   activityName,
   controls,
   emptyControlsNote,
-  stopRule,
   sourceLabel,
   sourceKind,
   stateLabels = [],
@@ -86,7 +85,10 @@ export default function ShiftVerification({
 
   const happyPathDone = record.state === "consigo_mostrar";
   const openGap = record.controls.find((control) => control.id === openGapId) ?? null;
-  const ruleReminder = controlRuleReminder(sourceLabel, sourceKind);
+  const sourceReminder =
+    sourceKind === "nexa"
+      ? `Lembre o padrão: ${shortRuleSource(sourceLabel, sourceKind)}`
+      : `Lembre a norma: ${shortRuleSource(sourceLabel, sourceKind)}`;
 
   return (
     <div className="crm-block shift-verification" data-verification-state={record.state} data-verification-date={record.date} data-verification-shift={record.shift}>
@@ -100,7 +102,7 @@ export default function ShiftVerification({
           ))}
         </div>
       )}
-      <p className="shift-verification-source">{ruleReminder}</p>
+      <p className="shift-verification-source">{sourceReminder}</p>
       <dl className="shift-verification-meta">
         <div>
           <dt>Atividade</dt>
@@ -129,9 +131,8 @@ export default function ShiftVerification({
           <article key={control.id} className={`shift-control ${control.state === "nao_consigo_mostrar" ? "gap" : ""}`} data-control-state={control.state}>
             <div className="shift-control-body">
               <strong>{control.title}</strong>
-              <span className="shift-control-source">{ruleReminder}</span>
-              <p className="shift-control-criterion">{control.criterion}</p>
-              <p className="shift-control-check">{controlGoCheck(control.title, control.criterion)}</p>
+              <p className="shift-control-criterion">{controlRuleReminder(sourceLabel, sourceKind, control.criterion)}</p>
+              <p className="shift-control-check">{controlGoCheck(control.title)}</p>
               <span>{CONTROL_STATE_LABEL[control.state]}</span>
             </div>
             <button
@@ -146,13 +147,9 @@ export default function ShiftVerification({
       </div>
       {openGap && (
         <div className="shift-gap" role="status">
-          <strong>O que ainda precisa estar garantido</strong>
-          <p>{openGap.title}</p>
-          <p>{ruleReminder}</p>
-          <p>{openGap.criterion}</p>
-          <p>{controlGoCheck(openGap.title, openGap.criterion)}</p>
-          <p>{stopRule}</p>
-          <p className="shift-gap-note">{TST_GAP_NOTE}</p>
+          <strong>{openGap.title}</strong>
+          <p>{controlRuleReminder(sourceLabel, sourceKind, openGap.criterion)}</p>
+          <p className="shift-control-check">{controlGoCheck(openGap.title)}</p>
           <p className="travou-device-notice">{TST_DEVICE_NOTICE}</p>
           <TravouFlow
             activityId={activityId}
@@ -160,9 +157,6 @@ export default function ShiftVerification({
             couldNotShow={openGap.title}
             controlId={openGap.id}
             controlTitle={openGap.title}
-            criterion={openGap.criterion}
-            sourceLabel={sourceLabel}
-            sourceKind={sourceKind}
             source={travouSource}
             audience="tst"
           />
@@ -177,7 +171,7 @@ export default function ShiftVerification({
           Consigo mostrar as barreiras deste turno
         </button>
       )}
-      <small>A verificação vale só para {formatShiftDate(context.date)} · turno {context.shiftLabel}. No próximo turno ou no dia seguinte, volta a Não verificado. {TST_DEVICE_NOTICE}</small>
+      <small>A verificação vale só para {formatShiftDate(context.date)} · turno {context.shiftLabel}. No próximo turno ou no dia seguinte, volta a Não verificado.</small>
     </div>
   );
 }
