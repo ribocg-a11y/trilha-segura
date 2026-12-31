@@ -1,256 +1,193 @@
 import { useState } from "react";
-import { ArrowRight, ChevronDown } from "lucide-react";
 import { Link } from "wouter";
 import AppShell from "@/components/AppShell";
 import GuideSourceBar from "@/components/GuideSourceBar";
 import { fatigueGuide, fatigueSources } from "@/lib/field-guides";
 import {
+  fatigueActors,
   fatigueAlertPaths,
   fatigueCameraExtras,
   fatigueCameraStates,
-  fatigueDaySequence,
-  fatigueDocuments,
-  fatigueEligibleNote,
   fatigueEligibleStages,
-  fatigueProcessSteps,
-  fatigueProntosLevels,
-  fatigueRoles,
-  fatigueTracking,
+  fatiguePulse,
 } from "@/lib/fatigue-process";
 
-const jumps = [
-  { href: "#comeco", label: "Vou começar o turno" },
-  { href: "#operacao", label: "Estou operando" },
-  { href: "#alerta", label: "Houve alerta" },
-] as const;
-
-function scrollToId(id: string) {
-  const section = document.getElementById(id);
-  if (!section) return;
-  const top = section.getBoundingClientRect().top + window.scrollY - 84;
-  window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-}
+const programSource = fatigueSources.filter((source) => source.id === "src-pgu-vz-hsm-sst-034");
 
 export default function Fatigue() {
-  const [openStep, setOpenStep] = useState<string>(fatigueProcessSteps[0].id);
-  const [openStage, setOpenStage] = useState<string>("etapa-1");
+  const [beat, setBeat] = useState(0);
+  const [alertId, setAlertId] = useState<(typeof fatigueAlertPaths)[number]["id"]>("leve");
+  const [showWho, setShowWho] = useState(false);
+  const alert = fatigueAlertPaths.find((path) => path.id === alertId) ?? fatigueAlertPaths[0];
+  const moment = fatiguePulse[beat].moment;
 
   return (
     <AppShell eyebrow="CAMPO · PRONTIDÃO DO TURNO" title="Vazante · Fadiga" active="Início">
-      <section className="guide-hero fatigue-hero">
-        <div>
-          <span className="eyebrow">PROGRAMA GESTÃO DE FADIGA</span>
-          <h1>O turno começa no Prontos e segue na telemetria</h1>
-          <p>{fatigueGuide.definition}</p>
-        </div>
-        <div className="guide-hero-count blue">
-          <strong>6</strong>
-          <span>passos do processo, do cadastro ao relatório</span>
-        </div>
+      <section className="fatigue-hero">
+        <span className="eyebrow">PROGRAMA GESTÃO DE FADIGA</span>
+        <h1>O que muda no seu turno</h1>
+        <p>Prontos antes de operar. Câmera no trabalho. Alerta tratado na hora.</p>
       </section>
 
-      <nav className="fatigue-jumps" aria-label="Atalhos da página de fadiga">
-        {jumps.map((jump) => (
-          <button key={jump.href} type="button" onClick={() => scrollToId(jump.href.slice(1))}>{jump.label}</button>
+      <nav className="fatigue-pulse" aria-label="Tempos do turno">
+        {fatiguePulse.map((item, index) => (
+          <button
+            key={item.id}
+            type="button"
+            className={index === beat ? "on" : ""}
+            aria-current={index === beat ? "step" : undefined}
+            onClick={() => setBeat(index)}
+          >
+            <b>{index + 1}</b>
+            <strong>{item.label}</strong>
+            <small>{item.hint}</small>
+          </button>
         ))}
       </nav>
 
-      <section className="fatigue-block" aria-labelledby="fatigue-process-title">
-        <span className="eyebrow">PROCESSO DO TURNO</span>
-        <h2 id="fatigue-process-title">Do cadastro ao acompanhamento</h2>
-        <p className="fatigue-lead">Toque em um passo para ver o que fazer. O turno começa no cadastro, passa pelo Prontos e pelo teste da câmera, segue na operação e termina no relatório de cada alerta.</p>
-        <ol className="fatigue-flow">
-          {fatigueProcessSteps.map((step, index) => {
-            const open = openStep === step.id;
-            return (
-              <li key={step.id}>
-                <button
-                  type="button"
-                  className={`fatigue-flow-step${open ? " open" : ""}`}
-                  aria-expanded={open}
-                  onClick={() => setOpenStep(step.id)}
-                >
-                  <b>{index + 1}</b>
-                  <span>
-                    <strong>{step.title}</strong>
-                    <small>{step.summary}</small>
-                  </span>
-                  <ChevronDown size={18} />
-                </button>
-                {open && (
-                  <div className="fatigue-flow-detail fatigue-flow-detail-mobile">
-                    <p>{step.detail}</p>
-                    <button type="button" className="fatigue-flow-go" onClick={() => scrollToId(step.target)}>Ir para esta parte</button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        {fatigueProcessSteps.filter((step) => step.id === openStep).map((step) => (
-          <div key={step.id} className="fatigue-flow-detail fatigue-flow-detail-desktop">
-            <p>{step.detail}</p>
-            <button type="button" className="fatigue-flow-go" onClick={() => scrollToId(step.target)}>Ir para esta parte</button>
-          </div>
-        ))}
-      </section>
+      {moment === "comeco" && (
+        <section className="fatigue-scene" key="comeco" aria-labelledby="fatigue-comeco-title">
+          <h2 id="fatigue-comeco-title">Antes de operar</h2>
 
-      <div className="fatigue-split">
-        <section className="fatigue-block" id="comeco">
-          <span className="eyebrow">COMEÇO DO TURNO</span>
-          <h2>O Prontos diário vale para mim?</h2>
-          <p className="fatigue-moment">O teste é no início da jornada, antes de operar.</p>
-          <p className="guide-note">O Plano de Circulação também pede o teste de prontidão antes de começar a conduzir ou operar, para quem está no público elegível.</p>
-          <p className="fatigue-lead">{fatigueEligibleNote}</p>
-          <div className="fatigue-stages">
-            {fatigueEligibleStages.map((stage) => {
-              const open = openStage === stage.id;
-              return (
-                <article key={stage.id} className={open ? "open" : ""}>
-                  <button type="button" aria-expanded={open} onClick={() => setOpenStage(open ? "" : stage.id)}>
-                    <strong>{stage.title}</strong>
-                    <span>{stage.items.length} grupos</span>
-                    <ChevronDown size={18} />
-                  </button>
-                  {open && (
-                    <ul>
-                      {stage.items.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-          <p className="guide-note">Quem está no público elegível precisa fazer o treinamento na CONEXA e na plataforma do Sistema de Prontidão.</p>
-
-          <article className="fatigue-alert-box">
-            <span className="eyebrow">SE O TESTE FALTAR</span>
-            <h3>A Central bloqueia na telemetria</h3>
-            <p>Sem teste, ou com teste incompleto, o colaborador não está apto a operar veículos ou equipamentos. A Central bloqueia o colaborador no sistema de telemetria e impede a liberação até a regularização.</p>
+          <article className="fatigue-card">
+            <span className="eyebrow">QUEM FAZ O PRONTOS</span>
+            <h3>No início da jornada, antes de operar</h3>
+            <p>Vale para quem opera ou conduz veículo ou equipamento móvel em Vazante, próprio ou contratada, quando a função já está no programa.</p>
+            <p>A Central confere no começo de cada turno. O líder garante que o teste aconteça todos os dias.</p>
+            <button type="button" className="fatigue-text-btn" aria-expanded={showWho} onClick={() => setShowWho((open) => !open)}>
+              {showWho ? "Ocultar funções" : "Ver se minha função entra"}
+            </button>
+            {showWho && (
+              <ul className="fatigue-stages">
+                {fatigueEligibleStages.map((stage) => (
+                  <li key={stage.title}><strong>{stage.title}.</strong> {stage.text}</li>
+                ))}
+              </ul>
+            )}
           </article>
 
-          <article className="fatigue-plain">
-            <span className="eyebrow">ANTES DE DESLOCAR</span>
-            <h3>Teste da câmera com o veículo parado</h3>
-            <p>No início da jornada, antes de qualquer deslocamento, é obrigatório gerar um alerta comprometido de teste, com olhos fechados por dois segundos, para a Central validar o equipamento. Esse alerta é técnico e não entra nos indicadores de fadiga.</p>
+          <article className="fatigue-card punch">
+            <span className="eyebrow">SE O TESTE FALTAR</span>
+            <h3>Sem Prontos, você não opera</h3>
+            <p>Teste faltando ou incompleto: você não está apto. A Central bloqueia na telemetria até regularizar.</p>
+          </article>
+
+          <article className="fatigue-card">
+            <span className="eyebrow">ANTES DE SAIR</span>
+            <h3>Teste a câmera com o veículo parado</h3>
+            <p>Feche os olhos por 2 segundos. A Central usa esse teste para validar o equipamento. Ele não conta como fadiga.</p>
+          </article>
+
+          <article className="fatigue-card quiet">
+            <span className="eyebrow">PRIMEIRO DIA</span>
+            <h3>Sem cadastro, você não entra</h3>
+            <p>Antes da primeira atividade, a empresa pede o cadastro na Central. Quem vai dirigir informa o crachá.</p>
           </article>
         </section>
+      )}
 
-        <section className="fatigue-block" id="operacao">
-          <span className="eyebrow">DURANTE A OPERAÇÃO</span>
-          <h2>A câmera vê fadiga e também segurança</h2>
-          <p className="fatigue-lead">A câmera com inteligência artificial inicia sozinha ao ligar o veículo. A cada evento, gera vídeo de 4 a 5 segundos com data, hora, velocidade, placa, condutor e localização. Funciona dia e noite. Óculos escuros limitam a detecção do rosto.</p>
-          <div className="fatigue-states">
-            {fatigueCameraStates.map((state) => (
-              <article key={state.id} className={`tone-${state.tone}`}>
+      {moment === "operacao" && (
+        <section className="fatigue-scene" key="operacao" aria-labelledby="fatigue-operacao-title">
+          <h2 id="fatigue-operacao-title">Durante o trabalho</h2>
+          <p className="fatigue-lead">A câmera liga sozinha. Ela vê o rosto, o cinto e o jeito de conduzir, de dia e de noite. Óculos escuros atrapalham a leitura do rosto.</p>
+
+          <div className="fatigue-meter" role="list">
+            {fatigueCameraStates.map((state, index) => (
+              <article key={state.id} className={`tone-${state.tone}`} role="listitem">
+                <b>{index + 1}</b>
                 <strong>{state.title}</strong>
                 <p>{state.signal}</p>
               </article>
             ))}
           </div>
-          <div className="fatigue-extras">
-            <strong>Além da fadiga, o sistema monitora</strong>
-            <ul>
-              {fatigueCameraExtras.map((item) => <li key={item}>{item}</li>)}
-            </ul>
+
+          <div className="fatigue-chips" aria-label="Além da fadiga, a câmera também vê">
+            {fatigueCameraExtras.map((item) => <span key={item}>{item}</span>)}
           </div>
-          <p className="guide-note">Se o equipamento falhar no início ou durante a jornada, o veículo fica impedido de operar até o reparo. A decisão é do operador, alinhada com o gestor imediato.</p>
+
+          <article className="fatigue-card quiet">
+            <h3>Se a câmera falhar</h3>
+            <p>O veículo não opera até o reparo. Avise o gestor na hora.</p>
+          </article>
+
+          <article className="fatigue-card quiet">
+            <h3>No intervalo e no noturno</h3>
+            <p>No intervalo obrigatório, vá à Sala de Ativação para os exercícios. No turno noturno de 12 horas, a Central pode convocar uma parada preventiva na sala.</p>
+          </article>
         </section>
-      </div>
+      )}
 
-      <section className="fatigue-block" id="alerta">
-        <span className="eyebrow">SE HOUVER ALERTA</span>
-        <h2>Três caminhos, conforme o que a Central confirma</h2>
-        <p className="fatigue-lead">Todo alerta de fadiga precisa ser tratado. A Central confirma o tipo de alerta, e o cartão abaixo mostra o que cada pessoa faz.</p>
-        <div className="fatigue-paths">
-          {fatigueAlertPaths.map((path) => (
-            <article key={path.id} className={`tone-${path.tone}`}>
-              <strong>{path.title}</strong>
-              <ol>
-                {path.steps.map((step) => <li key={step}>{step}</li>)}
-              </ol>
-              <p>{path.note}</p>
-            </article>
-          ))}
-        </div>
-        <p className="guide-note">No beneficiamento, com jornada de 12 horas, Pré-Fadiga, Alerta Reduzido e Alerta Comprometido seguem à Sala de Ativação. Se o Alerta Comprometido acontecer perto do fim do turno, as atividades críticas param. A parada preventiva para a sala vale no turno noturno.</p>
-      </section>
+      {moment === "alerta" && beat === 2 && (
+        <section className="fatigue-scene" key="alerta" aria-labelledby="fatigue-alerta-title">
+          <h2 id="fatigue-alerta-title">Se houver alerta</h2>
+          <p className="fatigue-lead">Escolha o tipo. A tela mostra quem age e o que você faz.</p>
 
-      <section className="fatigue-block">
-        <span className="eyebrow">QUEM FAZ O QUÊ</span>
-        <h2>Cinco papéis no mesmo processo</h2>
-        <div className="fatigue-roles">
-          {fatigueRoles.map((role) => (
-            <article key={role.id}>
-              <strong>{role.title}</strong>
-              <ul>
-                {role.items.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </section>
+          <div className="fatigue-alert-picks" role="tablist" aria-label="Tipo de alerta">
+            {fatigueAlertPaths.map((path) => (
+              <button
+                key={path.id}
+                type="button"
+                role="tab"
+                aria-selected={alertId === path.id}
+                className={`tone-${path.tone}${alertId === path.id ? " on" : ""}`}
+                onClick={() => setAlertId(path.id)}
+              >
+                <strong>{path.title}</strong>
+                <small>{path.who}</small>
+              </button>
+            ))}
+          </div>
 
-      <section className="fatigue-block" id="dados">
-        <span className="eyebrow">COMO O DADO É ACOMPANHADO</span>
-        <h2>Tempo real, relatório e duas classes de alerta</h2>
-        <div className="fatigue-track">
-          {fatigueTracking.map((item) => (
-            <article key={item.title}>
-              <strong>{item.title}</strong>
-              <p>{item.detail}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="fatigue-more">
-        <details>
-          <summary>Sequência do dia</summary>
-          <ol>
-            {fatigueDaySequence.map((item) => <li key={item}>{item}</li>)}
+          <ol className={`fatigue-alert-flow tone-${alert.tone}`}>
+            {alert.steps.map((step, index) => (
+              <li key={`${alert.id}-${step.who}-${index}`} style={{ animationDelay: `${index * 70}ms` }}>
+                <b>{index + 1}</b>
+                <div>
+                  <strong>{step.who}</strong>
+                  <p>{step.does}</p>
+                </div>
+              </li>
+            ))}
           </ol>
-        </details>
-        <details>
-          <summary>Jornada, pausas e deveres</summary>
-          <ul>
-            {fatigueGuide.journey.map((item) => <li key={item}>{item}</li>)}
-            {fatigueGuide.workerDuties.map((item) => <li key={item}>{item}</li>)}
-          </ul>
-          <p>{fatigueGuide.culture}</p>
-        </details>
-        <details>
-          <summary>Níveis do Prontos e ambulatório</summary>
-          <ul>
-            {fatigueProntosLevels.map((item) => <li key={item}>{item}</li>)}
-          </ul>
-        </details>
-        <details>
-          <summary>Se isso está acontecendo agora</summary>
-          <ul>
-            {fatigueGuide.now.map((item) => <li key={item.title}><strong>{item.title}.</strong> {item.detail}</li>)}
-          </ul>
-        </details>
-      </section>
+        </section>
+      )}
 
-      <section className="guide-next">
-        <div>
-          <span className="eyebrow">DOCUMENTOS DO TEMA</span>
-          <h2>Fluxo, complemento e formulários</h2>
-          <p>O Programa Gestão de Fadiga é o fluxo de Vazante. O Plano de Circulação complementa a circulação. A diretriz corporativa trata de fadiga e sonolência. O termo e o questionário são formulários, não o fluxo.</p>
-        </div>
-        <div className="fatigue-docs">
-          {fatigueDocuments.map((doc) => (
-            <Link key={doc.href} href={doc.href} className="fatigue-doc">
-              <span>{doc.kind}</span>
-              <strong>{doc.label}</strong>
-              <ArrowRight size={15} />
-            </Link>
+      {moment === "alerta" && beat === 3 && (
+        <section className="fatigue-scene" key="volta" aria-labelledby="fatigue-volta-title">
+          <h2 id="fatigue-volta-title">Quem pode voltar</h2>
+          <article className="fatigue-card punch">
+            <h3>Depois da sala</h3>
+            <p>Apto: a Central libera e o líder fica sabendo. Inapto: você sai da atividade crítica e segue com o gestor e o ambulatório.</p>
+          </article>
+          <article className="fatigue-card">
+            <h3>Se o Prontos vier alterado</h3>
+            <p>O gestor trata. Conforme o nível, pode haver conversa de segurança, pausa da atividade crítica ou ida ao ambulatório. Depois de inaptidão no teste, o Médico do Trabalho decide a aptidão, com a equipe de saúde.</p>
+          </article>
+        </section>
+      )}
+
+      <section className="fatigue-actors" aria-labelledby="fatigue-atores-title">
+        <h2 id="fatigue-atores-title">Quem age</h2>
+        <ul>
+          {fatigueActors.map((actor) => (
+            <li key={actor.id}>
+              <strong>{actor.title}</strong>
+              <p>{actor.does}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <GuideSourceBar sources={fatigueSources} showTitles />
+      <section className="fatigue-now">
+        <h2>Se o sono chegar agora</h2>
+        <p>{fatigueGuide.culture} Ninguém pode mandar continuar a tarefa crítica.</p>
+      </section>
+
+      <p className="fatigue-source-link">
+        <Link href="/documentos/src-pgu-vz-hsm-sst-034">Abrir o Programa Gestão de Fadiga</Link>
+      </p>
+
+      <GuideSourceBar sources={programSource} showTitles />
     </AppShell>
   );
 }

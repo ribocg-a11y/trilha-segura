@@ -32,11 +32,7 @@ export const refusalSource: GuideSource = {
 };
 
 export const fatigueSources: GuideSource[] = [
-  { id: "src-pgu-vz-hsm-sst-034", code: "PGU-VZ-HSM-SST-034-PT", title: "Programa Gestão de Fadiga", revision: "2.0", page: "p. 8–9, 13, 15–17, 24, 29–37, 43, 47–48 e 50" },
-  { id: "src-pgu-vz-hsm-sst-002", code: "PGU-VZ-HSM-SST-002-PT", title: "Plano de Circulação", revision: "23.0", page: "p. 47–50" },
-  { id: "src-pg-sus-sso-128", code: "PG-SUS-SSO-128-PT", title: "Gestão de Fadiga e Sonolência", revision: "3.0", page: "p. 1–9" },
-  { id: "src-anexo-iii-prontidao", code: "ANEXO-III-PRONTIDAO", title: "Termo de Aptidão Funcional", revision: "Padrão Nexa", page: "p. 1" },
-  { id: "src-anexo-iv-prontos", code: "ANEXO-IV-PRONTOS", title: "Questionário de Avaliação — Triagem — Prontos", revision: "Padrão Nexa", page: "p. 1–2" },
+  { id: "src-pgu-vz-hsm-sst-034", code: "PGU-VZ-HSM-SST-034-PT", title: "Programa Gestão de Fadiga", revision: "2.0", page: "" },
 ];
 
 export const goldenRulesIntro = {

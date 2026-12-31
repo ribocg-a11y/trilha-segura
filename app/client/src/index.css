@@ -655,88 +655,76 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
   .barrier-scope-collapsed{grid-template-columns:1fr}
 }
 
-/* Página de fadiga — processo do turno */
-.fatigue-hero{margin-bottom:14px}
-.fatigue-jumps{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:8px 0;background:linear-gradient(var(--paper),var(--paper) 78%,transparent)}
-.fatigue-jumps button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border:0;border-radius:14px;background:#143E46;color:#fff;font-size:12px;font-weight:700;text-align:center;line-height:1.25}
-.fatigue-block,.fatigue-more details,.fatigue-alert-box,.fatigue-plain{background:#fff;border:1px solid var(--nexa-line);border-radius:18px;padding:16px}
-.fatigue-block{margin:0 0 14px;scroll-margin-top:84px;min-width:0;max-width:100%}
-.fatigue-block h2,.fatigue-alert-box h3,.fatigue-plain h3{font:800 22px/1.2 "Plus Jakarta Sans",sans-serif;margin:8px 0 0;color:var(--nexa-gray)}
-.fatigue-alert-box h3,.fatigue-plain h3{font-size:18px}
-.fatigue-lead,.fatigue-moment,.fatigue-block p,.fatigue-alert-box p,.fatigue-plain p,.fatigue-more p{margin:8px 0 0;font-size:13px;line-height:1.5;color:#554d49}
-.fatigue-moment{font-weight:700;color:var(--nexa-gray)}
-.fatigue-lead small,.fatigue-moment small,.fatigue-block small,.fatigue-alert-box small,.fatigue-plain small,.fatigue-more small{display:inline-block;margin-top:6px;font-size:11px;color:var(--muted);font-weight:600}
-.fatigue-flow{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;width:100%;max-width:100%;min-width:0}
-.fatigue-flow li{display:grid;gap:0;min-width:0;max-width:100%}
-.fatigue-flow-step{width:100%;max-width:100%;min-width:0;display:grid;grid-template-columns:32px minmax(0,1fr) 18px;gap:10px;align-items:center;text-align:left;border:1px solid var(--nexa-line);background:#fff;border-radius:16px;padding:12px;min-height:64px}
-.fatigue-flow-step b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#FF5000;color:#fff;font-size:13px;flex:none}
-.fatigue-flow-step span{min-width:0;max-width:100%}
-.fatigue-flow-step strong{display:block;font-size:14px;color:var(--nexa-gray);overflow-wrap:anywhere;word-break:break-word;hyphens:auto}
-.fatigue-flow-step small{display:block;margin-top:3px;font-size:12px;color:var(--muted);font-weight:500;overflow-wrap:anywhere;word-break:break-word}
-.fatigue-flow-step.open{border-color:#F0B6A0;background:#FFF8F4}
-.fatigue-flow-step.open svg{transform:rotate(180deg)}
-.fatigue-flow-detail{margin:0 0 4px;padding:12px 14px;border:1px solid #F0B6A0;border-top:0;border-radius:0 0 16px 16px;background:#FFF8F4;min-width:0;max-width:100%}
-.fatigue-flow-detail p{margin:0;font-size:13px;line-height:1.5;color:#3C3C3B;overflow-wrap:anywhere;word-break:break-word}
-.fatigue-flow-detail-desktop{display:none}
-.fatigue-flow-go{margin-top:10px;border:0;background:transparent;color:#C44716;font-size:12px;font-weight:700;padding:0;min-height:44px}
-.fatigue-split{display:grid;gap:14px}
-.fatigue-stages{display:grid;gap:8px;margin-top:12px}
-.fatigue-stages article{border:1px solid var(--nexa-line);border-radius:14px;overflow:hidden}
-.fatigue-stages button{width:100%;display:grid;grid-template-columns:1fr auto 18px;gap:8px;align-items:center;border:0;background:#fff;padding:12px;text-align:left;min-height:48px}
-.fatigue-stages button strong{font-size:14px;color:var(--nexa-gray)}
-.fatigue-stages button span{font-size:12px;color:var(--muted)}
-.fatigue-stages article.open button{background:#FFF8F4}
-.fatigue-stages article.open svg{transform:rotate(180deg)}
-.fatigue-stages ul,.fatigue-roles ul,.fatigue-extras ul,.fatigue-more ul,.fatigue-more ol,.fatigue-paths ol{margin:0;padding:0 14px 12px 32px;font-size:13px;line-height:1.45;color:#3C3C3B}
-.fatigue-alert-box{margin-top:14px;border-color:#F0B6A0;background:#FFF4EE}
-.fatigue-plain{margin-top:12px}
-.fatigue-states,.fatigue-paths,.fatigue-track{display:grid;gap:10px;margin-top:12px}
-.fatigue-states article,.fatigue-paths article,.fatigue-track article,.fatigue-roles article,.fatigue-extras{border:1px solid var(--nexa-line);border-radius:14px;padding:12px;background:#fff}
-.fatigue-states strong,.fatigue-paths strong,.fatigue-track strong,.fatigue-roles strong,.fatigue-extras strong{display:block;font:800 15px Outfit,sans-serif;color:var(--nexa-gray)}
-.fatigue-states p,.fatigue-paths p,.fatigue-track p{margin:6px 0 0;font-size:13px;line-height:1.45;color:#554d49}
-.fatigue-states .tone-atenção,.fatigue-paths .tone-atenção{border-color:#F0D79B;background:#FFF8E8}
-.fatigue-states .tone-reduzido{border-color:#F0B6A0;background:#FFF4EE}
-.fatigue-states .tone-comprometido,.fatigue-paths .tone-comprometido{border-color:#E7B4B0;background:#FDECEC}
-.fatigue-paths .tone-seguranca{border-color:#B7D8D6;background:#E7F3F2}
-.fatigue-paths ol{padding:8px 0 0 18px}
-.fatigue-extras{margin-top:12px;background:#F7F8F6}
-.fatigue-extras ul{padding:8px 0 0 18px}
-.fatigue-roles{display:grid;gap:10px;margin-top:12px}
-.fatigue-roles ul{padding:8px 0 0 18px}
-.fatigue-more{display:grid;gap:8px;margin:0 0 14px}
-.fatigue-more summary{cursor:pointer;font-weight:700;color:var(--nexa-gray);min-height:44px;display:flex;align-items:center}
-.fatigue-docs{display:grid;gap:8px;width:100%}
-.fatigue-doc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:12px;border:1px solid var(--nexa-line);border-radius:14px;text-decoration:none;color:inherit;background:#fff}
-.fatigue-doc span{grid-column:1;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#C44716}
-.fatigue-doc strong{grid-column:1;font-size:14px;color:var(--nexa-gray)}
-.fatigue-doc small{grid-column:1;font-size:12px;color:var(--muted)}
-.fatigue-doc svg{grid-column:2;grid-row:1 / span 3;color:#C44716}
+/* Página de fadiga — o que muda no turno */
+.fatigue-hero{margin:0 0 14px;min-width:0;max-width:100%}
+.fatigue-hero h1{font:800 28px/1.15 "Plus Jakarta Sans",sans-serif;margin:8px 0 0;color:var(--nexa-gray)}
+.fatigue-hero p,.fatigue-lead,.fatigue-card p,.fatigue-now p,.fatigue-actors p,.fatigue-alert-flow p,.fatigue-meter p{margin:8px 0 0;font-size:14px;line-height:1.45;color:#554d49;overflow-wrap:anywhere}
+.fatigue-pulse{position:sticky;top:0;z-index:6;margin:0 0 14px;padding:8px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;max-width:100%;background:linear-gradient(var(--paper),var(--paper) 78%,transparent)}
+.fatigue-pulse button{width:100%;min-width:0;min-height:72px;border:1px solid var(--nexa-line);background:#fff;border-radius:14px;padding:8px 6px;display:grid;justify-items:center;gap:2px;text-align:center;transition:transform .25s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease}
+.fatigue-pulse b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#E8EEEA;color:#143E46;font-size:11px}
+.fatigue-pulse strong{font-size:12px;color:var(--nexa-gray);line-height:1.2}
+.fatigue-pulse small{font-size:10px;color:var(--muted);line-height:1.2}
+.fatigue-pulse button.on{border-color:#F0B6A0;background:#FFF4EE;box-shadow:0 8px 18px rgba(241,90,36,.12);transform:translateY(-2px)}
+.fatigue-pulse button.on b{background:#FF5000;color:#fff}
+.fatigue-scene,.fatigue-actors,.fatigue-now{background:#fff;border:1px solid var(--nexa-line);border-radius:18px;padding:16px;margin:0 0 14px;min-width:0;max-width:100%;animation:fatigue-in .35s ease}
+.fatigue-scene h2,.fatigue-actors h2,.fatigue-now h2{font:800 22px/1.2 "Plus Jakarta Sans",sans-serif;margin:0;color:var(--nexa-gray)}
+.fatigue-card{margin-top:12px;padding:14px;border:1px solid var(--nexa-line);border-radius:16px;background:#fff;min-width:0;max-width:100%}
+.fatigue-card h3{font:800 17px/1.25 Outfit,sans-serif;margin:6px 0 0;color:var(--nexa-gray)}
+.fatigue-card.punch{border-color:#F0B6A0;background:#FFF4EE}
+.fatigue-card.quiet{background:#F7F8F6}
+.fatigue-text-btn{margin-top:10px;border:0;background:transparent;color:#C44716;font-size:13px;font-weight:700;padding:0;min-height:44px}
+.fatigue-stages{margin:4px 0 0;padding:0 0 0 18px;display:grid;gap:8px;font-size:13px;line-height:1.45;color:#3C3C3B}
+.fatigue-meter{display:grid;gap:8px;margin-top:12px}
+.fatigue-meter article{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:start;padding:12px;border:1px solid var(--nexa-line);border-radius:14px;min-width:0}
+.fatigue-meter b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#143E46;color:#fff;font-size:12px;grid-row:span 2}
+.fatigue-meter strong{font:800 15px Outfit,sans-serif;color:var(--nexa-gray)}
+.fatigue-meter p{margin:0}
+.fatigue-meter .tone-atencao{border-color:#F0D79B;background:#FFF8E8}
+.fatigue-meter .tone-reduzido{border-color:#F0B6A0;background:#FFF4EE}
+.fatigue-meter .tone-comprometido{border-color:#E7B4B0;background:#FDECEC}
+.fatigue-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.fatigue-chips span{border:1px solid #B7D8D6;background:#E7F3F2;color:#143E46;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:700}
+.fatigue-alert-picks{display:grid;gap:8px;margin-top:12px}
+.fatigue-alert-picks button{width:100%;min-width:0;text-align:left;border:1px solid var(--nexa-line);background:#fff;border-radius:14px;padding:12px;min-height:56px;transition:transform .2s ease,border-color .2s ease}
+.fatigue-alert-picks strong{display:block;font-size:14px;color:var(--nexa-gray)}
+.fatigue-alert-picks small{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.fatigue-alert-picks button.on{transform:translateY(-1px);box-shadow:0 8px 16px rgba(20,62,70,.08)}
+.fatigue-alert-picks .tone-atencao.on{border-color:#F0D79B;background:#FFF8E8}
+.fatigue-alert-picks .tone-comprometido.on{border-color:#E7B4B0;background:#FDECEC}
+.fatigue-alert-picks .tone-seguranca.on{border-color:#B7D8D6;background:#E7F3F2}
+.fatigue-alert-flow{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.fatigue-alert-flow li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border-radius:14px;background:#F7F8F6;animation:fatigue-in .35s ease both;min-width:0}
+.fatigue-alert-flow b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#143E46;color:#fff;font-size:12px}
+.fatigue-alert-flow strong{display:block;font-size:13px;color:var(--nexa-gray)}
+.fatigue-alert-flow p{margin:3px 0 0}
+.fatigue-alert-flow.tone-atencao li{background:#FFF8E8}
+.fatigue-alert-flow.tone-comprometido li{background:#FDECEC}
+.fatigue-alert-flow.tone-seguranca li{background:#E7F3F2}
+.fatigue-actors ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.fatigue-actors li{padding:12px;border:1px solid var(--nexa-line);border-radius:14px;min-width:0}
+.fatigue-actors strong{display:block;font:800 14px Outfit,sans-serif;color:var(--nexa-gray)}
+.fatigue-actors p{margin:4px 0 0}
+.fatigue-now{background:#FFF4EE;border-color:#F0B6A0}
+.fatigue-source-link{margin:0 0 14px}
+.fatigue-source-link a{color:#C44716;font-size:13px;font-weight:700}
+@keyframes fatigue-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(min-width:981px){
-  .content:has(.fatigue-flow){min-width:0;overflow-x:clip}
-  .fatigue-flow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .fatigue-flow-step{grid-template-columns:28px minmax(0,1fr);min-height:118px;align-items:start;padding:10px}
-  .fatigue-flow-step svg,.fatigue-flow-detail-mobile{display:none}
-  .fatigue-flow-detail-desktop{display:block;border-top:1px solid #F0B6A0;border-radius:16px;margin-top:8px}
-  .fatigue-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-  .fatigue-states,.fatigue-paths,.fatigue-track{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .fatigue-track{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .fatigue-roles{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .fatigue-docs{grid-template-columns:1fr 1fr}
-}
-@media(min-width:1400px){
-  .fatigue-flow{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-  .fatigue-flow-step{grid-template-columns:1fr;justify-items:start;gap:8px;min-height:132px;padding:10px 8px}
-  .fatigue-flow-step strong{font-size:13px;line-height:1.25}
-  .fatigue-flow-step small{font-size:11px;line-height:1.35}
-}
-@media(max-width:980px){
-  .fatigue-jumps{top:0}
-  .fatigue-roles{grid-template-columns:1fr}
+  .content:has(.fatigue-pulse){min-width:0;overflow-x:clip}
+  .fatigue-hero h1{font-size:34px}
+  .fatigue-meter{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fatigue-meter article{grid-template-columns:1fr;justify-items:start}
+  .fatigue-meter b{grid-row:auto}
+  .fatigue-alert-picks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fatigue-actors ul{grid-template-columns:1fr 1fr}
 }
 @media(max-width:680px){
-  .fatigue-jumps button{font-size:11px;padding:8px 6px}
-  .fatigue-block h2{font-size:20px}
-  .content:has(.fatigue-jumps){padding-bottom:calc(108px + env(safe-area-inset-bottom, 0px));min-width:0;overflow-x:clip}
-  .fatigue-flow-step{grid-template-columns:32px minmax(0,1fr) 18px}
+  .fatigue-hero h1{font-size:26px}
+  .fatigue-scene h2,.fatigue-actors h2,.fatigue-now h2{font-size:20px}
+  .content:has(.fatigue-pulse){padding-bottom:calc(108px + env(safe-area-inset-bottom, 0px));min-width:0;overflow-x:clip}
+  .fatigue-pulse small{display:none}
+  .fatigue-pulse button{min-height:58px}
+}
+@media(prefers-reduced-motion:reduce){
+  .fatigue-scene,.fatigue-alert-flow li,.fatigue-pulse button,.fatigue-alert-picks button{animation:none;transition:none;transform:none}
 }
 
