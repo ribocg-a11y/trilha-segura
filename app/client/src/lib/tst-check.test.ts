@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { resolveContentSlot } from "./content-slots";
+import { resolveAllContentSlots, resolveContentSlot } from "./content-slots";
+import { generalStandards } from "./general-standards";
 import { STOP_RULE } from "./pilot-data";
 import {
+  CONTROL_FIELD_CHECK,
   TST_CHECK_PURPOSE,
   TST_DEVICE_NOTICE,
   TST_GAP_NOTE,
@@ -41,14 +43,35 @@ describe("tst check copy", () => {
     const slot = resolveContentSlot("altura", publishedCatalog);
     const control = slot?.controls.find((item) => item.id === "altura-analise");
     const reminder = controlRuleReminder(slot!.sourceLabel, slot!.sourceKind, control!.criterion);
-    const goCheck = controlGoCheck(control!.title);
+    const goCheck = controlGoCheck(control!.id);
     expect(slot?.stateLabels).toContain("Norma geral de teste");
     expect(slot?.sourceLabel).toMatch(/NR 35/);
     expect(slot?.sourceLabel).not.toMatch(/Padrão Nexa/);
     expect(reminder).toContain("NR 35");
     expect(reminder).toContain(control!.criterion);
-    expect(goCheck).toBe(`Vá ao campo e observe agora: ${control!.title}.`);
-    expect(goCheck).not.toContain(control!.criterion);
+    expect(goCheck).toBe("No campo, confira se a análise de risco está no local e se a equipe leu antes de subir.");
+    expect(goCheck).not.toContain(control!.title);
+    expect(goCheck).not.toBe(control!.criterion);
     expect(reminder).not.toBe(goCheck);
   });
+
+  it("gives every slot control a field observation different from the title and the rule", () => {
+    const slots = resolveAllContentSlots(publishedCatalog);
+    for (const standard of Object.values(generalStandards)) {
+      for (const control of standard.controls) {
+        expect(CONTROL_FIELD_CHECK[control.id], control.id).toBeTruthy();
+      }
+    }
+    for (const slot of slots) {
+      for (const control of slot.controls) {
+        const reminder = controlRuleReminder(slot.sourceLabel, slot.sourceKind, control.criterion);
+        const goCheck = controlGoCheck(control.id);
+        expect(goCheck, control.id).toMatch(/^No campo, confira /);
+        expect(goCheck, control.id).not.toContain(control.title);
+        expect(goCheck, control.id).not.toBe(control.criterion);
+        expect(goCheck, control.id).not.toBe(reminder);
+      }
+    }
+  });
 });
+

@@ -132,7 +132,7 @@ export default function ShiftVerification({
             <div className="shift-control-body">
               <strong>{control.title}</strong>
               <p className="shift-control-criterion">{controlRuleReminder(sourceLabel, sourceKind, control.criterion)}</p>
-              <p className="shift-control-check">{controlGoCheck(control.title)}</p>
+              <p className="shift-control-check">{controlGoCheck(control.id)}</p>
               <span>{CONTROL_STATE_LABEL[control.state]}</span>
             </div>
             <button
@@ -149,7 +149,7 @@ export default function ShiftVerification({
         <div className="shift-gap" role="status">
           <strong>{openGap.title}</strong>
           <p>{controlRuleReminder(sourceLabel, sourceKind, openGap.criterion)}</p>
-          <p className="shift-control-check">{controlGoCheck(openGap.title)}</p>
+          <p className="shift-control-check">{controlGoCheck(openGap.id)}</p>
           <p className="travou-device-notice">{TST_DEVICE_NOTICE}</p>
           <TravouFlow
             activityId={activityId}
