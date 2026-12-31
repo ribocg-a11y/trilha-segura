@@ -24,6 +24,7 @@ export type ShiftVerificationRecord = {
   state: ShiftVerificationState;
   controls: ShiftControlRecord[];
   updatedAt: string;
+  barrier?: import("./barrier-map").HeightBarrierState;
 };
 
 export type ShiftContext = {
