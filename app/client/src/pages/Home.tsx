@@ -148,10 +148,10 @@ const searchAnswers: Answer[] = [
 ];
 
 const shortcuts: Shortcut[] = [
-  { label: "Regras de Ouro", detail: "O que não pode falhar no turno", icon: ShieldCheck, tone: "orange" },
-  { label: "Direito de recusa", detail: "Quando parar e registrar", icon: ShieldAlert, tone: "yellow" },
-  { label: "Fadiga e prontidão", detail: "Sono, PRONTOS e aptidão", icon: UsersRound, tone: "blue" },
-  { label: "Documentos e formulários", detail: "Acervo oficial da Nexa", icon: FileText, tone: "blue" },
+  { label: "Regras de Ouro", detail: "Abrir as 12 regras do turno", icon: ShieldCheck, tone: "orange" },
+  { label: "Direito de recusa", detail: "Abrir quando parar e registrar", icon: ShieldAlert, tone: "yellow" },
+  { label: "Fadiga e prontidão", detail: "Abrir sono, PRONTOS e aptidão", icon: UsersRound, tone: "blue" },
+  { label: "Documentos e formulários", detail: "Abrir o acervo oficial", icon: FileText, tone: "blue" },
   { label: "Emergência Vazante", detail: "Canais oficiais de acionamento", icon: ShieldAlert, tone: "emergency" },
   { label: "Prazos importantes", detail: "Vencimentos e entregas", icon: CalendarClock, tone: "orange" },
 ];
@@ -372,15 +372,15 @@ export default function Home() {
       return;
     }
     if (label === "Regras de Ouro") {
-      void beginDialogue("Quais são as Regras de Ouro?");
+      navigate("/regras-de-ouro");
       return;
     }
     if (label === "Direito de recusa") {
-      void beginDialogue("Quando posso exercer o direito de recusa?");
+      navigate("/direito-de-recusa");
       return;
     }
     if (label === "Fadiga e prontidão") {
-      void beginDialogue("O que fazer se eu estiver com sono ou fadiga no turno?");
+      navigate("/fadiga");
       return;
     }
     if (label === "Prazos importantes") {

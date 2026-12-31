@@ -236,8 +236,8 @@ export const supportSystems: SupportSystem[] = [
 ];
 
 export const libraryThemes = [
-  { id: "seguranca", title: "Segurança", detail: "Regras de Ouro, direito de recusa, APR e riscos críticos.", href: "/documentos/src-pg-sus-sso-053" },
-  { id: "pessoas", title: "Pessoas", detail: "Fadiga, prontidão, ASO e competência para o turno.", href: "/documentos/src-pgu-vz-hsm-sst-034" },
+  { id: "seguranca", title: "Segurança", detail: "Regras de Ouro, direito de recusa, APR e riscos críticos.", href: "/regras-de-ouro" },
+  { id: "pessoas", title: "Pessoas", detail: "Fadiga, prontidão, ASO e competência para o turno.", href: "/fadiga" },
   { id: "meio-ambiente", title: "Meio ambiente", detail: "Rotinas de SSMA do padrão oficial da Nexa.", href: "/documentos/guia-bolso" },
   { id: "qualidade", title: "Qualidade", detail: "Avaliação de desempenho e evidências do ciclo.", href: "/documentos/pg-006" },
   { id: "mobilizacao", title: "Mobilização", detail: "Entrada da contratada e documentos de acesso.", href: "/documentos/pg-006" },
