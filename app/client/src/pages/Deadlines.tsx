@@ -302,6 +302,14 @@ export default function Deadlines() {
         </div>
       </section>
 
+      <section className="prazos-section" aria-labelledby="prazos-consulta-titulo">
+        <div className="prazos-section-break" />
+        <div className="prazos-section-head">
+          <span className="eyebrow">CONSULTA POR PAPEL</span>
+          <h2 id="prazos-consulta-titulo">Ferramentas da sua visão</h2>
+          <p>Os vencimentos e entregas acima são os mesmos. Abaixo, escolha o seu papel para ver a ferramenta correspondente: documento na visão Colaborador, combinados da equipe na Liderança e briefing de fiscalização no TST / engenharia.</p>
+        </div>
+
       <section className="lens-card">
         <div>
           <span className="eyebrow">ESCOLHA A SUA VISÃO</span>
@@ -471,6 +479,16 @@ export default function Deadlines() {
         </section>
       )}
 
+      </section>
+
+      <section className="prazos-section" aria-labelledby="prazos-acompanhar-titulo">
+        <div className="prazos-section-break" />
+        <div className="prazos-section-head">
+          <span className="eyebrow">ACOMPANHAR OS PRAZOS</span>
+          <h2 id="prazos-acompanhar-titulo">Marcar preparação e salvar alerta</h2>
+          <p>Use as abas para ver os prazos de agora, os ciclos e entregas, ou só o que você marcou para acompanhar.</p>
+        </div>
+
       <div className="prazos-tabs">
         <button className={tab === "agora" ? "active" : ""} onClick={() => setTab("agora")}>Prazos de agora</button>
         <button className={tab === "ciclos" ? "active" : ""} onClick={() => setTab("ciclos")}>Ciclos e entregas</button>
@@ -504,6 +522,7 @@ export default function Deadlines() {
           <span>Controles críticos, canais de emergência da unidade e documentos obrigatórios para consulta sem conexão.</span>
         </div>
         <button className="primary-button" onClick={() => void saveOfflinePack()}>{offlinePack ? "Pacote salvo" : "Salvar pacote"}</button>
+      </section>
       </section>
     </AppShell>
   );
