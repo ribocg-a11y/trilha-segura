@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   FINISH_DOES_NOT_RELEASE,
+  GRAVE_INTERRUPT_NOTICE,
   PHOTO_DOES_NOT_APPROVE_BARRIER,
   applyHeightScope,
   attachBarrierEvidence,
@@ -8,11 +9,11 @@ import {
   consolidateBarrier,
   heightControlRole,
   justifyHeightScope,
+  graveImminentFromProcess,
   markFieldChecked,
   photoCannotAssertBarrier,
   scopeProgress,
   setBarrierResult,
-  setGraveImminent,
   unmarkBarrierControl,
   type HeightScopeContext,
 } from "./barrier-map";
@@ -23,7 +24,6 @@ import {
   saveHeightConsolidation,
   saveHeightEvidence,
   saveHeightFieldCheck,
-  saveHeightGraveImminent,
   saveHeightResult,
   saveHeightScope,
   saveControlUnmarkVerification,
@@ -155,7 +155,7 @@ describe("height barrier pilot", () => {
     expect(nextDay.barrier?.scopeReady).toBe(false);
   });
 
-  it("interrupts consolidation on grave and imminent risk and never releases the activity", () => {
+  it("raises grave and imminent risk when a control cannot have effectiveness validated", () => {
     saveHeightScope("Trabalho em altura", alturaControls, context, morning);
     for (const control of alturaControls) {
       saveHeightFieldCheck("Trabalho em altura", alturaControls, control.id, true, morning);
@@ -163,17 +163,42 @@ describe("height barrier pilot", () => {
     }
     const ready = readCurrentShiftVerification("altura", "Trabalho em altura", alturaControls, morning);
     expect(scopeProgress(ready.barrier!).percent).toBe(100);
+    expect(graveImminentFromProcess(ready.barrier!)).toBe(false);
+    expect(ready.barrier?.graveImminent).toBe(false);
     expect(canConsolidate(ready.barrier!)).toBe(true);
-    saveHeightGraveImminent("Trabalho em altura", alturaControls, true, morning);
+
+    saveHeightResult("Trabalho em altura", alturaControls, "altura-sistema", "insuficiente", morning);
     const interrupted = saveHeightConsolidation("Trabalho em altura", alturaControls, morning);
     expect(interrupted.barrier?.graveImminent).toBe(true);
+    expect(graveImminentFromProcess(interrupted.barrier!)).toBe(true);
     expect(interrupted.barrier?.consolidated).toBe(false);
     expect(interrupted.state).toBe("lacuna");
-    saveHeightGraveImminent("Trabalho em altura", alturaControls, false, morning);
+    expect(canConsolidate(interrupted.barrier!)).toBe(false);
+    expect(GRAVE_INTERRUPT_NOTICE).toMatch(/Pare a atividade/);
+    expect(GRAVE_INTERRUPT_NOTICE).toMatch(/garanta o controle/);
+    expect(GRAVE_INTERRUPT_NOTICE).toMatch(/eficácia tenha sido testada/);
+
+    saveHeightResult("Trabalho em altura", alturaControls, "altura-sistema", "validada", morning);
+    const restored = readCurrentShiftVerification("altura", "Trabalho em altura", alturaControls, morning);
+    expect(restored.barrier?.graveImminent).toBe(false);
+    expect(canConsolidate(restored.barrier!)).toBe(true);
     const closed = saveHeightConsolidation("Trabalho em altura", alturaControls, morning);
     expect(closed.barrier?.consolidated).toBe(true);
     expect(FINISH_DOES_NOT_RELEASE).toMatch(/não libera a atividade/);
     expect(closed.barrier?.consolidated && FINISH_DOES_NOT_RELEASE).toBeTruthy();
+  });
+
+  it("treats a photo-only barrier as unvalidated effectiveness and keeps the interrupt local", () => {
+    saveHeightScope("Trabalho em altura", alturaControls, context, morning);
+    saveHeightEvidence("Trabalho em altura", alturaControls, "altura-ancoragem", {
+      kind: "foto",
+      fileName: "ancoragem.jpg",
+      quality: "Foto utilizável",
+    }, morning);
+    const record = readCurrentShiftVerification("altura", "Trabalho em altura", alturaControls, morning);
+    expect(record.barrier?.controls.find((control) => control.id === "altura-ancoragem")?.result).toBe("nao_verificavel");
+    expect(record.barrier?.graveImminent).toBe(true);
+    expect(record.state).toBe("lacuna");
   });
 
   it("does not treat an old happy-path mark as a validated barrier", () => {
