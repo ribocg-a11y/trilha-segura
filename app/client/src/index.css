@@ -188,6 +188,9 @@ button { cursor:pointer; }
 .identity-card button:disabled{opacity:.7}
 .identity-error{color:var(--red)!important;font-weight:600}
 .search-status{margin:14px 0 0;color:var(--muted);font-size:13px}
+.search-answer{margin-top:14px}
+.search-answer .answer-card{margin-top:0}
+.search-answer:empty{display:none;margin:0}
 .admin-card p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.45}
 .comunicado-hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin-bottom:18px}
 .comunicado-hero h1{font:800 34px/1.05 "Plus Jakarta Sans",Outfit,sans-serif;margin:8px 0;color:var(--nexa-gray);max-width:680px}

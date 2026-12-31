@@ -212,6 +212,11 @@ export default function Home() {
     return () => window.clearTimeout(idle);
   }, []);
 
+  useEffect(() => {
+    if (!searching && !clarifiedAnswer && !selectedAnswer && !dialogueStep) return;
+    document.getElementById("busca-resposta")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [searching, clarifiedAnswer, selectedAnswer, dialogueStep]);
+
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return [];
@@ -461,9 +466,15 @@ export default function Home() {
 
           <section className="search-panel"><div className="search-label"><Sparkles size={16} /> <span>BUSQUE DO SEU JEITO</span></div><div className="search-box"><Search size={21} /><input value={query} onChange={(event) => { setQuery(event.target.value); resetDialogue(); }} onKeyDown={(event) => { if (event.key === "Enter" && query.trim()) void beginDialogue(query); }} placeholder="regras de ouro, fadiga, recusa ou solda" aria-label="Buscar uma dúvida" /><button className="voice-button" onClick={() => listenOnce((text) => void beginDialogue(text), (message) => toast(message))} aria-label="Perguntar por voz"><Mic size={18} /></button><button className="ask-button" onClick={() => query.trim() && void beginDialogue(query)}>Perguntar</button></div>{query && !dialogue && !clarifiedAnswer && filtered.length > 0 && <div className="search-results">{filtered.map((item) => <button key={item.key} onClick={() => chooseSearch(item)}><span><CircleHelp size={17} /><span><strong>{item.label}</strong><small>{item.type} · {sourceStatusLabel(item.source.status).toLowerCase()}</small></span></span><ChevronRight size={17} /></button>)}</div>}<div className="suggestions"><span>Tente perguntar:</span><button onClick={() => void beginDialogue("Quais são as Regras de Ouro?")}>regras de ouro</button><button onClick={() => void beginDialogue("Quando posso exercer o direito de recusa?")}>direito de recusa</button><button onClick={() => void beginDialogue("O que fazer se eu estiver com sono no turno?")}>fadiga</button><button onClick={() => void beginDialogue("solda")}>solda</button></div></section>
 
-          {searching && <p className="search-status">Buscando no acervo…</p>}
-          {dialogueStep && dialogueStep.kind !== "ready" && <ClarifyCard step={dialogueStep} onChoose={chooseClarify} onExplain={explainClarify} onReset={resetDialogue} />}
-          {dialogueStep?.kind === "ready" && <div className="understood-strip">{dialogueStep.understood.map((item) => <span key={item}>{item}</span>)}</div>}
+          {(searching || dialogueStep || clarifiedAnswer || selectedAnswer) && (
+            <div id="busca-resposta" className="search-answer">
+              {searching && <p className="search-status">Buscando no acervo…</p>}
+              {dialogueStep && dialogueStep.kind !== "ready" && <ClarifyCard step={dialogueStep} onChoose={chooseClarify} onExplain={explainClarify} onReset={resetDialogue} />}
+              {dialogueStep?.kind === "ready" && <div className="understood-strip">{dialogueStep.understood.map((item) => <span key={item}>{item}</span>)}</div>}
+              {clarifiedAnswer && <AnswerCard answer={clarifiedAnswer.answer} feedback={feedback} onFeedback={giveFeedback} />}
+              {selectedAnswer && <AnswerCard answer={selectedAnswer.answer} feedback={feedback} onFeedback={giveFeedback} />}
+            </div>
+          )}
 
           <section className="section-head"><div><span className="eyebrow">ACESSOS RÁPIDOS</span><h2>Comece por aqui</h2></div><span className="section-note">Você escolhe o que precisa agora.</span></section>
           <div className="shortcut-grid">{shortcuts.map((item) => <button className={`shortcut-card ${item.tone}`} key={item.label} onClick={() => openShortcut(item.label)}><NexaIconTile icon={item.icon} tone={item.tone} size={21} className="shortcut-icon" /><div><h3>{item.label}</h3><p>{item.detail}</p></div><ArrowRight size={17} className="shortcut-arrow" /></button>)}</div>
@@ -477,10 +488,6 @@ export default function Home() {
           {panel === "glossary" && <section className="work-panel glossary-panel"><div className="work-panel-head"><div><span className="eyebrow">DICIONÁRIO DE SIGLAS · PESQUISA RÁPIDA</span><h2>Entenda a sigla no contexto do trabalho</h2><p>Busque pela sigla, pelo termo completo ou pela área. O significado vem acompanhado de fonte e exemplo de uso.</p></div><button className="icon-button" onClick={() => setPanel(null)} aria-label="Fechar dicionário"><X size={17} /></button></div><div className="glossary-search"><Search size={18} /><input value={glossaryQuery} onChange={(event) => setGlossaryQuery(event.target.value)} placeholder="Ex.: PGR, saúde ocupacional, emergência" aria-label="Buscar uma sigla" /></div><div className="glossary-layout"><div className="glossary-list">{filteredGlossary.map((entry) => <button key={entry.acronym} className={selectedGlossary?.acronym === entry.acronym ? "glossary-item selected" : "glossary-item"} onClick={() => setSelectedGlossary(entry)}><strong>{entry.acronym}</strong><span>{entry.term}</span><small>{entry.area}</small></button>)}{filteredGlossary.length === 0 && <p className="panel-empty">Nenhuma sigla encontrada. Encaminhe o termo para a equipe editorial.</p>}</div>{selectedGlossary ? <div className="glossary-detail"><span className="status-tag received">{selectedGlossary.area}</span><h3>{selectedGlossary.acronym} · {selectedGlossary.term}</h3><p>{selectedGlossary.definition}</p><div className="glossary-context"><strong>Onde aparece</strong><span>{selectedGlossary.context}</span></div>{selectedGlossary.source.path ? <a className="text-button source-link" href={assetUrl(selectedGlossary.source.path)} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Ver fonte recebida</a> : <small>{selectedGlossary.source.title} · {selectedGlossary.source.page}</small>}</div> : <div className="glossary-placeholder"><BookOpen size={27} /><strong>Escolha uma sigla</strong><span>O contexto aparece aqui sem exigir leitura de um manual inteiro.</span></div>}</div></section>}
 
           <section className="utility-strip"><NexaIconTile icon={BookOpen} tone="graphite" size={19} className="utility-icon" /><div><span className="eyebrow">PARA CONSULTAR SEM PRESSA</span><strong>Explore por tema na Biblioteca</strong><p>Segurança, pessoas, meio ambiente, qualidade, mobilização e operação.</p></div><button onClick={() => openSection("Biblioteca")}>Ver temas <ArrowRight size={15} /></button></section>
-
-          {clarifiedAnswer && <AnswerCard answer={clarifiedAnswer.answer} feedback={feedback} onFeedback={giveFeedback} />}
-
-          {selectedAnswer && <AnswerCard answer={selectedAnswer.answer} feedback={feedback} onFeedback={giveFeedback} />}
 
           <section className="section-head secondary-head"><div><span className="eyebrow">INFORMAÇÃO VIVA</span><h2>O que merece atenção</h2></div><button className="link-button" onClick={() => navigate("/comunicados")}>Ver todos <ArrowRight size={15} /></button></section>{latestAvisos.length > 0 ? <div className="notice-grid">{latestAvisos.map((item) => <button className="notice-card orange" key={item.id} onClick={() => navigate("/comunicados")}><Megaphone size={20} /><div><strong>{item.title || "Comunicado da unidade"}</strong><p>{formatComunicadoDate(item.publishedAt)}</p></div><ChevronRight size={17} /></button>)}</div> : <div className="notice-grid"><button className="notice-card orange" onClick={() => navigate("/prazos")}><CalendarClock size={20} /><div><strong>Relatório mensal de SSMA</strong><p>Prazo e evidências para a próxima entrega.</p></div><ChevronRight size={17} /></button><button className="notice-card blue" onClick={() => navigate("/documentos")}><AlertTriangle size={20} /><div><strong>Confira documentos vigentes</strong><p>Evite iniciar uma atividade com documentação vencida.</p></div><ChevronRight size={17} /></button></div>}<div className="offline-footer">{offline ? <><CloudOff size={15} /> Você está no modo offline de teste. Conteúdo previamente carregado continua visível.</> : synced ? <><Wifi size={15} /> Conteúdo principal disponível e sincronizado.</> : <><Cloud size={15} /> Há uma ação aguardando sincronização.</>}{!synced && <button onClick={simulateSync}>Sincronizar agora</button>}</div>
         </main>
