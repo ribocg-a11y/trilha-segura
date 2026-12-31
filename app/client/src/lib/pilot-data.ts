@@ -205,6 +205,7 @@ export type OfficialDocument = {
   purpose: string;
   howToUse: string;
   changed?: string;
+  aliases?: string[];
 };
 
 export const officialDocuments: OfficialDocument[] = [
@@ -218,6 +219,12 @@ export const officialDocuments: OfficialDocument[] = [
     purpose: "Registrar a análise preliminar de risco da atividade antes da execução.",
     howToUse: "Use para entender o documento. A leitura não aprova a atividade.",
     changed: "Há duas fotos oficiais no acervo, com listas de riscos críticos ligeiramente diferentes.",
+    aliases: [
+      "APR - ANÁLISE PRELIMINAR DE RISCO",
+      "ANÁLISE PRELIMINAR DE RISCO",
+      "DD-VZ-HSM-SST-155-PT",
+      "DD-VZ-HSM-SST-156-PT",
+    ],
   },
   {
     id: "guia-bolso",
@@ -228,6 +235,7 @@ export const officialDocuments: OfficialDocument[] = [
     path: "/sources/guia-de-bolso-ssma.pdf",
     purpose: "Resumo de rotinas, prazos e canais para contratadas.",
     howToUse: "Consulte como padrão oficial da Nexa.",
+    aliases: ["GUIA DE BOLSO SSMA", "GUIA DE BOLSO"],
   },
   {
     id: "pg-006",
@@ -247,6 +255,7 @@ export const officialDocuments: OfficialDocument[] = [
     status: "recebida",
     purpose: "Tabela de treinamentos, exames e EPIs por risco crítico.",
     howToUse: "Use como padrão oficial da Nexa.",
+    aliases: ["ANEXO 7", "ANEXO-7"],
   },
 ];
 
@@ -260,12 +269,28 @@ export function findActivity(query: string) {
   );
 }
 
+function normalizeDocumentQuery(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+export function extractDocumentCode(text: string) {
+  const match = text.toUpperCase().match(/DD-VZ-HSM-SST-\d{3}-PT/);
+  return match?.[0] ?? null;
+}
+
 export function findDocument(query: string) {
-  const normalized = query.trim().toLowerCase();
+  const normalized = normalizeDocumentQuery(query);
   if (!normalized) return null;
   return (
     officialDocuments.find((document) =>
-      [document.code, document.title, document.id].some((value) => normalized.includes(value.toLowerCase())),
+      [document.code, document.title, document.id, ...(document.aliases ?? [])]
+        .map(normalizeDocumentQuery)
+        .some((value) => value.length >= 6 && normalized.includes(value)),
     ) ?? null
   );
 }

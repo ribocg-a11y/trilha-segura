@@ -16,7 +16,7 @@ import {
 import { toast } from "sonner";
 import { Link } from "wouter";
 import AppShell from "@/components/AppShell";
-import { assetUrl } from "@/lib/asset-url";
+import { assetUrl, routerBase } from "@/lib/asset-url";
 import ClarifyCard from "@/components/ClarifyCard";
 import OfficialQr from "@/components/OfficialQr";
 import { applyChoice, applyExplanation, startDialogue, type DialogueState, type DialogueStep } from "@/lib/clarify";
@@ -37,6 +37,7 @@ import {
   VERIFICATION_LAYERS,
   criticalActivities,
   findActivity,
+  extractDocumentCode,
   findDocument,
   officialDocuments,
   type CriticalActivity,
@@ -147,11 +148,11 @@ export default function Deadlines() {
       setOcrText(text);
       const revision = extractRevisionHint(text);
       if (revision) setTypedRevision(revision);
-      const document = findDocument(text) ?? findDocument(file.name);
+      const document = findDocument(text);
       const foundActivity = findActivity(text);
       if (document) {
         setMatchedDocument(document);
-        setTypedIdentity(document.code);
+        setTypedIdentity(extractDocumentCode(text) || document.code);
       }
       if (foundActivity && lens === "tecnico") setActivity(foundActivity);
       savePhotoReading({
@@ -320,10 +321,10 @@ export default function Deadlines() {
               <p><strong>Como usar.</strong> {matchedDocument.howToUse}</p>
               <p><strong>O que conferir.</strong> A foto não aprova a atividade e não substitui o original vigente.</p>
               {matchedDocument.changed && <div className="changed-box"><strong>O que mudou</strong><span>{matchedDocument.changed}</span></div>}
-              <OfficialQr value={`${window.location.origin}/documentos/${matchedDocument.id}`} label={`${matchedDocument.code} · revisão ${matchedDocument.revision}`} />
+              <OfficialQr value={`${window.location.origin}${routerBase()}/documentos/${matchedDocument.id}`} label={`${typedIdentity || matchedDocument.code} · revisão ${matchedDocument.revision}`} />
               <div className="reading-actions">
                 <Link href={`/documentos/${matchedDocument.id}`} className="primary-button">Abrir versão oficial <ChevronRight size={15} /></Link>
-                <button className="text-button" onClick={() => escalate(`Dúvida sobre ${matchedDocument.code}`)}>Parar e procurar uma pessoa</button>
+                <button className="text-button" onClick={() => escalate(`Dúvida sobre ${typedIdentity || matchedDocument.code}`)}>Parar e procurar uma pessoa</button>
               </div>
             </div>
           )}

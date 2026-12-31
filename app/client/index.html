@@ -13,11 +13,12 @@
   <body>
     <div id="root"></div>
     <script>
-      const redirect = sessionStorage.getItem("trilha-spa-redirect");
-      if (redirect) {
-        sessionStorage.removeItem("trilha-spa-redirect");
+      const params = new URLSearchParams(location.search);
+      const spaRedirect = params.get("spa");
+      sessionStorage.removeItem("trilha-spa-redirect");
+      if (spaRedirect) {
         const base = "%BASE_URL%".replace(/\/$/, "");
-        history.replaceState(null, "", (base || "") + redirect);
+        history.replaceState(null, "", (base || "") + spaRedirect);
       }
     </script>
     <script src="%BASE_URL%api/platform/config.js"></script>

@@ -1,14 +1,14 @@
-const CACHE = "trilha-segura-offline-v10";
+const CACHE = "trilha-segura-offline-v11";
 const BASE = self.registration.scope;
 const PRECACHE = [
   "",
-  "prazos",
-  "documentos",
-  "admin",
+  "index.html",
+  "404.html",
   "offline-pack.json",
   "sources/guia-de-bolso-ssma.pdf",
   "sources/pg-sus-sus-006-pt.pdf",
   "sources/apr-exemplo-a.jpg",
+  "sources/apr-exemplo-b.jpg",
   "trilha-segura-mark.svg",
   "favicon.svg",
   "favicon-32.png",
@@ -27,6 +27,10 @@ function isLive(url) {
     || url.pathname.endsWith(".css");
 }
 
+function canCache(response) {
+  return response && response.ok;
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
@@ -40,20 +44,25 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
+  const navigate = event.request.mode === "navigate";
   event.respondWith(
-    isLive(url)
+    isLive(url) || navigate
       ? fetch(event.request)
           .then((response) => {
-            const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+            if (canCache(response)) {
+              const copy = response.clone();
+              caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+            }
             return response;
           })
-          .catch(() => caches.match(event.request).then((cached) => cached || caches.match(BASE)))
+          .catch(() => caches.match(event.request).then((cached) => cached || caches.match(new URL("index.html", BASE).href) || caches.match(BASE)))
       : caches.match(event.request).then((cached) => {
           const fetched = fetch(event.request)
             .then((response) => {
-              const copy = response.clone();
-              caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+              if (canCache(response)) {
+                const copy = response.clone();
+                caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+              }
               return response;
             })
             .catch(() => cached || caches.match(BASE));
