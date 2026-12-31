@@ -1,13 +1,12 @@
 import { Link } from "wouter";
 import { assetUrl } from "@/lib/asset-url";
-import NexaWordmark from "@/components/NexaWordmark";
 
 type BrandLockupProps = {
   asLink?: boolean;
   compact?: boolean;
 };
 
-function LockupBody({ compact }: { compact?: boolean }) {
+function LockupBody() {
   return (
     <>
       <div className="brand-mark">
@@ -15,10 +14,7 @@ function LockupBody({ compact }: { compact?: boolean }) {
       </div>
       <div className="brand-copy">
         <strong>Trilha Segura</strong>
-        <span className="brand-partner">
-          <span className="brand-partner-label">{compact ? "Contratadas" : "Contratadas · parceria"}</span>
-          <NexaWordmark size={compact ? "md" : "lg"} />
-        </span>
+        <span className="brand-subtitle">Contratadas - Nexa</span>
       </div>
     </>
   );
@@ -29,13 +25,13 @@ export default function BrandLockup({ asLink = false, compact = false }: BrandLo
   if (asLink) {
     return (
       <Link href="/" className={className}>
-        <LockupBody compact={compact} />
+        <LockupBody />
       </Link>
     );
   }
   return (
     <div className={className}>
-      <LockupBody compact={compact} />
+      <LockupBody />
     </div>
   );
 }
