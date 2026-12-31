@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
-  Bell,
   BookOpen,
   CalendarClock,
   Camera,
@@ -20,22 +19,21 @@ import AppShell from "@/components/AppShell";
 import { assetUrl, routerBase } from "@/lib/asset-url";
 import ClarifyCard from "@/components/ClarifyCard";
 import OfficialQr from "@/components/OfficialQr";
+import ShiftVerification from "@/components/ShiftVerification";
 import { applyChoice, applyExplanation, startDialogue, type DialogueState, type DialogueStep } from "@/lib/clarify";
 import { extractRevisionHint, readDocumentText } from "@/lib/document-ocr";
 import {
-  readAdminSnapshot,
   readAlerts,
   readPreparations,
   recordUsage,
   saveEscalation,
   savePhotoReading,
-  saveVerification,
   toggleAlert,
   togglePreparation,
 } from "@/lib/local-store";
 import { assessPhotoQuality, type PhotoQuality } from "@/lib/photo-quality";
 import {
-  VERIFICATION_LAYERS,
+  STOP_RULE,
   criticalActivities,
   findActivity,
   extractDocumentCode,
@@ -46,6 +44,9 @@ import {
 } from "@/lib/pilot-data";
 import { listenOnce } from "@/lib/voice";
 import { catalogToDocument, findCatalogDocument, loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
+import { describeDocumentReading } from "@/lib/ai-help";
+import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot } from "@/lib/content-slots";
+import { TRAVOU_DEVICE_NOTICE } from "@/lib/travou";
 import { readSavedOfflinePack, saveOfflinePack as persistOfflinePack } from "@/lib/offline-pack";
 
 type Lens = "colaborador" | "lider" | "tecnico";
@@ -105,6 +106,7 @@ export default function Deadlines() {
   const [tab, setTab] = useState<Tab>("agora");
   const [preparations, setPreparations] = useState(readPreparations);
   const [alerts, setAlerts] = useState(readAlerts);
+  const [reminderNotice, setReminderNotice] = useState<string | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [quality, setQuality] = useState<PhotoQuality | null>(null);
   const [ocrText, setOcrText] = useState("");
@@ -119,13 +121,22 @@ export default function Deadlines() {
   const [openTopic, setOpenTopic] = useState<Topic | null>(null);
   const [fieldQuestion, setFieldQuestion] = useState("");
   const [offlinePack, setOfflinePack] = useState(() => Boolean(readSavedOfflinePack()));
-  const [layerChecks, setLayerChecks] = useState<Record<string, string>>(() => readAdminSnapshot().verifications);
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
 
   useEffect(() => {
     void loadAcervoCatalog().then((catalog) => setCatalogItems(catalog.itens)).catch(() => setCatalogItems([]));
   }, []);
 
+  const activitySlot = activity ? resolveContentSlot(activity.id, catalogItems) : null;
+  const documentReadingHelp = (photoUrl || ocrText || typedIdentity || typedRevision)
+    ? describeDocumentReading({
+        ocrText,
+        typedCode: typedIdentity,
+        typedRevision,
+        matchedCode: matchedDocument?.code,
+        matchedRevision: matchedDocument?.revision,
+      })
+    : null;
   const visibleItems = tab === "agora" ? agoraItems : tab === "ciclos" ? cicloItems : [...agoraItems, ...cicloItems].filter((item) => preparations.includes(item.id) || alerts.includes(item.id));
   const highlightedDeadlines = [...cicloItems, ...agoraItems];
   const revisionWarning = useMemo(() => {
@@ -153,7 +164,7 @@ export default function Deadlines() {
     const photoQuality = await assessPhotoQuality(file);
     setQuality(photoQuality);
     if (!photoQuality.ok) {
-      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, lowConfidence: true });
+      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, revision: null, lowConfidence: true });
       setReading(false);
       toast(photoQuality.label, { description: photoQuality.detail });
       return;
@@ -176,14 +187,15 @@ export default function Deadlines() {
       savePhotoReading({
         fileName: file.name,
         quality: photoQuality.label,
-        matchedCode: document?.code ?? null,
+        matchedCode: document?.code ?? extractDocumentCode(text),
+        revision: revision ?? document?.revision ?? null,
         lowConfidence: !document,
       });
       if (!document) {
         toast("Documento ainda não identificado", { description: "Confirme o código ou o título que você lê na foto. Se não estiver no acervo, encaminhe a lacuna." });
       }
     } catch {
-      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, lowConfidence: true });
+      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, revision: null, lowConfidence: true });
       toast("Leitura automática indisponível", { description: "Digite o código ou o título que você consegue ler no documento." });
     } finally {
       setReading(false);
@@ -205,7 +217,7 @@ export default function Deadlines() {
     setMatchedDocument(document);
     if (!document) {
       const escalation = saveEscalation(`Documento não encontrado no acervo: ${typedIdentity || "sem código"}`);
-      toast("Lacuna registrada", { description: `${escalation.owner}. ${escalation.returnDeadline}.` });
+      toast("Lacuna registrada neste aparelho", { description: `${TRAVOU_DEVICE_NOTICE} Dono e prazo: a validar pela unidade.` });
       return;
     }
     recordUsage("documento", document.code);
@@ -218,11 +230,20 @@ export default function Deadlines() {
     recordUsage("atividade", text);
     if (!found && !/solda|oxicorte|esmerilh|quente|macarico|maçarico/i.test(text)) {
       const escalation = saveEscalation(`Atividade sem catálogo confirmado: ${text}`);
-      toast("Atividade ainda sem briefing publicado", { description: `${escalation.owner}. ${escalation.returnDeadline}.` });
+      toast("Atividade ainda sem briefing publicado", { description: `${TRAVOU_DEVICE_NOTICE} Dono e prazo: a validar pela unidade.` });
     }
   }
 
   function searchActivity() {
+    const found = findActivity(activityQuery);
+    if (found) {
+      setDialogue(null);
+      setDialogueStep(null);
+      setActivity(found);
+      setOpenTopic(null);
+      recordUsage("atividade", activityQuery);
+      return;
+    }
     const started = startDialogue(activityQuery);
     setDialogue(started.state);
     setDialogueStep(started.step);
@@ -257,8 +278,19 @@ export default function Deadlines() {
   }
 
   function escalate(question: string) {
-    const escalation = saveEscalation(question);
-    toast.success("Encaminhamento registrado", { description: `${escalation.owner}. ${escalation.returnDeadline}.` });
+    saveEscalation(question);
+    toast("Registro ficou neste aparelho", { description: `${TRAVOU_DEVICE_NOTICE} Dono e prazo: a validar pela unidade.` });
+  }
+
+  function toggleDeadlineReminder(id: string) {
+    const next = toggleAlert(id);
+    setAlerts(next);
+    if (next.includes(id)) {
+      setReminderNotice("O lembrete ficou neste aparelho.");
+      toast("O lembrete ficou neste aparelho.", { description: "Isso não envia notificação e não chega a uma pessoa." });
+    } else {
+      setReminderNotice("O lembrete foi removido deste aparelho.");
+    }
   }
 
   async function saveOfflinePack() {
@@ -270,12 +302,6 @@ export default function Deadlines() {
     } catch {
       toast("Não foi possível salvar agora", { description: "Conecte-se e tente de novo." });
     }
-  }
-
-  function markLayer(layerId: string, control: string, value: string) {
-    const key = `${activity?.id ?? "geral"}:${layerId}:${control}`;
-    saveVerification(key, value);
-    setLayerChecks((current) => ({ ...current, [key]: value }));
   }
 
   return (
@@ -328,7 +354,7 @@ export default function Deadlines() {
       <div className="prazos-stats">
         <div><strong>{agoraItems.length + cicloItems.length}</strong><span>prazos nesta página</span></div>
         <div><strong>{preparations.length}</strong><span>preparações registradas</span></div>
-        <div><strong>{alerts.length}</strong><span>alertas voluntários</span></div>
+        <div><strong>{alerts.length}</strong><span>lembretes neste aparelho</span></div>
       </div>
       <div className="prazos-warning"><AlertTriangle size={16} /><span>Os prazos seguem o padrão oficial da Nexa.</span></div>
 
@@ -361,6 +387,14 @@ export default function Deadlines() {
             </div>
           )}
           {revisionWarning && <div className="revision-warning"><AlertTriangle size={16} /><span>{revisionWarning}</span></div>}
+          {documentReadingHelp && (
+            <div className="document-reading">
+              <span className="eyebrow">LEITURA DA IA</span>
+              <p><strong>Código.</strong> {documentReadingHelp.code ?? "ainda não lido na foto"}</p>
+              <p><strong>Revisão.</strong> {documentReadingHelp.revision ?? "ainda não lida na foto"}</p>
+              <p><strong>O que a foto não permite afirmar.</strong> {documentReadingHelp.cannotAssert.join(" ")}</p>
+            </div>
+          )}
           {matchedDocument && (
             <div className="document-reading">
               <span className="status-tag warning">PADRÃO NEXA</span>
@@ -423,46 +457,40 @@ export default function Deadlines() {
               </div>
             </div>
           )}
-          {activity && (
+          {activity && activitySlot && (
             <div className="crm-briefing">
               <div className="crm-block">
-                <span className="eyebrow">1 · CONTROLES INDISPENSÁVEIS — CRM</span>
+                <span className="eyebrow">1 · CONTROLES INDISPENSÁVEIS</span>
                 <h3>{activity.name}</h3>
-                <p>{activity.crmReady ? "Controles vinculados à fonte confirmada." : "Conteúdo demonstrativo. A fonte CRM oficial da unidade ainda não foi confirmada."}</p>
-                {activity.indispensableControls.length > 0 ? (
-                  <ol>{activity.indispensableControls.map((control) => <li key={control}>{control}</li>)}</ol>
+                <p>{activitySlot.notice}</p>
+                <div>
+                  {activitySlot.stateLabels.map((label) => (
+                    <span key={label} className={activitySlot.state === "padrao_nexa" ? "status-tag received" : "status-tag warning"}>{label}</span>
+                  ))}
+                </div>
+                {activitySlot.controls.length > 0 ? (
+                  <ol>{activitySlot.controls.map((control) => <li key={control.id}><strong>{control.title}.</strong> {control.criterion}</li>)}</ol>
                 ) : (
-                  <p>A lista de controles indispensáveis desta atividade ainda não pode ser publicada. Não complete a lacuna por inferência.</p>
+                  <p>O documento Nexa desta atividade já está no acervo. Leia os controles em {activitySlot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.</p>
                 )}
-                <small>{activity.source.title} · {activity.source.revision}</small>
+                <small>{activitySlot.sourceLabel}</small>
               </div>
               <div className="crm-block">
                 <span className="eyebrow">2 · EVENTO GRAVE</span>
-                <p>{activity.severeEvent}</p>
+                <p>{activitySlot.severeEvent}</p>
               </div>
               <div className="crm-block stop">
                 <span className="eyebrow">3 · REGRA DE OURO</span>
                 <p>{activity.stopRule}</p>
               </div>
-              <div className="crm-block">
-                <span className="eyebrow">4 · VERIFICAÇÃO EM TRÊS CAMADAS</span>
-                {VERIFICATION_LAYERS.map((layer) => (
-                  <div className="layer-card" key={layer.id}>
-                    <strong>{layer.title}</strong>
-                    <span>{layer.focus}</span>
-                    {(activity.indispensableControls.length ? activity.indispensableControls : ["Consulte os controles da fonte oficial da Nexa"]).map((control) => {
-                      const key = `${activity.id}:${layer.id}:${control}`;
-                      return (
-                        <div className="layer-check" key={key}>
-                          <em>{control}</em>
-                          <button className={layerChecks[key] === "ok" ? "active" : ""} onClick={() => markLayer(layer.id, control, "ok")}>Demonstrável</button>
-                          <button className={layerChecks[key] === "gap" ? "active gap" : ""} onClick={() => markLayer(layer.id, control, "gap")}>Lacuna</button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
+              <ShiftVerification
+                activityId={activity.id}
+                activityName={activity.name}
+                controls={activitySlot.controls}
+                emptyControlsNote={`O documento Nexa desta atividade já está no acervo. Leia os controles em ${activitySlot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.`}
+                stopRule={activity.stopRule || STOP_RULE}
+                travouSource="briefing"
+              />
               <div className="topic-list">
                 {(Object.keys(topicLabels) as Topic[]).map((topic) => (
                   <button key={topic} className={openTopic === topic ? "active" : ""} onClick={() => setOpenTopic(openTopic === topic ? null : topic)}>{topicLabels[topic]}</button>
@@ -476,7 +504,7 @@ export default function Deadlines() {
                   </ul>
                 </div>
               )}
-              <p className="limit-note">O sistema não aprova atividade, não concede liberação e não substitui APR, permissão ou inspeção técnica.</p>
+              <p className="limit-note">{PHOTO_DOES_NOT_APPROVE} {AI_DOES_NOT_PUBLISH} O sistema não aprova atividade, não concede liberação e não substitui APR, permissão ou inspeção técnica.</p>
             </div>
           )}
         </section>
@@ -488,8 +516,8 @@ export default function Deadlines() {
         <div className="prazos-section-break" />
         <div className="prazos-section-head">
           <span className="eyebrow">ACOMPANHAR OS PRAZOS</span>
-          <h2 id="prazos-acompanhar-titulo">Marcar preparação e salvar alerta</h2>
-          <p>Use as abas para ver os prazos de agora, os ciclos e entregas, ou só o que você marcou para acompanhar.</p>
+          <h2 id="prazos-acompanhar-titulo">Marcar preparação e guardar lembrete neste aparelho</h2>
+          <p>Use as abas para ver os prazos de agora, os ciclos e entregas, ou só o que você marcou para acompanhar. O lembrete fica neste aparelho e não envia notificação.</p>
         </div>
 
       <div className="prazos-tabs">
@@ -500,7 +528,8 @@ export default function Deadlines() {
 
       <section className="prazos-list" id="prazos-lista">
         <div className="prazos-list-head"><div><span className="eyebrow">PRAZOS DESTA VISÃO</span><h2>{tab === "acoes" ? "O que você marcou para acompanhar" : tab === "ciclos" ? "Ciclos e entregas oficiais" : "Prazos para agir agora"}</h2></div><span>{visibleItems.length} prazos</span></div>
-        {visibleItems.length === 0 && <p className="panel-empty">Nenhuma ação marcada ainda. Marque preparação ou salve alerta em Prazos de agora ou em Ciclos e entregas.</p>}
+        {visibleItems.length === 0 && <p className="panel-empty">Nenhuma ação marcada ainda. Marque preparação ou guarde um lembrete neste aparelho em Prazos de agora ou em Ciclos e entregas.</p>}
+        {reminderNotice && <p className="travou-device-notice">{reminderNotice}</p>}
         {visibleItems.map((item) => (
           <article className="prazo-item" key={item.id}>
             <div>
@@ -512,7 +541,7 @@ export default function Deadlines() {
             </div>
             <div className="prazo-item-actions">
               <button onClick={() => setPreparations(togglePreparation(item.id))}><CheckCircle2 size={14} /> {preparations.includes(item.id) ? "Preparação marcada" : "Marcar preparação"}</button>
-              <button onClick={() => setAlerts(toggleAlert(item.id))}><Bell size={14} /> {alerts.includes(item.id) ? "Alerta salvo" : "Salvar alerta"}</button>
+              <button onClick={() => toggleDeadlineReminder(item.id)}>{alerts.includes(item.id) ? "Lembrete ficou neste aparelho" : "Guardar lembrete neste aparelho"}</button>
             </div>
           </article>
         ))}

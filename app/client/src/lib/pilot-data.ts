@@ -1,3 +1,5 @@
+import { getGeneralStandard } from "./general-standards";
+
 export type SourceStatus = "recebida" | "piloto" | "pendente";
 
 export type SourceRef = {
@@ -70,18 +72,8 @@ export const criticalActivities: CriticalActivity[] = [
     aliases: ["altura", "nr 35", "nr35", "andaime", "pta", "pemt"],
     source: crmPendingSource,
     crmReady: false,
-    severeEvent: "Queda de pessoa ou de objeto, com potencial de fatalidade.",
-    indispensableControls: [
-      "Proteção contra queda",
-      "Acesso e posicionamento",
-      "Proteção coletiva",
-      "Sistema contra quedas",
-      "Ancoragem",
-      "Compatibilidade dos equipamentos",
-      "Controle de queda de objetos",
-      "Plano de resgate",
-      "Condição real encontrada no campo",
-    ],
+    severeEvent: getGeneralStandard("altura")?.severeEvent ?? "Queda de pessoa ou de objeto de nível diferente, com potencial de morte ou lesão grave.",
+    indispensableControls: getGeneralStandard("altura")?.controls.map((control) => control.title) ?? [],
     inspectionStart: [
       "Confirmar se a atividade é trabalho em altura e se a APR correspondente está disponível.",
       "Olhar primeiro as barreiras de queda, antes de documentos ou EPI.",
@@ -111,11 +103,11 @@ export const criticalActivities: CriticalActivity[] = [
     aliases: ["confinado", "nr 33", "nr33", "espaço confinado", "espaco confinado"],
     source: crmPendingSource,
     crmReady: false,
-    severeEvent: "O evento grave e as barreiras deste risco ainda dependem da fonte CRM oficial da unidade.",
-    indispensableControls: [],
+    severeEvent: getGeneralStandard("confinado")?.severeEvent ?? "Atmosfera perigosa, deficiência de oxigênio, engolfamento ou aprisionamento em espaço confinado, com potencial de morte.",
+    indispensableControls: getGeneralStandard("confinado")?.controls.map((control) => control.title) ?? [],
     inspectionStart: [
       "Confirmar se a atividade é entrada em espaço confinado.",
-      "A lista de controles indispensáveis desta atividade ainda depende da fonte CRM oficial da unidade.",
+      "Enquanto o protocolo Nexa não entrar no acervo, testar o fluxo com a NR 33 marcada como norma geral de teste.",
     ],
     documents: [
       "Anexo 7 cita PET — Permissão de Entrada e Trabalho.",
@@ -155,11 +147,11 @@ function pendingActivity(id: string, name: string, aliases: string[]): CriticalA
     aliases,
     source: aprSource,
     crmReady: false,
-    severeEvent: "O evento grave e as barreiras deste risco ainda dependem da fonte CRM oficial da unidade.",
-    indispensableControls: [],
+    severeEvent: getGeneralStandard(id)?.severeEvent ?? "Evento grave em linguagem de norma geral, enquanto a fonte Nexa não entra no acervo.",
+    indispensableControls: getGeneralStandard(id)?.controls.map((control) => control.title) ?? [],
     inspectionStart: [
       "Confirmar se a atividade fiscalizada corresponde a este risco crítico da APR oficial da Nexa.",
-      "A lista de controles indispensáveis ainda depende da fonte CRM oficial da unidade.",
+      "Enquanto o protocolo Nexa não entrar no acervo, testar o fluxo com a norma geral correspondente, marcada como teste.",
     ],
     documents: [
       "APR da atividade, padrão oficial da Nexa.",

@@ -23,6 +23,7 @@ import Fatigue from "./pages/Fatigue";
 import Documents from "./pages/Documents";
 import DocumentDetail from "./pages/DocumentDetail";
 import Systems from "./pages/Systems";
+import Mobilizacao from "./pages/Mobilizacao";
 import Checklists from "./pages/Checklists";
 import ChecklistDetail from "./pages/ChecklistDetail";
 import Help from "./pages/Help";
@@ -64,6 +65,7 @@ function AppRouter() {
       <Route path={"/documentos"} component={Documents} />
       <Route path={"/documentos/:documentId"} component={DocumentDetail} />
       <Route path={"/sistemas"} component={Systems} />
+      <Route path={"/mobilizacao"} component={Mobilizacao} />
       <Route path={"/checklists"} component={Checklists} />
       <Route path={"/checklists/:checklistId"} component={ChecklistDetail} />
       <Route path={"/ajuda"} component={Help} />

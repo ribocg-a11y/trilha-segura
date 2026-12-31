@@ -1,6 +1,7 @@
 import {
   BookOpen,
   CalendarClock,
+  ClipboardCheck,
   CalendarDays,
   CircleHelp,
   CloudOff,
@@ -58,6 +59,7 @@ export const moreNav: NavGroup[] = [
       { href: "/biblioteca", label: "Biblioteca", icon: BookOpen },
       { href: "/siglas", label: "Siglas", icon: Hash },
       { href: "/sistemas", label: "Sistemas e acessos", icon: Settings2 },
+      { href: "/mobilizacao", label: "Mobilização", icon: ClipboardCheck },
       { href: "/ajuda", label: "Ajuda e contatos", icon: LifeBuoy },
     ],
   },
