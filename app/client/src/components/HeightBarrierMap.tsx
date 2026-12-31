@@ -10,6 +10,7 @@ import {
   SCOPE_PERCENT_NOTICE,
   canConsolidate,
   emptyHeightContext,
+  graveImminentFromProcess,
   heightControlRole,
   isHeightContextComplete,
   resultTone,
@@ -32,7 +33,6 @@ import {
   saveHeightConsolidation,
   saveHeightEvidence,
   saveHeightFieldCheck,
-  saveHeightGraveImminent,
   saveHeightResult,
   saveHeightScope,
   saveControlUnmarkVerification,
@@ -151,6 +151,7 @@ export default function HeightBarrierMap({
   const scopeReady = Boolean(barrier?.scopeReady) && !editingScope;
   const openGap = barrier?.controls.find((control) => control.id === openId && control.result !== "pendente" && control.result !== "validada");
   const scopeSummary = barrier?.scopeReady ? shortHeightScopeSummary(barrier.context) : "";
+  const graveImminent = Boolean(barrier && graveImminentFromProcess(barrier));
 
   function refresh(next: ShiftVerificationRecord) {
     setRecord(next);
@@ -203,7 +204,7 @@ export default function HeightBarrierMap({
       data-barrier-pilot="altura"
       data-scope-ready={scopeReady ? "true" : "false"}
       data-scope-percent={progress.percent}
-      data-grave-imminent={barrier?.graveImminent ? "true" : "false"}
+      data-grave-imminent={graveImminent ? "true" : "false"}
       data-map-complete={barrier?.consolidated ? "true" : "false"}
       data-verification-state={record.state}
       data-verification-date={record.date}
@@ -399,21 +400,16 @@ export default function HeightBarrierMap({
             </button>
           </div>
 
-          <div className="barrier-interrupt">
-            <button
-              type="button"
-              className={barrier?.graveImminent ? "active" : ""}
-              onClick={() => refresh(saveHeightGraveImminent(activityName, liveControls, !barrier?.graveImminent, now))}
-            >
-              {barrier?.graveImminent ? "Desmarcar risco grave e iminente" : "Marcar risco grave e iminente"}
-            </button>
-            {barrier?.graveImminent && <p className="shift-gap-note">{GRAVE_INTERRUPT_NOTICE}</p>}
-          </div>
+          {graveImminent && (
+            <div className="barrier-interrupt" role="status" data-grave-imminent-alert="true">
+              <p className="shift-gap-note">{GRAVE_INTERRUPT_NOTICE}</p>
+            </div>
+          )}
 
           <div className="barrier-close" data-scope-percent={progress.percent}>
             <p><strong>{progress.percent}%</strong> · {SCOPE_PERCENT_NOTICE}</p>
             <p>{progress.traversed} de {progress.total} barreiras com resultado. {progress.validated} validadas no campo.</p>
-            {barrier?.graveImminent ? null : barrier && canConsolidate(barrier) ? (
+            {graveImminent ? null : barrier && canConsolidate(barrier) ? (
               <button type="button" className="primary-button" onClick={() => refresh(saveHeightConsolidation(activityName, liveControls, now))}>
                 Consolidar o escopo percorrido
               </button>

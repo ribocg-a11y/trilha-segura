@@ -12,7 +12,7 @@ export const FINISH_DOES_NOT_RELEASE =
   "Percorrer o escopo não significa atividade segura e não libera a atividade.";
 
 export const GRAVE_INTERRUPT_NOTICE =
-  "Risco grave e iminente interrompe a conclusão. A atividade não deve seguir e não foi liberada.";
+  "Risco grave e iminente. Pare a atividade, garanta o controle e não inicie até que todos os controles estejam aplicados e a eficácia tenha sido testada.";
 
 export const SCOPE_PERCENT_NOTICE =
   "100% significa escopo percorrido, não atividade segura.";
@@ -377,11 +377,21 @@ export function unmarkBarrierControl(barrier: HeightBarrierState, controlId: str
   };
 }
 
-export function setGraveImminent(barrier: HeightBarrierState, graveImminent: boolean): HeightBarrierState {
+export function controlEffectivenessUnvalidated(result: EvidenceResult) {
+  return result !== "pendente" && result !== "validada";
+}
+
+export function graveImminentFromProcess(barrier: Pick<HeightBarrierState, "controls">) {
+  return barrier.controls.some((control) => controlEffectivenessUnvalidated(control.result));
+}
+
+export function syncGraveImminentFromProcess(barrier: HeightBarrierState): HeightBarrierState {
+  const graveImminent = graveImminentFromProcess(barrier);
+  if (barrier.graveImminent === graveImminent && !(graveImminent && barrier.consolidated)) return barrier;
   return {
     ...barrier,
     graveImminent,
-    consolidated: false,
+    consolidated: graveImminent ? false : barrier.consolidated,
   };
 }
 
@@ -395,7 +405,7 @@ export function scopeProgress(barrier: HeightBarrierState) {
 }
 
 export function canConsolidate(barrier: HeightBarrierState) {
-  if (!barrier.scopeReady || barrier.graveImminent) return false;
+  if (!barrier.scopeReady || graveImminentFromProcess(barrier)) return false;
   return barrier.controls.length > 0 && barrier.controls.every((control) => control.result !== "pendente");
 }
 

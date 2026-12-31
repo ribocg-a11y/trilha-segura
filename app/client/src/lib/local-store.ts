@@ -10,7 +10,7 @@ import {
   heightBarrierInUse,
   mergeBarrierControls,
   setBarrierResult,
-  setGraveImminent,
+  syncGraveImminentFromProcess,
   unmarkBarrierControl,
   type BarrierEvidenceRecord,
   type EvidenceResult,
@@ -213,9 +213,11 @@ function withHeightBarrier(
   controls: ShiftControlInput[],
 ): ShiftVerificationRecord {
   if (record.activityId !== HEIGHT_PILOT_ACTIVITY_ID) return record;
-  const barrier = isHeightBarrierState(record.barrier)
-    ? { ...record.barrier, controls: mergeBarrierControls(record.barrier.controls, controls) }
-    : blankHeightBarrier(controls);
+  const barrier = syncGraveImminentFromProcess(
+    isHeightBarrierState(record.barrier)
+      ? { ...record.barrier, controls: mergeBarrierControls(record.barrier.controls, controls) }
+      : blankHeightBarrier(controls),
+  );
   const nextControls = record.controls.map((control) => {
     const barrierControl = barrier.controls.find((item) => item.id === control.id);
     return {
@@ -386,17 +388,6 @@ export function saveHeightResult(
 ) {
   const current = readCurrentShiftVerification(HEIGHT_PILOT_ACTIVITY_ID, activityName, controls, now);
   const barrier = setBarrierResult(current.barrier ?? blankHeightBarrier(controls), controlId, result);
-  return saveHeightBarrier(activityName, controls, barrier, now);
-}
-
-export function saveHeightGraveImminent(
-  activityName: string,
-  controls: ShiftControlInput[],
-  graveImminent: boolean,
-  now: Date = new Date(),
-) {
-  const current = readCurrentShiftVerification(HEIGHT_PILOT_ACTIVITY_ID, activityName, controls, now);
-  const barrier = setGraveImminent(current.barrier ?? blankHeightBarrier(controls), graveImminent);
   return saveHeightBarrier(activityName, controls, barrier, now);
 }
 
