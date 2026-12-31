@@ -6,10 +6,9 @@ import {
   activityHue,
   activityIcon,
   activityMapProgress,
-  CHECKLIST_MAP_HOWTO,
-  CHECKLIST_MAP_PURPOSE,
+  CHECKLIST_GOLDEN_RULE_SHORT,
 } from "@/lib/checklist-map";
-import { resolveAllContentSlots, SLOT_STATE_LABEL } from "@/lib/content-slots";
+import { resolveAllContentSlots } from "@/lib/content-slots";
 import { readCurrentShiftVerifications } from "@/lib/local-store";
 import { currentShiftContext, formatShiftDate } from "@/lib/shift-verification";
 
@@ -36,18 +35,16 @@ export default function Checklists() {
         data-map-complete={missingCount === 0 ? "true" : "false"}
       >
         <div className="mind-map-legend" aria-label="Cores do mapa">
-          <span className="mind-map-swatch missing">Ainda falta ver</span>
-          <span className="mind-map-swatch seen">Já visto</span>
-          <span className="mind-map-swatch gap">Ainda falta garantir</span>
+          <span className="mind-map-swatch missing">Falta ver</span>
+          <span className="mind-map-swatch seen">Visto</span>
+          <span className="mind-map-swatch gap">Lacuna</span>
         </div>
         <div className="mind-map-stage">
           <div className="mind-map-center">
-            <span className="eyebrow">MAPA DOS RISCOS CRÍTICOS</span>
-            <h1>O que ainda falta garantir neste turno</h1>
-            <p className="mind-map-purpose">{CHECKLIST_MAP_PURPOSE}</p>
-            <p className="mind-map-howto">{CHECKLIST_MAP_HOWTO}</p>
+            <h1>Riscos críticos</h1>
+            <p className="mind-map-golden-short">{CHECKLIST_GOLDEN_RULE_SHORT}</p>
             <p className="mind-map-shift-note">
-              {formatShiftDate(context.date)} · turno {context.shiftLabel}. {missingCount} de {slots.length} mapas ainda incompletos.
+              {formatShiftDate(context.date)} · {context.shiftLabel} · {missingCount} incompletos
             </p>
           </div>
           <div className="mind-map-branches risk-branches" role="list">
@@ -68,19 +65,11 @@ export default function Checklists() {
                   <span className="mind-map-connector" aria-hidden />
                   <span className="mind-map-node">
                     <span className="mind-map-node-icon" aria-hidden>
-                      <Icon size={20} strokeWidth={2.2} />
+                      <Icon size={18} strokeWidth={2.2} />
                     </span>
                     <span className="mind-map-node-copy">
                       <strong>{slot.activityName}</strong>
-                      <small>{progress.label} · {progress.seen + progress.gaps}/{progress.total}</small>
                     </span>
-                  </span>
-                  <span className="mind-map-branch-event">{slot.severeEvent}</span>
-                  <span className="mind-map-branch-meta">
-                    {slot.stateLabels.map((label) => (
-                      <span key={label} className={slot.state === "padrao_nexa" ? "status-tag received" : "status-tag warning"}>{label}</span>
-                    ))}
-                    {slot.waitingForNexa && <small>{SLOT_STATE_LABEL.aguardando_nexa}: {slot.nexaDocumentCode}</small>}
                   </span>
                 </Link>
               );

@@ -3,7 +3,7 @@ import { Link, useRoute } from "wouter";
 import ActivityMindMap from "@/components/ActivityMindMap";
 import AppShell from "@/components/AppShell";
 import { loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
-import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot } from "@/lib/content-slots";
+import { resolveContentSlot } from "@/lib/content-slots";
 import { STOP_RULE, criticalActivities } from "@/lib/pilot-data";
 
 export default function ChecklistDetail() {
@@ -41,8 +41,6 @@ export default function ChecklistDetail() {
         stateLabels={slot.stateLabels}
         notice={slot.notice}
       />
-      <p className="limit-note">{PHOTO_DOES_NOT_APPROVE} {AI_DOES_NOT_PUBLISH} O sistema não aprova atividade, não concede liberação e não substitui APR, permissão ou inspeção técnica.</p>
-      <small>{slot.sourceLabel}</small>
     </AppShell>
   );
 }

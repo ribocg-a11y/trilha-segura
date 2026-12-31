@@ -5,11 +5,8 @@ import {
   activityIcon,
   branchFormed,
   branchTone,
-  CHECKLIST_MAP_HOWTO,
-  CHECKLIST_MAP_PURPOSE,
+  CHECKLIST_GOLDEN_RULE_SHORT,
   controlIcon,
-  GOLDEN_RULE_ICON,
-  MAP_TONE_LABEL,
   mapProgress,
 } from "@/lib/checklist-map";
 import {
@@ -17,11 +14,8 @@ import {
   saveControlGapVerification,
   saveControlSeenVerification,
   saveControlUnmarkVerification,
-  saveHappyPathVerification,
 } from "@/lib/local-store";
 import {
-  CONTROL_STATE_LABEL,
-  VERIFICATION_STATE_LABEL,
   currentShiftContext,
   formatShiftDate,
   type ShiftControlInput,
@@ -31,7 +25,6 @@ import {
   TST_DEVICE_NOTICE,
   controlGoCheck,
   controlRuleReminder,
-  shortRuleSource,
 } from "@/lib/tst-check";
 
 type ActivityMindMapProps = {
@@ -50,14 +43,11 @@ type ActivityMindMapProps = {
 export default function ActivityMindMap({
   activityId,
   activityName,
-  severeEvent,
-  stopRule,
   controls,
   emptyControlsNote,
   sourceLabel,
   sourceKind,
   stateLabels = [],
-  notice,
 }: ActivityMindMapProps) {
   const [now, setNow] = useState(() => new Date());
   const context = useMemo(() => currentShiftContext(now), [now]);
@@ -104,22 +94,13 @@ export default function ActivityMindMap({
     setOpenGapId(next.controls.find((control) => control.state === "nao_consigo_mostrar")?.id ?? null);
   }
 
-  function confirmHappyPath() {
-    const next = saveHappyPathVerification(activityId, activityName, liveControls, now);
-    setRecord(next);
-    setOpenGapId(null);
-  }
-
   const progress = mapProgress(record.controls);
   const ActivityIcon = activityIcon(activityId);
-  const GoldenIcon = GOLDEN_RULE_ICON;
   const hue = activityHue(activityId);
-  const sourceReminder =
-    sourceKind === "nexa"
-      ? `Lembre o padrão: ${shortRuleSource(sourceLabel, sourceKind)}`
-      : `Lembre a norma: ${shortRuleSource(sourceLabel, sourceKind)}`;
   const openGap = record.controls.find((control) => control.id === openGapId && control.state === "nao_consigo_mostrar") ?? null;
   const incomplete = progress.missing > 0 || progress.gaps > 0 || record.controls.length === 0;
+  const sourceTag = stateLabels[0] ?? (sourceKind === "nexa" ? "Padrão Nexa" : "Norma geral de teste");
+  const anyFormed = record.controls.some((control) => branchFormed(control.state));
 
   return (
     <section
@@ -131,52 +112,19 @@ export default function ActivityMindMap({
       style={{ ["--map-hue" as string]: hue }}
     >
       <div className="mind-map-legend" aria-label="Cores do mapa">
-        <span className="mind-map-swatch missing">Ainda falta ver</span>
-        <span className="mind-map-swatch seen">Já visto</span>
-        <span className="mind-map-swatch gap">Ainda falta garantir</span>
+        <span className="mind-map-swatch missing">Falta ver</span>
+        <span className="mind-map-swatch seen">Visto</span>
+        <span className="mind-map-swatch gap">Lacuna</span>
       </div>
 
       <div className="mind-map-stage">
         <div className="mind-map-center">
           <span className="mind-map-center-icon" aria-hidden>
-            <ActivityIcon size={28} strokeWidth={2.2} />
+            <ActivityIcon size={22} strokeWidth={2.2} />
           </span>
-          <span className="eyebrow">RISCO CRÍTICO</span>
           <h1>{activityName}</h1>
-          <p className="mind-map-purpose">{CHECKLIST_MAP_PURPOSE}</p>
-          <p className="mind-map-howto">{CHECKLIST_MAP_HOWTO}</p>
-          {stateLabels.length > 0 && (
-            <div className="shift-verification-labels">
-              {stateLabels.map((label) => (
-                <span key={label} className={label === "Padrão Nexa" ? "status-tag received" : "status-tag warning"}>{label}</span>
-              ))}
-            </div>
-          )}
-          {notice && <p className="mind-map-notice">{notice}</p>}
-          <p className="mind-map-source">{sourceReminder}</p>
-          <p className="mind-map-event"><strong>Evento grave.</strong> {severeEvent}</p>
-          <div className="mind-map-golden">
-            <span className="mind-map-golden-icon" aria-hidden>
-              <GoldenIcon size={16} />
-            </span>
-            <div>
-              <strong>Regra de ouro</strong>
-              <p>{stopRule}</p>
-            </div>
-          </div>
-          <dl className="mind-map-meta">
-            <div>
-              <dt>Turno</dt>
-              <dd>{formatShiftDate(context.date)} · {context.shiftLabel}</dd>
-            </div>
-            <div>
-              <dt>Mapa</dt>
-              <dd>{progress.label} · {progress.seen + progress.gaps}/{progress.total || 0}</dd>
-            </div>
-          </dl>
-          <p className="shift-verification-status">
-            Estado deste turno: <strong>{VERIFICATION_STATE_LABEL[record.state]}</strong>
-          </p>
+          <p className="mind-map-golden-short">{CHECKLIST_GOLDEN_RULE_SHORT}</p>
+          <span className={sourceKind === "nexa" ? "status-tag received" : "status-tag warning"}>{sourceTag}</span>
         </div>
 
         <div className="mind-map-branches" role="list">
@@ -201,25 +149,19 @@ export default function ActivityMindMap({
                     if (control.state === "nao_verificado") markSeen(control.id);
                   }}
                   aria-pressed={formed}
-                  aria-label={formed ? `${control.title}. ${MAP_TONE_LABEL[tone]}` : `Marcar ${control.title} e formar o ramo`}
+                  aria-label={formed ? control.title : `Marcar ${control.title}`}
                 >
                   <span className="mind-map-node-icon" aria-hidden>
-                    <Icon size={20} strokeWidth={2.2} />
+                    <Icon size={18} strokeWidth={2.2} />
                   </span>
                   <span className="mind-map-node-copy">
                     <strong>{control.title}</strong>
-                    <small>{formed ? MAP_TONE_LABEL[tone] : "Toque para formar o ramo"}</small>
                   </span>
                 </button>
-                {formed ? (
+                {formed && (
                   <div className="mind-map-detail">
-                    <p>{control.criterion}</p>
                     <p className="shift-control-criterion">{controlRuleReminder(sourceLabel, sourceKind, control.criterion)}</p>
                     <p className="shift-control-check">{controlGoCheck(control.id)}</p>
-                    <span className="mind-map-state">{CONTROL_STATE_LABEL[control.state]}</span>
-                    {control.state === "nao_consigo_mostrar" && (
-                      <p className="travou-device-notice">{TST_DEVICE_NOTICE}</p>
-                    )}
                     <div className="mind-map-actions">
                       {control.state !== "nao_consigo_mostrar" && (
                         <button type="button" className="mind-map-gap-button" onClick={() => markGap(control.id)}>
@@ -231,15 +173,6 @@ export default function ActivityMindMap({
                       </button>
                     </div>
                   </div>
-                ) : (
-                  <div className="mind-map-actions pending-actions">
-                    <button type="button" className="mind-map-mark" onClick={() => markSeen(control.id)}>
-                      Marcar
-                    </button>
-                    <button type="button" className="mind-map-gap-button" onClick={() => markGap(control.id)}>
-                      Não consigo mostrar
-                    </button>
-                  </div>
                 )}
               </article>
             );
@@ -247,15 +180,17 @@ export default function ActivityMindMap({
         </div>
       </div>
 
+      {anyFormed && (
+        <div className="mind-map-opened">
+          <p className="travou-device-notice">{TST_DEVICE_NOTICE}</p>
+          <small className="mind-map-shift-note">
+            Vale só para {formatShiftDate(context.date)} · {context.shiftLabel}. No próximo turno ou no dia seguinte, volta a Não verificado.
+          </small>
+        </div>
+      )}
+
       {openGap && (
         <div className="shift-gap mind-map-gap" role="status">
-          <strong>{openGap.title}</strong>
-          <p>{controlRuleReminder(sourceLabel, sourceKind, openGap.criterion)}</p>
-          <p className="shift-control-check">{controlGoCheck(openGap.id)}</p>
-          <p className="travou-device-notice">{TST_DEVICE_NOTICE}</p>
-          <button type="button" className="shift-gap-undo" onClick={() => unmarkControl(openGap.id)}>
-            Desmarcar e voltar a Não verificado
-          </button>
           <TravouFlow
             activityId={activityId}
             activityName={activityName}
@@ -267,20 +202,6 @@ export default function ActivityMindMap({
           />
         </div>
       )}
-
-      {record.state === "consigo_mostrar" ? (
-        <p className="quality-ok">Os ramos deste turno foram vistos. Isso não aprova a atividade.</p>
-      ) : record.state === "lacuna" ? (
-        <p className="shift-gap-note">A lacuna deste turno permanece neste aparelho. Volte ao campo e confira o que ainda precisa estar garantido. A atividade não deve ser tratada como controlada.</p>
-      ) : (
-        liveControls.length > 0 && (
-          <button type="button" className="primary-button" onClick={confirmHappyPath}>
-            Consigo mostrar as barreiras deste turno
-          </button>
-        )
-      )}
-      <small className="mind-map-shift-note">A verificação vale só para {formatShiftDate(context.date)} · turno {context.shiftLabel}. No próximo turno ou no dia seguinte, volta a Não verificado.</small>
-      <p className="travou-device-notice">{TST_DEVICE_NOTICE}</p>
     </section>
   );
 }

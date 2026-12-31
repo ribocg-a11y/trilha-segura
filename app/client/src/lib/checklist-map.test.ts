@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolveAllContentSlots } from "./content-slots";
 import {
+  CHECKLIST_GOLDEN_RULE_SHORT,
   CHECKLIST_MAP_HOWTO,
   CHECKLIST_MAP_PURPOSE,
   activityIcon,
@@ -19,6 +20,7 @@ describe("checklist mind map", () => {
     expect(CHECKLIST_MAP_PURPOSE).toMatch(/inteligência de apoio/i);
     expect(CHECKLIST_MAP_PURPOSE).toMatch(/Não é enviada a ninguém/);
     expect(CHECKLIST_MAP_HOWTO).toMatch(/mapa começa incompleto/i);
+    expect(CHECKLIST_GOLDEN_RULE_SHORT.length).toBeLessThan(80);
   });
 
   it("gives every critical activity and control a memory icon", () => {

@@ -46,6 +46,9 @@ export const CHECKLIST_MAP_PURPOSE =
 export const CHECKLIST_MAP_HOWTO =
   "O mapa começa incompleto. Toque em um controle ou em uma barreira para o ramo se formar. A cor mostra o que já foi visto e o que ainda falta ver.";
 
+export const CHECKLIST_GOLDEN_RULE_SHORT =
+  "Se a barreira crítica faltar, a atividade não está controlada.";
+
 export type MapBranchTone = "missing" | "seen" | "gap";
 
 export type MapProgress = {
