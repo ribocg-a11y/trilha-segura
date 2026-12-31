@@ -47,6 +47,7 @@ import { catalogToDocument, findCatalogDocument, loadAcervoCatalog, type Catalog
 import { describeDocumentReading } from "@/lib/ai-help";
 import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot } from "@/lib/content-slots";
 import { TRAVOU_DEVICE_NOTICE } from "@/lib/travou";
+import { TST_CHECK_PURPOSE } from "@/lib/tst-check";
 import { readSavedOfflinePack, saveOfflinePack as persistOfflinePack } from "@/lib/offline-pack";
 
 type Lens = "colaborador" | "lider" | "tecnico";
@@ -435,7 +436,7 @@ export default function Deadlines() {
         <section className="guide-panel">
           <span className="eyebrow">GUIA DE ACOMPANHAMENTO TÉCNICO</span>
           <h2>Que trabalho você está fiscalizando?</h2>
-          <p>Digite a atividade. O briefing começa pelos controles indispensáveis. A foto e o guia não aprovam a tarefa.</p>
+          <p>Digite a atividade. {TST_CHECK_PURPOSE} O briefing começa pelos controles indispensáveis. A foto e o guia não aprovam a tarefa.</p>
           <div className="field-ask">
             <input value={activityQuery} onChange={(event) => setActivityQuery(event.target.value)} placeholder="Ex.: trabalho em altura ou espaço confinado" />
             <button onClick={() => askByVoice(setActivityQuery)} aria-label="Ditar atividade"><Mic size={16} /></button>
@@ -489,6 +490,9 @@ export default function Deadlines() {
                 controls={activitySlot.controls}
                 emptyControlsNote={`O documento Nexa desta atividade já está no acervo. Leia os controles em ${activitySlot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.`}
                 stopRule={activity.stopRule || STOP_RULE}
+                sourceLabel={activitySlot.sourceLabel}
+                sourceKind={activitySlot.sourceKind}
+                stateLabels={activitySlot.stateLabels}
                 travouSource="briefing"
               />
               <div className="topic-list">

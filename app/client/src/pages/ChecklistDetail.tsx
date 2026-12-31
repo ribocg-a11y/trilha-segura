@@ -5,6 +5,7 @@ import ShiftVerification from "@/components/ShiftVerification";
 import { loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
 import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot } from "@/lib/content-slots";
 import { STOP_RULE, criticalActivities } from "@/lib/pilot-data";
+import { TST_CHECK_PURPOSE } from "@/lib/tst-check";
 
 export default function ChecklistDetail() {
   const [, params] = useRoute("/checklists/:checklistId");
@@ -31,6 +32,7 @@ export default function ChecklistDetail() {
       <section className="prazos-hero">
         <span className="eyebrow">CONTROLES INDISPENSÁVEIS</span>
         <h1>{activity.name}</h1>
+        <p>{TST_CHECK_PURPOSE}</p>
         <p>{slot.notice}</p>
         <div>
           {slot.stateLabels.map((label) => (
@@ -68,6 +70,9 @@ export default function ChecklistDetail() {
           controls={slot.controls}
           emptyControlsNote={`O documento Nexa desta atividade já está no acervo. Leia os controles em ${slot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.`}
           stopRule={STOP_RULE}
+          sourceLabel={slot.sourceLabel}
+          sourceKind={slot.sourceKind}
+          stateLabels={slot.stateLabels}
         />
         <div className="crm-block">
           <h3>4 · Depois da barreira</h3>

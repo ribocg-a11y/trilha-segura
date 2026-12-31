@@ -141,6 +141,9 @@ button { cursor:pointer; }
 .layer-check button.gap{background:#8b2e12;border-color:#8b2e12;color:#fff}
 .shift-verification{display:grid;gap:10px}
 .shift-verification h3{margin:0}
+.shift-verification-purpose,.shift-verification-source{margin:0;font-size:14px;line-height:1.45}
+.shift-verification-purpose{font-weight:700}
+.shift-verification-labels{display:flex;flex-wrap:wrap;gap:6px}
 .shift-verification-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
 .shift-verification-meta div{background:#fff;border:1px solid var(--nexa-line);border-radius:10px;padding:8px 10px}
 .shift-verification-meta dt{font-size:10px;letter-spacing:1px;font-weight:800;color:#92877E}
@@ -148,15 +151,20 @@ button { cursor:pointer; }
 .shift-verification-question{margin:0;font:700 16px/1.35 Outfit,sans-serif}
 .shift-verification-status{margin:0;font-size:13px}
 .shift-control-list{display:grid;gap:8px}
-.shift-control{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--nexa-line);border-radius:12px;padding:10px}
+.shift-control{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;border:1px solid var(--nexa-line);border-radius:12px;padding:10px}
 .shift-control.gap{border-color:#f0b6a0;background:#fff8f4}
+.shift-control-body{display:grid;gap:4px;flex:1;min-width:0}
 .shift-control strong,.shift-control span{display:block}
 .shift-control span{font-size:12px;color:var(--muted);margin-top:3px}
+.shift-control-source{font-size:12px;color:var(--nexa-gray);font-weight:700}
+.shift-control-criterion,.shift-control-check{margin:0;font-size:13px;line-height:1.45}
+.shift-control-check{font-weight:700}
 .shift-control button{border:1px solid var(--nexa-line);background:#fff;border-radius:10px;padding:9px 11px;font-size:12px;color:var(--nexa-gray)}
 .shift-control button.active.gap,.shift-control button.gap{background:#8b2e12;border-color:#8b2e12;color:#fff}
 .shift-gap{border:1px solid #f0b6a0;background:#fff8f4;border-radius:12px;padding:12px;display:grid;gap:6px}
 .shift-gap p,.shift-gap-note{margin:0;font-size:13px;line-height:1.45}
 .shift-gap-note{color:#8b2e12}
+.travou-record-local p{color:var(--ink)}
 .shift-verification .primary-button{justify-content:center}
 .shift-verification small{font-size:12px;color:var(--muted)}
 .travou-help-block,.travou-flow,.travou-record,.travou-manual{background:#fff;border:1px solid var(--nexa-line);border-radius:16px;padding:16px;margin:12px 0;display:grid;gap:10px}
