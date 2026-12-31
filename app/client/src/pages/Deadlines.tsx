@@ -277,8 +277,8 @@ export default function Deadlines() {
 
       <section className="lens-card">
         <div>
-          <span className="eyebrow">PARA QUEM VOCÊ ESTÁ CONSULTANDO?</span>
-          <p>Troque a perspectiva sem trocar a fonte oficial.</p>
+          <span className="eyebrow">ESCOLHA A SUA VISÃO</span>
+          <p>A regra oficial é a mesma. Muda só o que aparece primeiro para o seu papel.</p>
         </div>
         <div className="lens-switch">
           <button className={lens === "colaborador" ? "active" : ""} onClick={() => changeLens("colaborador")}><ClipboardCheck size={15} /> Colaborador</button>
