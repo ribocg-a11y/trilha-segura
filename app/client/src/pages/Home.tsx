@@ -153,7 +153,7 @@ const shortcuts: Shortcut[] = [
   { label: "Fadiga e prontidão", detail: "Abrir sono, PRONTOS e aptidão", icon: UsersRound, tone: "blue" },
   { label: "Documentos e formulários", detail: "Abrir o acervo oficial", icon: FileText, tone: "blue" },
   { label: "Emergência Vazante", detail: "Canais oficiais de acionamento", icon: ShieldAlert, tone: "emergency" },
-  { label: "Prazos importantes", detail: "Vencimentos e entregas", icon: CalendarClock, tone: "orange" },
+  { label: "Prazos importantes", detail: "Abrir vencimentos e entregas", icon: CalendarClock, tone: "orange" },
 ];
 
 function storageRead<T>(key: string, fallback: T): T {

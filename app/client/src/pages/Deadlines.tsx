@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   Bell,
   BookOpen,
+  CalendarClock,
   Camera,
   CheckCircle2,
   ChevronRight,
@@ -125,6 +126,7 @@ export default function Deadlines() {
   }, []);
 
   const visibleItems = tab === "agora" ? agoraItems : tab === "ciclos" ? cicloItems : [...agoraItems, ...cicloItems].filter((item) => preparations.includes(item.id) || alerts.includes(item.id));
+  const highlightedDeadlines = [...cicloItems, ...agoraItems];
   const revisionWarning = useMemo(() => {
     if (!matchedDocument || !typedRevision.trim()) return null;
     if (matchedDocument.revision.toLowerCase().includes(typedRevision.trim().toLowerCase())) return null;
@@ -134,6 +136,12 @@ export default function Deadlines() {
   function changeLens(next: Lens) {
     setLens(next);
     recordUsage("lente", next);
+  }
+
+  function openDeadline(itemId: string) {
+    const nextTab = cicloItems.some((item) => item.id === itemId) ? "ciclos" : "agora";
+    setTab(nextTab);
+    window.setTimeout(() => document.getElementById("prazos-lista")?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
   }
 
   async function handleFile(file: File) {
@@ -268,11 +276,30 @@ export default function Deadlines() {
   }
 
   return (
-    <AppShell eyebrow="ROTINAS DA UNIDADE" title="Vazante · Contratadas" active="Prazos e rotinas">
+    <AppShell eyebrow="PRAZOS DA UNIDADE" title="Vazante · Prazos" active="Prazos e rotinas">
       <section className="prazos-hero">
-        <span className="eyebrow">PRAZOS E ROTINAS · VISÃO OPERACIONAL</span>
-        <h1>O que eu preciso fazer agora?</h1>
-        <p>Orientação curta, próximo passo e canal certo para não parar a atividade por falta de informação.</p>
+        <span className="eyebrow">PRAZOS IMPORTANTES</span>
+        <h1>Vencimentos e entregas</h1>
+        <p>Veja o que vence, o que entregar e o que preparar. Os prazos seguem o padrão oficial da Nexa.</p>
+      </section>
+
+      <section className="prazos-now" aria-label="Prazos oficiais desta página">
+        <div className="prazos-now-head">
+          <div>
+            <span className="eyebrow">O QUE VENCE OU PRECISA SER ENTREGUE</span>
+            <h2>Prazos desta página</h2>
+          </div>
+          <CalendarClock size={22} />
+        </div>
+        <div className="prazos-now-grid">
+          {highlightedDeadlines.map((item) => (
+            <button key={item.id} className="prazos-now-card" onClick={() => openDeadline(item.id)}>
+              <span>{item.kind}</span>
+              <strong>{item.title}</strong>
+              <small>{item.path}</small>
+            </button>
+          ))}
+        </div>
       </section>
 
       <section className="lens-card">
@@ -288,7 +315,7 @@ export default function Deadlines() {
       </section>
 
       <div className="prazos-stats">
-        <div><strong>{agoraItems.length}</strong><span>itens nesta visão</span></div>
+        <div><strong>{agoraItems.length + cicloItems.length}</strong><span>prazos nesta página</span></div>
         <div><strong>{preparations.length}</strong><span>preparações registradas</span></div>
         <div><strong>{alerts.length}</strong><span>alertas voluntários</span></div>
       </div>
@@ -445,14 +472,14 @@ export default function Deadlines() {
       )}
 
       <div className="prazos-tabs">
-        <button className={tab === "agora" ? "active" : ""} onClick={() => setTab("agora")}>Agora</button>
+        <button className={tab === "agora" ? "active" : ""} onClick={() => setTab("agora")}>Prazos de agora</button>
         <button className={tab === "ciclos" ? "active" : ""} onClick={() => setTab("ciclos")}>Ciclos e entregas</button>
         <button className={tab === "acoes" ? "active" : ""} onClick={() => setTab("acoes")}>Minhas ações</button>
       </div>
 
-      <section className="prazos-list">
-        <div className="prazos-list-head"><div><span className="eyebrow">CAMINHO OPERACIONAL</span><h2>{tab === "acoes" ? "O que você marcou para acompanhar" : "O que merece atenção primeiro"}</h2></div><span>{visibleItems.length} itens</span></div>
-        {visibleItems.length === 0 && <p className="panel-empty">Nenhuma ação marcada ainda. Use Marcar preparação ou Salvar alerta nos itens acima.</p>}
+      <section className="prazos-list" id="prazos-lista">
+        <div className="prazos-list-head"><div><span className="eyebrow">PRAZOS DESTA VISÃO</span><h2>{tab === "acoes" ? "O que você marcou para acompanhar" : tab === "ciclos" ? "Ciclos e entregas oficiais" : "Prazos para agir agora"}</h2></div><span>{visibleItems.length} prazos</span></div>
+        {visibleItems.length === 0 && <p className="panel-empty">Nenhuma ação marcada ainda. Marque preparação ou salve alerta em Prazos de agora ou em Ciclos e entregas.</p>}
         {visibleItems.map((item) => (
           <article className="prazo-item" key={item.id}>
             <div>

@@ -74,6 +74,14 @@ button { cursor:pointer; }
 .prazos-hero{margin-bottom:18px}
 .prazos-hero h1{font:700 36px/1.05 Outfit,sans-serif;margin:8px 0;color:var(--nexa-gray)}
 .prazos-hero p{margin:0;color:var(--muted);font-size:14px;max-width:640px}
+.prazos-now{margin:0 0 16px;padding:16px;border:1px solid #F0B6A0;border-radius:18px;background:#fff}
+.prazos-now-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;color:#FF5000}
+.prazos-now-head h2{font:800 22px/1.15 "Plus Jakarta Sans",sans-serif;margin:6px 0 0;color:var(--nexa-gray)}
+.prazos-now-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.prazos-now-card{text-align:left;border:1px solid var(--nexa-line);background:#FFF8F4;border-radius:14px;padding:12px;display:grid;gap:4px;cursor:pointer}
+.prazos-now-card span{font-size:10px;font-weight:800;letter-spacing:.04em;color:#C44716}
+.prazos-now-card strong{font:700 14px/1.3 Outfit,sans-serif;color:var(--nexa-gray)}
+.prazos-now-card small{font-size:12px;color:var(--muted)}
 .lens-card,.document-understand,.guide-panel,.prazo-item,.offline-pack-card,.admin-card,.document-reading{background:#fff;border:1px solid var(--nexa-line);border-radius:16px;padding:16px}
 .lens-card{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:14px}
 .lens-card p{margin:6px 0 0;font-size:12px;color:var(--muted)}
@@ -131,7 +139,7 @@ button { cursor:pointer; }
 .admin-row,.admin-gap{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--nexa-line);padding:9px 0;font-size:12px}
 .admin-gap{flex-direction:column}
 .document-card{text-decoration:none;color:inherit}
-@media(max-width:680px){.prazos-hero h1{font-size:30px}.lens-card,.prazo-item,.offline-pack-card,.official-qr{flex-direction:column;align-items:flex-start}.prazos-stats,.admin-grid{grid-template-columns:1fr}.field-ask{flex-wrap:wrap}.prazos-tabs{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.prazos-hero h1{font-size:30px}.lens-card,.prazo-item,.offline-pack-card,.official-qr{flex-direction:column;align-items:flex-start}.prazos-stats,.admin-grid,.prazos-now-grid{grid-template-columns:1fr}.field-ask{flex-wrap:wrap}.prazos-tabs{grid-template-columns:1fr 1fr}}
 
 /* v0.9 — esclarecimento antes da resposta */
 .ask-button{border:0;background:var(--nexa-orange);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700}
