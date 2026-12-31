@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import TravouFlow from "@/components/TravouFlow";
 import {
   readCurrentShiftVerification,
   saveControlGapVerification,
@@ -12,6 +13,7 @@ import {
   type ShiftControlInput,
   type ShiftVerificationRecord,
 } from "@/lib/shift-verification";
+import type { TravouSource } from "@/lib/travou";
 
 type ShiftVerificationProps = {
   activityId: string;
@@ -19,6 +21,7 @@ type ShiftVerificationProps = {
   controls: ShiftControlInput[];
   emptyControlsNote?: string;
   stopRule: string;
+  travouSource?: TravouSource;
 };
 
 export default function ShiftVerification({
@@ -27,6 +30,7 @@ export default function ShiftVerification({
   controls,
   emptyControlsNote,
   stopRule,
+  travouSource = "verificacao",
 }: ShiftVerificationProps) {
   const [now, setNow] = useState(() => new Date());
   const context = useMemo(() => currentShiftContext(now), [now]);
@@ -120,6 +124,14 @@ export default function ShiftVerification({
           <p>{openGap.title}</p>
           <p>{openGap.criterion}</p>
           <p>{stopRule}</p>
+          <TravouFlow
+            activityId={activityId}
+            activityName={activityName}
+            couldNotShow={openGap.title}
+            controlId={openGap.id}
+            controlTitle={openGap.title}
+            source={travouSource}
+          />
         </div>
       )}
       {happyPathDone ? (

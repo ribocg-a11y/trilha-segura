@@ -12,6 +12,14 @@ import {
   type ShiftContext,
   type ShiftVerificationRecord,
 } from "./shift-verification";
+import {
+  TRAVOU_DEVICE_NOTICE,
+  createTravouRecord,
+  isTravouRecord,
+  sameTravouGap,
+  type TravouInput,
+  type TravouRecord,
+} from "./travou";
 
 export type EscalationRecord = {
   id: string;
@@ -20,6 +28,8 @@ export type EscalationRecord = {
   returnDeadline: string;
   createdAt: string;
   status: "aberto";
+  delivery: "no_aparelho";
+  copyText: string;
 };
 
 export type PhotoReadingRecord = {
@@ -56,6 +66,8 @@ export type {
   ShiftVerificationState,
 } from "./shift-verification";
 
+export type { TravouRecord, TravouInput, TravouReasonId, TravouSource } from "./travou";
+
 const KEYS = {
   escalations: "trilha-escalations",
   readings: "trilha-photo-readings",
@@ -63,6 +75,7 @@ const KEYS = {
   locations: "trilha-access-locations",
   verifications: "trilha-control-verifications",
   shiftVerifications: "trilha-shift-verifications",
+  travou: "trilha-travou",
   preparations: "trilha-deadline-preparations",
   alerts: "trilha-deadline-alerts",
 };
@@ -94,16 +107,53 @@ export function readAccessLocations() {
   return read<AccessLocationRecord[]>(KEYS.locations, []);
 }
 
+function escalationCopyText(question: string) {
+  return [
+    "ENCAMINHAMENTO",
+    `Pergunta: ${question}`,
+    "Dono: a validar pela unidade",
+    "Prazo: a validar pela unidade",
+    "Canal oficial: ainda não existe",
+    TRAVOU_DEVICE_NOTICE,
+  ].join("\n");
+}
+
+function normalizeEscalation(value: unknown): EscalationRecord | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Partial<EscalationRecord>;
+  if (typeof record.id !== "string" || typeof record.question !== "string" || typeof record.createdAt !== "string") {
+    return null;
+  }
+  return {
+    id: record.id,
+    question: record.question,
+    owner: "a validar pela unidade",
+    returnDeadline: "a validar pela unidade",
+    createdAt: record.createdAt,
+    status: "aberto",
+    delivery: "no_aparelho",
+    copyText: typeof record.copyText === "string" && record.copyText.length > 0 ? record.copyText : escalationCopyText(record.question),
+  };
+}
+
+export function readEscalations() {
+  const stored = read<unknown>(KEYS.escalations, []);
+  if (!Array.isArray(stored)) return [];
+  return stored.map(normalizeEscalation).filter((record): record is EscalationRecord => Boolean(record));
+}
+
 export function saveEscalation(question: string) {
   const record: EscalationRecord = {
     id: crypto.randomUUID(),
     question,
-    owner: "Responsável do tema · a validar pela unidade",
-    returnDeadline: "Prazo de retorno · a validar pela unidade",
+    owner: "a validar pela unidade",
+    returnDeadline: "a validar pela unidade",
     createdAt: new Date().toISOString(),
     status: "aberto",
+    delivery: "no_aparelho",
+    copyText: escalationCopyText(question),
   };
-  write(KEYS.escalations, [record, ...read<EscalationRecord[]>(KEYS.escalations, [])]);
+  write(KEYS.escalations, [record, ...readEscalations()]);
   recordUsage("encaminhamento", question);
   return record;
 }
@@ -193,13 +243,50 @@ export function saveControlGapVerification(
   return saveShiftVerification(markControlGap(current, controlId));
 }
 
+function readStoredTravou(): TravouRecord[] {
+  const stored = read<unknown>(KEYS.travou, []);
+  if (!Array.isArray(stored)) return [];
+  return stored.filter(isTravouRecord);
+}
+
+export function readTravouRecords() {
+  return readStoredTravou();
+}
+
+export function readCurrentShiftTravouRecords(now: Date = new Date()) {
+  const context = currentShiftContext(now);
+  return readStoredTravou().filter((record) => record.date === context.date && record.shift === context.shift);
+}
+
+export function findTravouForGap(
+  activityId: string,
+  couldNotShow: string,
+  controlId: string | null = null,
+  now: Date = new Date(),
+) {
+  const context = currentShiftContext(now);
+  return (
+    readStoredTravou().find((record) => sameTravouGap(record, activityId, couldNotShow, controlId, context)) ?? null
+  );
+}
+
+export function saveTravou(input: TravouInput, now: Date = new Date()) {
+  const existing = findTravouForGap(input.activityId, input.couldNotShow.trim(), input.controlId ?? null, now);
+  if (existing) return existing;
+  const record = createTravouRecord(input, now);
+  write(KEYS.travou, [record, ...readStoredTravou()].slice(0, 80));
+  recordUsage("travou", `${record.activityId}:${record.reasonId}:${record.couldNotShow}`);
+  return record;
+}
+
 export function readAdminSnapshot() {
   return {
-    escalations: read<EscalationRecord[]>(KEYS.escalations, []),
+    escalations: readEscalations(),
     readings: read<PhotoReadingRecord[]>(KEYS.readings, []),
     usage: read<UsageRecord[]>(KEYS.usage, []),
     locations: read<AccessLocationRecord[]>(KEYS.locations, []),
     verifications: readCurrentShiftVerifications(),
+    travou: readTravouRecords(),
   };
 }
 
