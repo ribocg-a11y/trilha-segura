@@ -2,7 +2,7 @@ import { FileText } from "lucide-react";
 import { Link } from "wouter";
 import type { GuideSource } from "@/lib/field-guides";
 
-export default function GuideSourceBar({ sources }: { sources: GuideSource[] }) {
+export default function GuideSourceBar({ sources, showTitles = false }: { sources: GuideSource[]; showTitles?: boolean }) {
   return (
     <section className="guide-source-bar">
       <div>
@@ -13,7 +13,7 @@ export default function GuideSourceBar({ sources }: { sources: GuideSource[] }) 
         {sources.map((source) => (
           <Link key={source.id} href={`/documentos/${source.id}`} className="guide-source-link">
             <FileText size={15} />
-            <span>{source.code} · rev. {source.revision} · {source.page}</span>
+            <span>{showTitles ? source.title : `${source.code} · rev. ${source.revision} · ${source.page}`}</span>
           </Link>
         ))}
       </div>

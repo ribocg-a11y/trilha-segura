@@ -226,20 +226,20 @@ export const refusalGuide = {
 };
 
 export const fatigueGuide = {
-  definition: "Fadiga é a condição física ou mental de comprometimento do desempenho operacional, resultante de esforço excessivo, descanso insuficiente ou inadequações ergonômicas. Caracteriza-se pela diminuição da capacidade de resposta, atenção, raciocínio e vigilância.",
+  definition: "Fadiga é quando o corpo ou a mente não consegue manter o desempenho no trabalho. Pode vir de esforço demais, pouco descanso ou posto mal ajustado. A pessoa responde mais devagar e perde atenção, raciocínio e vigilância.",
   corporate: "A diretriz corporativa aplica-se a todas as operações da Nexa onde o estado de alerta seja um fator crítico de risco. É obrigatória para trabalhadores diretos, contratados e terceiros que desempenhem funções críticas ou com exposição significativa à fadiga.",
   now: [
-    { title: "Comunique agora", detail: "Na execução das atividades, comunique à sua liderança e/ou à SSO qualquer condição de fadiga ou sonolência que possa comprometer a segurança da condução." },
-    { title: "Avise se o estado mudar", detail: "Comunique imediatamente à supervisão caso o seu estado funcional se altere ao longo do turno." },
-    { title: "Não continue a tarefa crítica", detail: "Nenhum nível da organização poderá instruir um trabalhador a continuar uma tarefa quando tenha sido identificada fadiga que comprometa a segurança." },
+    { title: "Comunique agora", detail: "Se sentir fadiga ou sono a ponto de comprometer a segurança da condução, avise a liderança ou a SSO na hora." },
+    { title: "Avise se o estado mudar", detail: "Se o seu estado mudar ao longo do turno, comunique imediatamente à supervisão." },
+    { title: "Não continue a tarefa crítica", detail: "Ninguém pode mandar continuar uma tarefa quando a fadiga já compromete a segurança." },
   ],
   workerDuties: [
-    "Conhecer, entender e cumprir as diretrizes do programa de controle de fadiga e atenção.",
-    "Utilizar os equipamentos de telemetria de antifadiga conforme as orientações.",
-    "Identificar-se pelo crachá ao assumir a condução do veículo e/ou equipamento.",
-    "Reportar imediatamente à supervisão qualquer travamento ou irregularidade no equipamento de telemetria.",
-    "Nunca conduzir veículo ou equipamento sob influência de álcool, drogas ou substâncias que diminuam a aptidão.",
-    "É proibido o uso de telefone celular ou equipamento que desvie a atenção durante a condução.",
+    "Conhecer, entender e cumprir as regras do programa de controle de fadiga e atenção.",
+    "Usar os equipamentos de telemetria de antifadiga conforme as orientações.",
+    "Identificar-se pelo crachá ao assumir a condução do veículo ou do equipamento.",
+    "Avisar imediatamente a supervisão se o equipamento de telemetria travar ou apresentar irregularidade.",
+    "Nunca conduzir veículo ou equipamento sob efeito de álcool, drogas ou substâncias que diminuam a aptidão.",
+    "Não usar telefone celular nem outro equipamento que desvie a atenção durante a condução.",
   ],
   prontos: [
     "A realização do teste do Sistema de Prontidão é obrigatória no início da jornada.",
@@ -249,10 +249,10 @@ export const fatigueGuide = {
     "O Anexo IV é o questionário de triagem Prontos, com avaliação geral, perceptiva, mental e motora.",
   ],
   journey: [
-    "Para jornadas superiores a 4 horas e até 6 horas, é obrigatório um intervalo mínimo de 15 minutos.",
-    "Para jornadas superiores a 6 horas, é obrigatório um intervalo mínimo de 1 hora, podendo ser estendido conforme acordo ou convenção coletiva.",
-    "Descanso mínimo de 11 horas entre jornadas.",
-    "Parada imediata em caso de fadiga detectada e envio para sala de ativação.",
+    "Em jornada maior que 4 horas e até 6 horas, o intervalo mínimo é de 15 minutos.",
+    "Em jornada maior que 6 horas, o intervalo mínimo é de 1 hora, e pode ser maior conforme acordo ou convenção coletiva.",
+    "Entre uma jornada e outra, o descanso mínimo é de 11 horas.",
+    "Se a fadiga for detectada, a parada é imediata e a pessoa segue para a Sala de Ativação.",
   ],
-  culture: "O reporte oportuno de condições de fadiga é gerenciado como medida preventiva de segurança, sob enfoque de cultura justa, sem represálias por reportes realizados de boa-fé.",
+  culture: "Avisar fadiga a tempo é uma medida de segurança. O reporte feito de boa-fé não gera represália.",
 };
