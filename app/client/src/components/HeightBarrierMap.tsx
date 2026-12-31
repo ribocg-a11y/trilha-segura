@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import TravouFlow from "@/components/TravouFlow";
 import {
   BARRIER_DEVICE_NOTICE,
@@ -13,9 +13,9 @@ import {
   emptyHeightContext,
   heightControlRole,
   isHeightContextComplete,
-  plannedEvidenceFor,
   resultTone,
   scopeProgress,
+  shortHeightScopeSummary,
   type EvidenceResult,
   type HeightAccess,
   type HeightAnswer,
@@ -62,6 +62,46 @@ type HeightBarrierMapProps = {
 
 const RESULT_ACTIONS: EvidenceResult[] = ["validada", "insuficiente", "inconsistente", "nao_verificavel"];
 
+function shortStopRule(stopRule: string) {
+  return stopRule.replace(/\s*A anotação desta verificação fica neste aparelho\.?$/i, "").trim();
+}
+
+function shortSourceLabel(sourceLabel: string, sourceKind: "norma_geral" | "nexa") {
+  if (sourceKind === "nexa") return sourceLabel;
+  return sourceLabel.replace(/\s*·\s*norma geral de teste$/i, "").trim();
+}
+
+function FilePickButton({
+  label,
+  fileName,
+  onFile,
+}: {
+  label: string;
+  fileName?: string;
+  onFile: (file: File) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <div className="barrier-file">
+      <button type="button" className="barrier-file-button" onClick={() => inputRef.current?.click()}>
+        {label}
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) onFile(file);
+          event.target.value = "";
+        }}
+      />
+      {fileName && <small>{fileName}</small>}
+    </div>
+  );
+}
+
 export default function HeightBarrierMap({
   activityName,
   severeEvent,
@@ -70,7 +110,6 @@ export default function HeightBarrierMap({
   sourceLabel,
   sourceKind,
   stateLabels = [],
-  notice,
   travouSource = "verificacao",
 }: HeightBarrierMapProps) {
   const [now, setNow] = useState(() => new Date());
@@ -86,6 +125,7 @@ export default function HeightBarrierMap({
   const [editingScope, setEditingScope] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const refresh = () => setNow(new Date());
@@ -112,6 +152,7 @@ export default function HeightBarrierMap({
   const hue = activityHue("altura");
   const scopeReady = Boolean(barrier?.scopeReady) && !editingScope;
   const openGap = barrier?.controls.find((control) => control.id === openId && control.result !== "pendente" && control.result !== "validada");
+  const scopeSummary = barrier?.scopeReady ? shortHeightScopeSummary(barrier.context) : "";
 
   function refresh(next: ShiftVerificationRecord) {
     setRecord(next);
@@ -126,6 +167,7 @@ export default function HeightBarrierMap({
     if (!isHeightContextComplete(draft)) return;
     refresh(saveHeightScope(activityName, liveControls, draft, now));
     setEditingScope(false);
+    window.setTimeout(() => mapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
   }
 
   async function attachFile(controlId: string, kind: "foto" | "documento", file: File) {
@@ -149,9 +191,7 @@ export default function HeightBarrierMap({
         quality: quality.label,
         matchedCode,
         revision,
-        note: quality.ok
-          ? "O arquivo ficou só neste aparelho."
-          : quality.detail,
+        note: quality.ok ? undefined : quality.detail,
       }, now));
       setOpenId(controlId);
     } finally {
@@ -172,17 +212,13 @@ export default function HeightBarrierMap({
       data-verification-shift={record.shift}
       style={{ ["--map-hue" as string]: hue }}
     >
-      <p className="mind-map-purpose">Mapa de barreiras do piloto de trabalho em altura. Inteligência de apoio do TST. Não é enviada a ninguém.</p>
-      <p className="mind-map-howto">Delimite o escopo, confira cada barreira no campo e registre a evidência. Foto não aprova. Concluir o mapa não libera a atividade.</p>
-      {notice && <p className="mind-map-notice">{notice}</p>}
-
       <div className="mind-map-legend" aria-label="Cores do mapa">
         <span className="mind-map-swatch missing">Falta ver</span>
         <span className="mind-map-swatch seen">Validada no campo</span>
         <span className="mind-map-swatch gap">Lacuna</span>
       </div>
 
-      <div className="mind-map-stage">
+      <div className="mind-map-stage" ref={mapRef} data-height-map="true">
         <div className="mind-map-center">
           <span className="mind-map-center-icon" aria-hidden>
             <ActivityIcon size={22} strokeWidth={2.2} />
@@ -195,15 +231,14 @@ export default function HeightBarrierMap({
           ))}
           <p className="mind-map-event"><strong>Risco crítico.</strong> {severeEvent}</p>
           <p className="mind-map-event"><strong>Consequência.</strong> Queda de pessoa ou de objeto, com potencial de fatalidade ou lesão grave.</p>
-          <p className="mind-map-source">{sourceLabel}</p>
-          <p className="mind-map-notice">{stopRule}</p>
+          <p className="mind-map-source">{shortSourceLabel(sourceLabel, sourceKind)}</p>
+          <p className="mind-map-notice">{shortStopRule(stopRule)}</p>
         </div>
 
-        <div className="barrier-scope">
-          <span className="eyebrow">ESCOPO ANTES DA INSPEÇÃO</span>
-          {!scopeReady ? (
+        {!scopeReady ? (
+          <div className="barrier-scope" data-scope-form="true">
+            <span className="eyebrow">ESCOPO</span>
             <div className="barrier-scope-form">
-              <p>A inteligência local só delimita o escopo com o contexto informado pelo TST. A lista fechada continua com os cinco controles de teste da NR 35.</p>
               {HEIGHT_SCOPE_QUESTIONS.map((question) => (
                 <fieldset key={question.id} className="barrier-question">
                   <legend>{question.label}</legend>
@@ -230,7 +265,7 @@ export default function HeightBarrierMap({
                       {([
                         ["sim", "Sim"],
                         ["nao", "Não"],
-                        ["nao_sei", "Ainda não sei"],
+                        ["nao_sei", "Não sei"],
                       ] as Array<[HeightAnswer, string]>).map(([value, label]) => (
                         <button
                           key={value}
@@ -246,22 +281,11 @@ export default function HeightBarrierMap({
                 </fieldset>
               ))}
               <button type="button" className="primary-button" disabled={!isHeightContextComplete(draft)} onClick={confirmScope}>
-                Delimitar escopo
+                Abrir o mapa
               </button>
             </div>
-          ) : (
-            <div className="barrier-scope-ready" data-scope-justification="true">
-              <p>{barrier?.justification}</p>
-              <button type="button" className="mind-map-undo" onClick={() => setEditingScope(true)}>
-                Corrigir contexto
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {scopeReady && (
-        <>
+          </div>
+        ) : (
           <div className="mind-map-branches" role="list">
             {liveControls.map((control, index) => {
               const barrierControl = barrier?.controls.find((item) => item.id === control.id);
@@ -270,6 +294,8 @@ export default function HeightBarrierMap({
               const formed = openId === control.id || result !== "pendente";
               const Icon = controlIcon(control.id);
               const role = heightControlRole(control.id);
+              const photoName = barrierControl?.evidences.find((item) => item.kind === "foto")?.fileName;
+              const documentName = barrierControl?.evidences.find((item) => item.kind === "documento")?.fileName;
               return (
                 <article
                   key={control.id}
@@ -292,56 +318,37 @@ export default function HeightBarrierMap({
                     </span>
                     <span className="mind-map-node-copy">
                       <strong>{control.title}</strong>
-                      <small>{role.label} · {EVIDENCE_RESULT_LABEL[result]}</small>
+                      <small>{EVIDENCE_RESULT_LABEL[result]}</small>
                     </span>
                   </button>
                   {formed && (
                     <div className="mind-map-detail">
+                      {role.role && <p className="mind-map-state">{role.label}</p>}
                       <p className="shift-control-criterion">{controlRuleReminder(sourceLabel, sourceKind, control.criterion)}</p>
                       <p className="shift-control-check">{controlGoCheck(control.id)}</p>
-                      <p className="mind-map-state">{role.source ?? "Prevenção ou mitigação só entra quando o texto atual já classifica o controle."}</p>
-                      <div className="barrier-evidence-plan">
-                        <strong>Evidências previstas</strong>
-                        {plannedEvidenceFor(control.id).map((item) => (
-                          <p key={item.kind}><strong>{EVIDENCE_KIND_LABEL[item.kind]}.</strong> {item.note}</p>
-                        ))}
-                      </div>
                       <div className="barrier-attach">
-                        <label>
-                          Anexar foto neste aparelho
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(event) => {
-                              const file = event.target.files?.[0];
-                              if (file) void attachFile(control.id, "foto", file);
-                              event.target.value = "";
-                            }}
-                          />
-                        </label>
-                        <label>
-                          Anexar documento neste aparelho
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(event) => {
-                              const file = event.target.files?.[0];
-                              if (file) void attachFile(control.id, "documento", file);
-                              event.target.value = "";
-                            }}
-                          />
-                        </label>
-                        {busyId === control.id && <p>Lendo o arquivo neste aparelho…</p>}
+                        <FilePickButton
+                          label="Anexar foto"
+                          fileName={photoName}
+                          onFile={(file) => void attachFile(control.id, "foto", file)}
+                        />
+                        <FilePickButton
+                          label="Anexar documento"
+                          fileName={documentName}
+                          onFile={(file) => void attachFile(control.id, "documento", file)}
+                        />
+                        {busyId === control.id && <p>Lendo o arquivo…</p>}
                       </div>
                       {barrierControl?.evidences.map((evidence) => (
                         <p key={`${evidence.kind}-${evidence.attachedAt}`} className="mind-map-notice">
-                          {EVIDENCE_KIND_LABEL[evidence.kind]} no aparelho: {evidence.fileName ?? "sem arquivo"}.
-                          {evidence.quality ? ` ${evidence.quality}.` : ""}
-                          {evidence.matchedCode ? ` Código lido: ${evidence.matchedCode}.` : ""}
-                          {" "}O arquivo ficou só neste aparelho.
+                          {EVIDENCE_KIND_LABEL[evidence.kind]}: {evidence.fileName ?? "arquivo"}
+                          {evidence.quality ? ` · ${evidence.quality}` : ""}
+                          {evidence.matchedCode ? ` · ${evidence.matchedCode}` : ""}
                         </p>
                       ))}
-                      <p className="mind-map-notice">{PHOTO_DOES_NOT_APPROVE_BARRIER} A foto não confirma que a barreira está no campo. Sem conferência presencial, o resultado honesto é não verificável.</p>
+                      {(photoName || documentName) && (
+                        <p className="mind-map-notice">{PHOTO_DOES_NOT_APPROVE_BARRIER}</p>
+                      )}
                       <label className="barrier-field-check">
                         <input
                           type="checkbox"
@@ -356,6 +363,7 @@ export default function HeightBarrierMap({
                             key={item}
                             type="button"
                             className={result === item ? "active" : ""}
+                            disabled={item === "validada" && !barrierControl?.fieldChecked}
                             onClick={() => {
                               refresh(saveHeightResult(activityName, liveControls, control.id, item, now));
                               setOpenId(control.id);
@@ -375,14 +383,22 @@ export default function HeightBarrierMap({
                           Desmarcar
                         </button>
                       </div>
-                      {result === "validada" && !barrierControl?.fieldChecked && (
-                        <p className="shift-gap-note">Sem conferência presencial, o resultado honesto é não verificável.</p>
-                      )}
                     </div>
                   )}
                 </article>
               );
             })}
+          </div>
+        )}
+      </div>
+
+      {scopeReady && (
+        <>
+          <div className="barrier-scope barrier-scope-collapsed" data-scope-summary="true">
+            <p>{scopeSummary}</p>
+            <button type="button" className="mind-map-undo" onClick={() => setEditingScope(true)}>
+              Corrigir contexto
+            </button>
           </div>
 
           <div className="barrier-interrupt">
@@ -399,9 +415,7 @@ export default function HeightBarrierMap({
           <div className="barrier-close" data-scope-percent={progress.percent}>
             <p><strong>{progress.percent}%</strong> · {SCOPE_PERCENT_NOTICE}</p>
             <p>{progress.traversed} de {progress.total} barreiras com resultado. {progress.validated} validadas no campo.</p>
-            {barrier?.graveImminent ? (
-              <p className="shift-gap-note">{GRAVE_INTERRUPT_NOTICE}</p>
-            ) : barrier && canConsolidate(barrier) ? (
+            {barrier?.graveImminent ? null : barrier && canConsolidate(barrier) ? (
               <button type="button" className="primary-button" onClick={() => refresh(saveHeightConsolidation(activityName, liveControls, now))}>
                 Consolidar o escopo percorrido
               </button>
@@ -411,7 +425,6 @@ export default function HeightBarrierMap({
             {barrier?.consolidated && (
               <div className="mind-map-opened" data-consolidation="true">
                 <p><strong>Escopo percorrido neste turno.</strong> {FINISH_DOES_NOT_RELEASE}</p>
-                <p>Resultados: {barrier.controls.map((control) => `${liveControls.find((item) => item.id === control.id)?.title}: ${EVIDENCE_RESULT_LABEL[control.result]}`).join(" · ")}</p>
               </div>
             )}
           </div>

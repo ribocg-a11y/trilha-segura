@@ -83,25 +83,49 @@ export const EVIDENCE_RESULT_LABEL: Record<EvidenceResult, string> = {
 export const HEIGHT_SCOPE_QUESTIONS = [
   {
     id: "heightWork",
-    label: "A tarefa tem diferença de nível com risco de queda?",
+    label: "Diferença de nível com risco de queda?",
   },
   {
     id: "aboveTwoMeters",
-    label: "A diferença de nível observada passa de 2,00 m, como no controle de teste da NR 35?",
+    label: "Passa de 2,00 m?",
   },
   {
     id: "access",
-    label: "O acesso é por andaime, PTA/PEMT, escada ou outro meio?",
+    label: "Acesso",
   },
   {
     id: "fallingObjects",
-    label: "Há risco de queda de objetos?",
+    label: "Queda de objetos?",
   },
   {
     id: "peopleBelow",
-    label: "Há pessoas na área abaixo?",
+    label: "Pessoas abaixo?",
   },
 ] as const;
+
+const ANSWER_SHORT: Record<HeightAnswer, string> = {
+  sim: "sim",
+  nao: "não",
+  nao_sei: "não sei",
+};
+
+const ACCESS_SHORT: Record<HeightAccess, string> = {
+  andaime: "andaime",
+  pta: "PTA/PEMT",
+  escada: "escada",
+  outro: "outro meio",
+};
+
+export function shortHeightScopeSummary(context: HeightScopeContext) {
+  if (!isHeightContextComplete(context)) return "";
+  return [
+    `Queda: ${ANSWER_SHORT[context.heightWork as HeightAnswer]}`,
+    `2,00 m: ${ANSWER_SHORT[context.aboveTwoMeters as HeightAnswer]}`,
+    ACCESS_SHORT[context.access as HeightAccess],
+    `Objetos: ${ANSWER_SHORT[context.fallingObjects as HeightAnswer]}`,
+    `Abaixo: ${ANSWER_SHORT[context.peopleBelow as HeightAnswer]}`,
+  ].join(" · ");
+}
 
 const HEIGHT_GOLDEN_RULE = goldenRules.find((rule) => rule.number === 1);
 
@@ -143,7 +167,7 @@ export function heightControlRole(controlId: string): ControlRoleView {
   }
   return {
     role: null,
-    label: "Papel ainda não classificado no texto atual",
+    label: "",
     source: null,
   };
 }
@@ -158,11 +182,11 @@ export function plannedEvidenceFor(controlId: string): Array<{ kind: EvidenceKin
     },
     {
       kind: "documento",
-      note: "Documento no local, se o TST tiver o original. A leitura do código não aprova a barreira.",
+      note: "Documento no local, se o TST tiver o original.",
     },
     {
       kind: "foto",
-      note: PHOTO_DOES_NOT_APPROVE_BARRIER,
+      note: "Foto da barreira, se o TST quiser guardar neste aparelho.",
     },
   ];
 }

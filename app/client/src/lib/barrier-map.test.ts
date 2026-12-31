@@ -89,7 +89,7 @@ describe("height barrier pilot", () => {
     expect(heightControlRole("altura-sistema")).toMatchObject({ role: "prevencao", label: "Prevenção" });
     expect(heightControlRole("altura-ancoragem").source).toMatch(/ponto de ancoragem/);
     expect(heightControlRole("altura-resgate").role).toBeNull();
-    expect(heightControlRole("altura-analise").label).toMatch(/ainda não classificado/);
+    expect(heightControlRole("altura-analise").label).toBe("");
   });
 
   it("delimits a closed scope and rewrites the justification when the context changes", () => {
