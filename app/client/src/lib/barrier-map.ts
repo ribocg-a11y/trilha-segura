@@ -5,9 +5,6 @@ import type { ControlCheckState, ShiftControlInput } from "./shift-verification"
 
 export const HEIGHT_PILOT_ACTIVITY_ID = "altura";
 
-export const BARRIER_DEVICE_NOTICE =
-  "Nada saiu deste aparelho. Foto, documento e validação ficaram só aqui. A verificação não é enviada a ninguém.";
-
 export const PHOTO_DOES_NOT_APPROVE_BARRIER =
   "A foto não aprova a barreira, a capacidade, a certificação nem a eficácia.";
 
