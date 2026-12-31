@@ -438,13 +438,13 @@ export default function Home() {
     { label: "Checklists", icon: LayoutGrid },
     { label: "Ajuda e contatos", icon: LifeBuoy },
   ];
-  const context = { unit: "Unidade Vazante", contractor: "Contratadas" };
+  const context = { unit: "Unidade Vazante", contractor: "Assistente" };
 
   return (
     <div className="app-shell">
       <header className="topbar">
         <BrandLockup asLink compact />
-        <div className="location"><span className="eyebrow">PORTA DE ENTRADA · CONTRATADAS</span><strong>{context.unit} <ChevronRight size={15} /> {context.contractor}</strong></div>
+        <div className="location"><span className="eyebrow">PORTA DE ENTRADA · GESTÃO DE CONTRATADAS · SSO</span><strong>{context.unit} <ChevronRight size={15} /> {context.contractor}</strong></div>
         <div className="top-actions">
           <button className={`status-pill ${offline ? "offline" : "online"}`} onClick={() => setOffline(!offline)}>{offline ? <CloudOff size={16} /> : <Cloud size={16} />} {offline ? "Offline de teste" : "Online"}</button>
           <button className="avatar" aria-label="Perfil da contratada" onClick={() => navigate("/perfil")}>{initials}</button>
