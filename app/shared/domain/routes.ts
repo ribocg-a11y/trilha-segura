@@ -15,6 +15,7 @@ export const APP_ROUTES: AppRoute[] = [
   { path: "/documentos", label: "Documentos", phase: 5, ready: true },
   { path: "/documentos/:documentId", label: "Leitor documental", phase: 5, ready: true },
   { path: "/sistemas", label: "Sistemas e acessos", phase: 5, ready: true },
+  { path: "/mobilizacao", label: "Mobilização", phase: 5, ready: true },
   { path: "/checklists", label: "Checklists", phase: 5, ready: true },
   { path: "/checklists/:checklistId", label: "Checklist", phase: 5, ready: true },
   { path: "/ajuda", label: "Ajuda e contatos", phase: 5, ready: true },
