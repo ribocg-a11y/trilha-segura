@@ -46,6 +46,7 @@ import {
 } from "@/lib/pilot-data";
 import { listenOnce } from "@/lib/voice";
 import { catalogToDocument, findCatalogDocument, loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
+import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot, slotControlTitles } from "@/lib/content-slots";
 import { readSavedOfflinePack, saveOfflinePack as persistOfflinePack } from "@/lib/offline-pack";
 
 type Lens = "colaborador" | "lider" | "tecnico";
@@ -126,6 +127,8 @@ export default function Deadlines() {
     void loadAcervoCatalog().then((catalog) => setCatalogItems(catalog.itens)).catch(() => setCatalogItems([]));
   }, []);
 
+  const activitySlot = activity ? resolveContentSlot(activity.id, catalogItems) : null;
+  const slotControls = activitySlot ? slotControlTitles(activitySlot) : [];
   const visibleItems = tab === "agora" ? agoraItems : tab === "ciclos" ? cicloItems : [...agoraItems, ...cicloItems].filter((item) => preparations.includes(item.id) || alerts.includes(item.id));
   const highlightedDeadlines = [...cicloItems, ...agoraItems];
   const revisionWarning = useMemo(() => {
@@ -223,6 +226,15 @@ export default function Deadlines() {
   }
 
   function searchActivity() {
+    const found = findActivity(activityQuery);
+    if (found) {
+      setDialogue(null);
+      setDialogueStep(null);
+      setActivity(found);
+      setOpenTopic(null);
+      recordUsage("atividade", activityQuery);
+      return;
+    }
     const started = startDialogue(activityQuery);
     setDialogue(started.state);
     setDialogueStep(started.step);
@@ -423,22 +435,27 @@ export default function Deadlines() {
               </div>
             </div>
           )}
-          {activity && (
+          {activity && activitySlot && (
             <div className="crm-briefing">
               <div className="crm-block">
-                <span className="eyebrow">1 · CONTROLES INDISPENSÁVEIS — CRM</span>
+                <span className="eyebrow">1 · CONTROLES INDISPENSÁVEIS</span>
                 <h3>{activity.name}</h3>
-                <p>{activity.crmReady ? "Controles vinculados à fonte confirmada." : "Conteúdo demonstrativo. A fonte CRM oficial da unidade ainda não foi confirmada."}</p>
-                {activity.indispensableControls.length > 0 ? (
-                  <ol>{activity.indispensableControls.map((control) => <li key={control}>{control}</li>)}</ol>
+                <p>{activitySlot.notice}</p>
+                <div>
+                  {activitySlot.stateLabels.map((label) => (
+                    <span key={label} className={activitySlot.state === "padrao_nexa" ? "status-tag received" : "status-tag warning"}>{label}</span>
+                  ))}
+                </div>
+                {activitySlot.controls.length > 0 ? (
+                  <ol>{activitySlot.controls.map((control) => <li key={control.id}><strong>{control.title}.</strong> {control.criterion}</li>)}</ol>
                 ) : (
-                  <p>A lista de controles indispensáveis desta atividade ainda não pode ser publicada. Não complete a lacuna por inferência.</p>
+                  <p>O documento Nexa desta atividade já está no acervo. Leia os controles em {activitySlot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.</p>
                 )}
-                <small>{activity.source.title} · {activity.source.revision}</small>
+                <small>{activitySlot.sourceLabel}</small>
               </div>
               <div className="crm-block">
                 <span className="eyebrow">2 · EVENTO GRAVE</span>
-                <p>{activity.severeEvent}</p>
+                <p>{activitySlot.severeEvent}</p>
               </div>
               <div className="crm-block stop">
                 <span className="eyebrow">3 · REGRA DE OURO</span>
@@ -450,7 +467,7 @@ export default function Deadlines() {
                   <div className="layer-card" key={layer.id}>
                     <strong>{layer.title}</strong>
                     <span>{layer.focus}</span>
-                    {(activity.indispensableControls.length ? activity.indispensableControls : ["Consulte os controles da fonte oficial da Nexa"]).map((control) => {
+                    {(slotControls.length ? slotControls : ["Consulte os controles da fonte desta atividade"]).map((control) => {
                       const key = `${activity.id}:${layer.id}:${control}`;
                       return (
                         <div className="layer-check" key={key}>
@@ -476,7 +493,7 @@ export default function Deadlines() {
                   </ul>
                 </div>
               )}
-              <p className="limit-note">O sistema não aprova atividade, não concede liberação e não substitui APR, permissão ou inspeção técnica.</p>
+              <p className="limit-note">{PHOTO_DOES_NOT_APPROVE} {AI_DOES_NOT_PUBLISH} O sistema não aprova atividade, não concede liberação e não substitui APR, permissão ou inspeção técnica.</p>
             </div>
           )}
         </section>

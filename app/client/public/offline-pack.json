@@ -2,30 +2,7 @@
   "unit": "Vazante",
   "status": "local",
   "note": "Pacote local para consulta sem conexão. A leitura no App não aprova atividade.",
-  "criticalControls": [
-    {
-      "activity": "Trabalho em altura",
-      "status": "demonstrativo",
-      "source": "Conteúdo demonstrativo do protótipo. Fonte CRM oficial da unidade ainda não confirmada.",
-      "controls": [
-        "Proteção contra queda",
-        "Acesso e posicionamento",
-        "Proteção coletiva",
-        "Sistema contra quedas",
-        "Ancoragem",
-        "Compatibilidade dos equipamentos",
-        "Controle de queda de objetos",
-        "Plano de resgate",
-        "Condição real encontrada no campo"
-      ]
-    },
-    {
-      "activity": "Espaço confinado",
-      "status": "pendente",
-      "source": "Lista de controles indispensáveis ainda não publicada. Anexo 7 recebido cita PET e NR 33.",
-      "controls": []
-    }
-  ],
+  "criticalControls": [],
   "emergency": {
     "unit": "Unidade Vazante",
     "channels": [

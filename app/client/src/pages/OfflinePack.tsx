@@ -6,12 +6,15 @@ import AppShell from "@/components/AppShell";
 import { assetUrl } from "@/lib/asset-url";
 import { recordUsage } from "@/lib/local-store";
 import { loadOfflinePack, saveOfflinePack, type OfflinePack } from "@/lib/offline-pack";
+import { loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
+import { resolveAllContentSlots } from "@/lib/content-slots";
 
 export default function OfflinePackPage() {
   const [pack, setPack] = useState<OfflinePack | null>(null);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
 
   useEffect(() => {
     void loadOfflinePack()
@@ -20,7 +23,10 @@ export default function OfflinePackPage() {
         setSaved(result.saved);
       })
       .catch(() => setError("Não foi possível abrir o pacote neste aparelho. Conecte-se uma vez e salve a consulta offline."));
+    void loadAcervoCatalog().then((catalog) => setCatalogItems(catalog.itens)).catch(() => setCatalogItems([]));
   }, []);
+
+  const slots = resolveAllContentSlots(catalogItems);
 
   async function handleSave() {
     setSaving(true);
@@ -97,17 +103,19 @@ export default function OfflinePackPage() {
           <section className="offline-section">
             <span className="eyebrow">CONTROLES CRÍTICOS</span>
             <h2>O que o pacote já consegue mostrar</h2>
-            {pack.criticalControls.map((group) => (
-              <article key={group.activity} className="offline-control-card">
+            {slots.map((slot) => (
+              <article key={slot.activityId} className="offline-control-card">
                 <div className="offline-control-head">
-                  <strong>{group.activity}</strong>
-                  <span className="status-tag warning">{group.status === "demonstrativo" ? "DEMONSTRATIVO" : "PENDENTE"}</span>
+                  <strong>{slot.activityName}</strong>
+                  {slot.stateLabels.map((label) => (
+                    <span key={label} className={slot.state === "padrao_nexa" ? "status-tag received" : "status-tag warning"}>{label}</span>
+                  ))}
                 </div>
-                <p>{group.source}</p>
-                {group.controls.length > 0 ? (
-                  <ul>{group.controls.map((item) => <li key={item}>{item}</li>)}</ul>
+                <p>{slot.notice}</p>
+                {slot.controls.length > 0 ? (
+                  <ul>{slot.controls.map((item) => <li key={item.id}>{item.title}</li>)}</ul>
                 ) : (
-                  <p>A lista oficial desta atividade ainda não está publicada no pacote.</p>
+                  <p>Leia os controles em {slot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.</p>
                 )}
               </article>
             ))}

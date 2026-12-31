@@ -159,7 +159,7 @@ button { cursor:pointer; }
 .offline-siren-grid{grid-template-columns:repeat(3,1fr);margin-top:12px}
 .offline-siren-grid article{background:#F7F4F1;border-radius:12px;padding:12px;display:grid;gap:4px}
 .offline-control-card,.offline-doc-card{margin-top:10px}
-.offline-control-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.offline-control-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
 .offline-doc-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto}
 @media(max-width:680px){.offline-status-card,.offline-channel-card,.offline-doc-card,.offline-pack-card{flex-direction:column;align-items:flex-start}.offline-status-card .primary-button,.offline-channel-card .primary-button,.offline-doc-actions,.offline-pack-actions{margin-left:0}.offline-siren-grid{grid-template-columns:1fr}}
 .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
