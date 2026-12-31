@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import TravouFlow from "@/components/TravouFlow";
 import {
-  BARRIER_DEVICE_NOTICE,
   EVIDENCE_KIND_LABEL,
   EVIDENCE_RESULT_LABEL,
   FINISH_DOES_NOT_RELEASE,
@@ -42,7 +41,6 @@ import { assessPhotoQuality } from "@/lib/photo-quality";
 import { extractDocumentCode } from "@/lib/pilot-data";
 import {
   currentShiftContext,
-  formatShiftDate,
   type ShiftControlInput,
   type ShiftVerificationRecord,
 } from "@/lib/shift-verification";
@@ -430,13 +428,6 @@ export default function HeightBarrierMap({
           </div>
         </>
       )}
-
-      <div className="mind-map-opened">
-        <p className="travou-device-notice">{BARRIER_DEVICE_NOTICE}</p>
-        <small className="mind-map-shift-note">
-          Vale só para {formatShiftDate(context.date)} · {context.shiftLabel}. No próximo turno ou no dia seguinte, volta a Não verificado.
-        </small>
-      </div>
 
       {openGap && (
         <div className="shift-gap mind-map-gap" role="status">
