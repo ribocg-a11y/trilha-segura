@@ -14,6 +14,13 @@ import {
   type ShiftVerificationRecord,
 } from "@/lib/shift-verification";
 import type { TravouSource } from "@/lib/travou";
+import {
+  TST_CHECK_PURPOSE,
+  TST_DEVICE_NOTICE,
+  TST_GAP_NOTE,
+  controlGoCheck,
+  controlRuleReminder,
+} from "@/lib/tst-check";
 
 type ShiftVerificationProps = {
   activityId: string;
@@ -21,6 +28,9 @@ type ShiftVerificationProps = {
   controls: ShiftControlInput[];
   emptyControlsNote?: string;
   stopRule: string;
+  sourceLabel: string;
+  sourceKind: "norma_geral" | "nexa";
+  stateLabels?: string[];
   travouSource?: TravouSource;
 };
 
@@ -30,6 +40,9 @@ export default function ShiftVerification({
   controls,
   emptyControlsNote,
   stopRule,
+  sourceLabel,
+  sourceKind,
+  stateLabels = [],
   travouSource = "verificacao",
 }: ShiftVerificationProps) {
   const [now, setNow] = useState(() => new Date());
@@ -73,11 +86,21 @@ export default function ShiftVerification({
 
   const happyPathDone = record.state === "consigo_mostrar";
   const openGap = record.controls.find((control) => control.id === openGapId) ?? null;
+  const ruleReminder = controlRuleReminder(sourceLabel, sourceKind);
 
   return (
     <div className="crm-block shift-verification" data-verification-state={record.state} data-verification-date={record.date} data-verification-shift={record.shift}>
-      <span className="eyebrow">VERIFICAÇÃO DO TURNO</span>
+      <span className="eyebrow">CONFERIR A TAREFA AGORA</span>
       <h3>{activityName}</h3>
+      <p className="shift-verification-purpose">{TST_CHECK_PURPOSE}</p>
+      {stateLabels.length > 0 && (
+        <div className="shift-verification-labels">
+          {stateLabels.map((label) => (
+            <span key={label} className={label === "Padrão Nexa" ? "status-tag received" : "status-tag warning"}>{label}</span>
+          ))}
+        </div>
+      )}
+      <p className="shift-verification-source">{ruleReminder}</p>
       <dl className="shift-verification-meta">
         <div>
           <dt>Atividade</dt>
@@ -96,7 +119,7 @@ export default function ShiftVerification({
           <dd>a classificar</dd>
         </div>
       </dl>
-      <p className="shift-verification-question">Qual barreira você não consegue mostrar agora?</p>
+      <p className="shift-verification-question">O que você ainda precisa garantir nesta tarefa?</p>
       <p className="shift-verification-status">
         Estado deste turno: <strong>{VERIFICATION_STATE_LABEL[record.state]}</strong>
       </p>
@@ -104,8 +127,11 @@ export default function ShiftVerification({
       <div className="shift-control-list">
         {record.controls.map((control) => (
           <article key={control.id} className={`shift-control ${control.state === "nao_consigo_mostrar" ? "gap" : ""}`} data-control-state={control.state}>
-            <div>
+            <div className="shift-control-body">
               <strong>{control.title}</strong>
+              <span className="shift-control-source">{ruleReminder}</span>
+              <p className="shift-control-criterion">{control.criterion}</p>
+              <p className="shift-control-check">{controlGoCheck(control.title, control.criterion)}</p>
               <span>{CONTROL_STATE_LABEL[control.state]}</span>
             </div>
             <button
@@ -120,30 +146,38 @@ export default function ShiftVerification({
       </div>
       {openGap && (
         <div className="shift-gap" role="status">
-          <strong>Lacuna deste controle</strong>
+          <strong>O que ainda precisa estar garantido</strong>
           <p>{openGap.title}</p>
+          <p>{ruleReminder}</p>
           <p>{openGap.criterion}</p>
+          <p>{controlGoCheck(openGap.title, openGap.criterion)}</p>
           <p>{stopRule}</p>
+          <p className="shift-gap-note">{TST_GAP_NOTE}</p>
+          <p className="travou-device-notice">{TST_DEVICE_NOTICE}</p>
           <TravouFlow
             activityId={activityId}
             activityName={activityName}
             couldNotShow={openGap.title}
             controlId={openGap.id}
             controlTitle={openGap.title}
+            criterion={openGap.criterion}
+            sourceLabel={sourceLabel}
+            sourceKind={sourceKind}
             source={travouSource}
+            audience="tst"
           />
         </div>
       )}
       {happyPathDone ? (
         <p className="quality-ok">As barreiras deste turno foram marcadas como demonstráveis. Isso não aprova a atividade.</p>
       ) : record.state === "lacuna" ? (
-        <p className="shift-gap-note">A lacuna deste turno permanece aberta. A atividade não deve ser tratada como controlada.</p>
+        <p className="shift-gap-note">A lacuna deste turno permanece neste aparelho. Volte ao campo e confira o que ainda precisa estar garantido. A atividade não deve ser tratada como controlada.</p>
       ) : (
         <button type="button" className="primary-button" onClick={confirmHappyPath}>
           Consigo mostrar as barreiras deste turno
         </button>
       )}
-      <small>A verificação vale só para {formatShiftDate(context.date)} · turno {context.shiftLabel}. No próximo turno ou no dia seguinte, volta a Não verificado.</small>
+      <small>A verificação vale só para {formatShiftDate(context.date)} · turno {context.shiftLabel}. No próximo turno ou no dia seguinte, volta a Não verificado. {TST_DEVICE_NOTICE}</small>
     </div>
   );
 }

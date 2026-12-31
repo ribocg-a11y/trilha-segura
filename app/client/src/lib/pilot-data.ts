@@ -1,4 +1,5 @@
 import { getGeneralStandard } from "./general-standards";
+import { TST_STOP_RULE } from "./tst-check";
 
 export type SourceStatus = "recebida" | "piloto" | "pendente";
 
@@ -56,8 +57,7 @@ export type CriticalActivity = {
   stopRule: string;
 };
 
-export const STOP_RULE =
-  "Se uma barreira crítica não estiver presente, compatível, compreendida ou demonstrável, a atividade não deve ser tratada como controlada. A lacuna deve ser registrada e encaminhada ao responsável definido.";
+export const STOP_RULE = TST_STOP_RULE;
 
 export const VERIFICATION_LAYERS = [
   { id: "gerente", title: "Gerentes gerais e gerentes", focus: "Visão sistêmica e de recursos." },

@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import AppShell from "@/components/AppShell";
 import { loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
 import { resolveAllContentSlots, SLOT_STATE_LABEL } from "@/lib/content-slots";
+import { TST_CHECK_PURPOSE } from "@/lib/tst-check";
 
 export default function Checklists() {
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
@@ -18,7 +19,7 @@ export default function Checklists() {
       <section className="prazos-hero">
         <span className="eyebrow">CHECKLISTS</span>
         <h1>Confira a barreira antes de avançar</h1>
-        <p>A lista abre pelos controles indispensáveis. Sem o documento Nexa da atividade, o App testa o fluxo com norma geral marcada como teste.</p>
+        <p>{TST_CHECK_PURPOSE} A lista abre pelos controles indispensáveis. Sem o documento Nexa da atividade, o App testa o fluxo com norma geral marcada como teste.</p>
       </section>
       <div className="support-list">
         {slots.map((slot) => (

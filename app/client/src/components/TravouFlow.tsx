@@ -10,6 +10,15 @@ import {
   type TravouRecord,
   type TravouSource,
 } from "@/lib/travou";
+import {
+  TST_DEVICE_NOTICE,
+  TST_TRAVOU_HEADING,
+  TST_TRAVOU_INTRO,
+  controlGoCheck,
+  controlRuleReminder,
+} from "@/lib/tst-check";
+
+type TravouAudience = "help" | "tst";
 
 type TravouFlowProps = {
   activityId: string;
@@ -17,7 +26,11 @@ type TravouFlowProps = {
   couldNotShow: string;
   controlId?: string | null;
   controlTitle?: string | null;
+  criterion?: string | null;
+  sourceLabel?: string | null;
+  sourceKind?: "norma_geral" | "nexa";
   source: TravouSource;
+  audience?: TravouAudience;
   onSaved?: (record: TravouRecord) => void;
 };
 
@@ -30,7 +43,33 @@ async function copyTravouText(value: string) {
   }
 }
 
-export function TravouRecordCard({ record }: { record: TravouRecord }) {
+export function TravouRecordCard({
+  record,
+  audience = "help",
+  criterion = null,
+  sourceLabel = null,
+  sourceKind = "norma_geral",
+}: {
+  record: TravouRecord;
+  audience?: TravouAudience;
+  criterion?: string | null;
+  sourceLabel?: string | null;
+  sourceKind?: "norma_geral" | "nexa";
+}) {
+  if (audience === "tst") {
+    return (
+      <article className="travou-record travou-record-local" data-travou-status={record.status} data-travou-id={record.id} data-travou-audience="tst">
+        <span className="status-tag warning">Ficou neste aparelho</span>
+        <h3>{record.activityName}</h3>
+        <p><strong>Motivo.</strong> {record.reason}</p>
+        <p><strong>O que não pôde ser mostrado.</strong> {record.couldNotShow}</p>
+        {sourceLabel && <p>{controlRuleReminder(sourceLabel, sourceKind)}</p>}
+        {criterion && <p>{controlGoCheck(record.controlTitle || record.couldNotShow, criterion)}</p>}
+        <p className="travou-device-notice">{TST_DEVICE_NOTICE}</p>
+      </article>
+    );
+  }
+
   return (
     <article className="travou-record" data-travou-status={record.status} data-travou-id={record.id}>
       <span className="status-tag warning">{TRAVOU_STATUS_LABEL}</span>
@@ -57,13 +96,18 @@ export default function TravouFlow({
   couldNotShow,
   controlId = null,
   controlTitle = null,
+  criterion = null,
+  sourceLabel = null,
+  sourceKind = "norma_geral",
   source,
+  audience = "help",
   onSaved,
 }: TravouFlowProps) {
   const [reasonId, setReasonId] = useState<TravouReasonId | null>(null);
   const [record, setRecord] = useState<TravouRecord | null>(() =>
     findTravouForGap(activityId, couldNotShow, controlId),
   );
+  const localOnly = audience === "tst";
 
   useEffect(() => {
     setReasonId(null);
@@ -83,19 +127,33 @@ export default function TravouFlow({
     });
     setRecord(next);
     onSaved?.(next);
+    if (localOnly) {
+      toast(TST_DEVICE_NOTICE);
+      return;
+    }
     toast(TRAVOU_DEVICE_NOTICE, { description: "Dono e prazo continuam a validar pela unidade." });
   }
 
   if (record) {
-    return <TravouRecordCard record={record} />;
+    return (
+      <TravouRecordCard
+        record={record}
+        audience={audience}
+        criterion={criterion}
+        sourceLabel={sourceLabel}
+        sourceKind={sourceKind}
+      />
+    );
   }
 
   return (
-    <div className="travou-flow" data-travou-ready={reasonId ? "motivo" : "aberto"}>
-      <span className="eyebrow">TRAVOU</span>
-      <h3>Registrar o que travou neste turno</h3>
+    <div className="travou-flow" data-travou-ready={reasonId ? "motivo" : "aberto"} data-travou-audience={audience}>
+      <span className="eyebrow">{localOnly ? "ANOTAÇÃO LOCAL" : "TRAVOU"}</span>
+      <h3>{localOnly ? TST_TRAVOU_HEADING : "Registrar o que travou neste turno"}</h3>
       <p>
-        Dois toques gravam o motivo, a atividade e o que não pôde ser mostrado. O dono e o prazo continuam a validar pela unidade.
+        {localOnly
+          ? TST_TRAVOU_INTRO
+          : "Dois toques gravam o motivo, a atividade e o que não pôde ser mostrado. O dono e o prazo continuam a validar pela unidade."}
       </p>
       <dl className="shift-verification-meta">
         <div>
@@ -107,7 +165,9 @@ export default function TravouFlow({
           <dd>{couldNotShow}</dd>
         </div>
       </dl>
-      <div className="travou-reasons" role="group" aria-label="Motivo do Travou">
+      {localOnly && sourceLabel && <p>{controlRuleReminder(sourceLabel, sourceKind)}</p>}
+      {localOnly && criterion && <p>{controlGoCheck(controlTitle || couldNotShow, criterion)}</p>}
+      <div className="travou-reasons" role="group" aria-label={localOnly ? "O que observar agora" : "Motivo do Travou"}>
         {TRAVOU_REASONS.map((reason) => (
           <button
             key={reason.id}
@@ -120,9 +180,11 @@ export default function TravouFlow({
         ))}
       </div>
       <button type="button" className="primary-button" onClick={register} disabled={!reasonId}>
-        Registrar Travou
+        {localOnly ? "Guardar neste aparelho" : "Registrar Travou"}
       </button>
-      <p className="travou-device-notice">{TRAVOU_DEVICE_NOTICE} O canal oficial ainda não existe.</p>
+      <p className="travou-device-notice">
+        {localOnly ? TST_DEVICE_NOTICE : `${TRAVOU_DEVICE_NOTICE} O canal oficial ainda não existe.`}
+      </p>
     </div>
   );
 }
