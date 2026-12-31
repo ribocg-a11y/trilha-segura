@@ -20,22 +20,21 @@ import AppShell from "@/components/AppShell";
 import { assetUrl, routerBase } from "@/lib/asset-url";
 import ClarifyCard from "@/components/ClarifyCard";
 import OfficialQr from "@/components/OfficialQr";
+import ShiftVerification from "@/components/ShiftVerification";
 import { applyChoice, applyExplanation, startDialogue, type DialogueState, type DialogueStep } from "@/lib/clarify";
 import { extractRevisionHint, readDocumentText } from "@/lib/document-ocr";
 import {
-  readAdminSnapshot,
   readAlerts,
   readPreparations,
   recordUsage,
   saveEscalation,
   savePhotoReading,
-  saveVerification,
   toggleAlert,
   togglePreparation,
 } from "@/lib/local-store";
 import { assessPhotoQuality, type PhotoQuality } from "@/lib/photo-quality";
 import {
-  VERIFICATION_LAYERS,
+  STOP_RULE,
   criticalActivities,
   findActivity,
   extractDocumentCode,
@@ -46,7 +45,7 @@ import {
 } from "@/lib/pilot-data";
 import { listenOnce } from "@/lib/voice";
 import { catalogToDocument, findCatalogDocument, loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
-import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot, slotControlTitles } from "@/lib/content-slots";
+import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot } from "@/lib/content-slots";
 import { readSavedOfflinePack, saveOfflinePack as persistOfflinePack } from "@/lib/offline-pack";
 
 type Lens = "colaborador" | "lider" | "tecnico";
@@ -120,7 +119,6 @@ export default function Deadlines() {
   const [openTopic, setOpenTopic] = useState<Topic | null>(null);
   const [fieldQuestion, setFieldQuestion] = useState("");
   const [offlinePack, setOfflinePack] = useState(() => Boolean(readSavedOfflinePack()));
-  const [layerChecks, setLayerChecks] = useState<Record<string, string>>(() => readAdminSnapshot().verifications);
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
 
   useEffect(() => {
@@ -128,7 +126,6 @@ export default function Deadlines() {
   }, []);
 
   const activitySlot = activity ? resolveContentSlot(activity.id, catalogItems) : null;
-  const slotControls = activitySlot ? slotControlTitles(activitySlot) : [];
   const visibleItems = tab === "agora" ? agoraItems : tab === "ciclos" ? cicloItems : [...agoraItems, ...cicloItems].filter((item) => preparations.includes(item.id) || alerts.includes(item.id));
   const highlightedDeadlines = [...cicloItems, ...agoraItems];
   const revisionWarning = useMemo(() => {
@@ -282,12 +279,6 @@ export default function Deadlines() {
     } catch {
       toast("Não foi possível salvar agora", { description: "Conecte-se e tente de novo." });
     }
-  }
-
-  function markLayer(layerId: string, control: string, value: string) {
-    const key = `${activity?.id ?? "geral"}:${layerId}:${control}`;
-    saveVerification(key, value);
-    setLayerChecks((current) => ({ ...current, [key]: value }));
   }
 
   return (
@@ -461,25 +452,13 @@ export default function Deadlines() {
                 <span className="eyebrow">3 · REGRA DE OURO</span>
                 <p>{activity.stopRule}</p>
               </div>
-              <div className="crm-block">
-                <span className="eyebrow">4 · VERIFICAÇÃO EM TRÊS CAMADAS</span>
-                {VERIFICATION_LAYERS.map((layer) => (
-                  <div className="layer-card" key={layer.id}>
-                    <strong>{layer.title}</strong>
-                    <span>{layer.focus}</span>
-                    {(slotControls.length ? slotControls : ["Consulte os controles da fonte desta atividade"]).map((control) => {
-                      const key = `${activity.id}:${layer.id}:${control}`;
-                      return (
-                        <div className="layer-check" key={key}>
-                          <em>{control}</em>
-                          <button className={layerChecks[key] === "ok" ? "active" : ""} onClick={() => markLayer(layer.id, control, "ok")}>Demonstrável</button>
-                          <button className={layerChecks[key] === "gap" ? "active gap" : ""} onClick={() => markLayer(layer.id, control, "gap")}>Lacuna</button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
+              <ShiftVerification
+                activityId={activity.id}
+                activityName={activity.name}
+                controls={activitySlot.controls}
+                emptyControlsNote={`O documento Nexa desta atividade já está no acervo. Leia os controles em ${activitySlot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.`}
+                stopRule={activity.stopRule || STOP_RULE}
+              />
               <div className="topic-list">
                 {(Object.keys(topicLabels) as Topic[]).map((topic) => (
                   <button key={topic} className={openTopic === topic ? "active" : ""} onClick={() => setOpenTopic(openTopic === topic ? null : topic)}>{topicLabels[topic]}</button>

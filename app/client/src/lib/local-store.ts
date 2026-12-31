@@ -1,3 +1,18 @@
+import {
+  FRONT_UNCLASSIFIED,
+  blankShiftVerification,
+  currentShiftContext,
+  isCurrentShiftRecord,
+  isDatedShiftRecord,
+  markControlGap,
+  markHappyPath,
+  mergeControls,
+  overallState,
+  type ShiftControlInput,
+  type ShiftContext,
+  type ShiftVerificationRecord,
+} from "./shift-verification";
+
 export type EscalationRecord = {
   id: string;
   question: string;
@@ -35,12 +50,19 @@ export type AccessLocationRecord = {
   createdAt: string;
 };
 
+export type {
+  ShiftControlRecord,
+  ShiftVerificationRecord,
+  ShiftVerificationState,
+} from "./shift-verification";
+
 const KEYS = {
   escalations: "trilha-escalations",
   readings: "trilha-photo-readings",
   usage: "trilha-usage",
   locations: "trilha-access-locations",
   verifications: "trilha-control-verifications",
+  shiftVerifications: "trilha-shift-verifications",
   preparations: "trilha-deadline-preparations",
   alerts: "trilha-deadline-alerts",
 };
@@ -92,13 +114,92 @@ export function savePhotoReading(record: Omit<PhotoReadingRecord, "id" | "create
   recordUsage("foto", record.fileName);
 }
 
+function readDatedShiftVerifications(): ShiftVerificationRecord[] {
+  const stored = read<unknown>(KEYS.shiftVerifications, []);
+  if (!Array.isArray(stored)) return [];
+  return stored.filter(isDatedShiftRecord).map((record) => ({
+    ...record,
+    front: FRONT_UNCLASSIFIED,
+  }));
+}
+
+function writeShiftVerifications(records: ShiftVerificationRecord[]) {
+  write(KEYS.shiftVerifications, records.slice(0, 80));
+}
+
+export function readShiftVerifications() {
+  return readDatedShiftVerifications();
+}
+
+export function readCurrentShiftVerifications(now: Date = new Date()) {
+  const context = currentShiftContext(now);
+  return readDatedShiftVerifications().filter((record) => isCurrentShiftRecord(record, context));
+}
+
+export function readCurrentShiftVerification(
+  activityId: string,
+  activityName: string,
+  controls: ShiftControlInput[],
+  now: Date = new Date(),
+  context: ShiftContext = currentShiftContext(now),
+): ShiftVerificationRecord {
+  const stored = readDatedShiftVerifications().find(
+    (record) => record.activityId === activityId && isCurrentShiftRecord(record, context),
+  );
+  if (!stored) return blankShiftVerification(activityId, activityName, controls, context);
+  const merged = mergeControls(stored.controls, controls);
+  return {
+    ...stored,
+    activityName,
+    front: FRONT_UNCLASSIFIED,
+    controls: merged,
+    state: overallState(merged, stored.state),
+  };
+}
+
+export function saveShiftVerification(record: ShiftVerificationRecord) {
+  const nextRecord: ShiftVerificationRecord = {
+    ...record,
+    front: FRONT_UNCLASSIFIED,
+    state: overallState(record.controls, record.state),
+    updatedAt: new Date().toISOString(),
+  };
+  const current = readDatedShiftVerifications().filter(
+    (item) => !(item.activityId === nextRecord.activityId && item.date === nextRecord.date && item.shift === nextRecord.shift),
+  );
+  writeShiftVerifications([nextRecord, ...current]);
+  recordUsage("verificacao", `${nextRecord.activityId}:${nextRecord.date}:${nextRecord.shift}:${nextRecord.state}`);
+  return nextRecord;
+}
+
+export function saveHappyPathVerification(
+  activityId: string,
+  activityName: string,
+  controls: ShiftControlInput[],
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(activityId, activityName, controls, now);
+  return saveShiftVerification(markHappyPath(current));
+}
+
+export function saveControlGapVerification(
+  activityId: string,
+  activityName: string,
+  controls: ShiftControlInput[],
+  controlId: string,
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(activityId, activityName, controls, now);
+  return saveShiftVerification(markControlGap(current, controlId));
+}
+
 export function readAdminSnapshot() {
   return {
     escalations: read<EscalationRecord[]>(KEYS.escalations, []),
     readings: read<PhotoReadingRecord[]>(KEYS.readings, []),
     usage: read<UsageRecord[]>(KEYS.usage, []),
     locations: read<AccessLocationRecord[]>(KEYS.locations, []),
-    verifications: read<Record<string, string>>(KEYS.verifications, {}),
+    verifications: readCurrentShiftVerifications(),
   };
 }
 

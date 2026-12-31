@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useRoute } from "wouter";
 import AppShell from "@/components/AppShell";
+import ShiftVerification from "@/components/ShiftVerification";
 import { loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
 import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot } from "@/lib/content-slots";
-import { STOP_RULE, VERIFICATION_LAYERS, criticalActivities } from "@/lib/pilot-data";
+import { STOP_RULE, criticalActivities } from "@/lib/pilot-data";
 
 export default function ChecklistDetail() {
   const [, params] = useRoute("/checklists/:checklistId");
@@ -61,12 +62,15 @@ export default function ChecklistDetail() {
           <h3>3 · Regra de ouro da parada</h3>
           <p>{STOP_RULE}</p>
         </div>
+        <ShiftVerification
+          activityId={activity.id}
+          activityName={activity.name}
+          controls={slot.controls}
+          emptyControlsNote={`O documento Nexa desta atividade já está no acervo. Leia os controles em ${slot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.`}
+          stopRule={STOP_RULE}
+        />
         <div className="crm-block">
-          <h3>4 · Verificação em três camadas</h3>
-          {VERIFICATION_LAYERS.map((layer) => <p key={layer.id}><strong>{layer.title}.</strong> {layer.focus}</p>)}
-        </div>
-        <div className="crm-block">
-          <h3>5 · Depois da barreira</h3>
+          <h3>4 · Depois da barreira</h3>
           <p><strong>Documentos.</strong> {activity.documents.join(" ")}</p>
           <p><strong>Proteções.</strong> {activity.protections.join(" ")}</p>
           <p><strong>Pessoas.</strong> {activity.people.join(" ")}</p>
