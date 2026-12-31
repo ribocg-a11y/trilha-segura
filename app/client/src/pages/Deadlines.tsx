@@ -19,6 +19,7 @@ import AppShell from "@/components/AppShell";
 import { assetUrl, routerBase } from "@/lib/asset-url";
 import ClarifyCard from "@/components/ClarifyCard";
 import OfficialQr from "@/components/OfficialQr";
+import HeightBarrierMap from "@/components/HeightBarrierMap";
 import ShiftVerification from "@/components/ShiftVerification";
 import { applyChoice, applyExplanation, startDialogue, type DialogueState, type DialogueStep } from "@/lib/clarify";
 import { extractRevisionHint, readDocumentText } from "@/lib/document-ocr";
@@ -484,17 +485,31 @@ export default function Deadlines() {
                 <span className="eyebrow">3 · REGRA DE OURO</span>
                 <p>{activity.stopRule}</p>
               </div>
-              <ShiftVerification
-                activityId={activity.id}
-                activityName={activity.name}
-                controls={activitySlot.controls}
-                emptyControlsNote={`O documento Nexa desta atividade já está no acervo. Leia os controles em ${activitySlot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.`}
-                stopRule={activity.stopRule || STOP_RULE}
-                sourceLabel={activitySlot.sourceLabel}
-                sourceKind={activitySlot.sourceKind}
-                stateLabels={activitySlot.stateLabels}
-                travouSource="briefing"
-              />
+              {activity.id === "altura" ? (
+                <HeightBarrierMap
+                  activityName={activity.name}
+                  severeEvent={activitySlot.severeEvent}
+                  stopRule={activity.stopRule || STOP_RULE}
+                  controls={activitySlot.controls}
+                  sourceLabel={activitySlot.sourceLabel}
+                  sourceKind={activitySlot.sourceKind}
+                  stateLabels={activitySlot.stateLabels}
+                  notice={activitySlot.notice}
+                  travouSource="briefing"
+                />
+              ) : (
+                <ShiftVerification
+                  activityId={activity.id}
+                  activityName={activity.name}
+                  controls={activitySlot.controls}
+                  emptyControlsNote={`O documento Nexa desta atividade já está no acervo. Leia os controles em ${activitySlot.nexaDocumentCode}. A norma geral de teste não entra como Padrão Nexa.`}
+                  stopRule={activity.stopRule || STOP_RULE}
+                  sourceLabel={activitySlot.sourceLabel}
+                  sourceKind={activitySlot.sourceKind}
+                  stateLabels={activitySlot.stateLabels}
+                  travouSource="briefing"
+                />
+              )}
               <div className="topic-list">
                 {(Object.keys(topicLabels) as Topic[]).map((topic) => (
                   <button key={topic} className={openTopic === topic ? "active" : ""} onClick={() => setOpenTopic(openTopic === topic ? null : topic)}>{topicLabels[topic]}</button>

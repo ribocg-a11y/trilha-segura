@@ -621,11 +621,21 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
   .risk-mind-map .mind-map-center{position:sticky;top:18px}
   .risk-branches{grid-template-columns:1fr 1fr}
 }
+.barrier-scope,.barrier-close,.barrier-interrupt{display:grid;gap:8px;padding:12px;border:1px solid var(--nexa-line);border-radius:14px;background:#fff}
+.barrier-scope-form,.barrier-scope-ready,.barrier-evidence-plan,.barrier-attach{display:grid;gap:8px}
+.barrier-question{border:1px solid var(--nexa-line);border-radius:12px;padding:8px 10px;display:grid;gap:6px}
+.barrier-question legend{font-size:13px;font-weight:700;padding:0 4px}
+.barrier-choices{display:flex;flex-wrap:wrap;gap:6px}
+.barrier-choices button,.barrier-interrupt button,.barrier-close .primary-button{border:1px solid var(--nexa-line);background:#fff;border-radius:10px;padding:9px 11px;font-size:12px;color:var(--nexa-gray)}
+.barrier-choices button.active,.barrier-interrupt button.active,.mind-map-actions button.active{border-color:var(--nexa-orange);background:#FFF4EE;font-weight:700}
+.barrier-attach label,.barrier-field-check{display:grid;gap:4px;font-size:12px;font-weight:700}
+.barrier-attach input[type=file]{font-size:12px}
+.barrier-close p,.barrier-scope p{margin:0;font-size:13px;line-height:1.45}
 @media (max-width:680px){
   .mind-map-center{padding:10px 12px}
   .mind-map-center h1{font-size:22px}
   .mind-map-meta{grid-template-columns:1fr}
-  .mind-map-actions button,.mind-map .primary-button{width:100%;justify-content:center}
+  .mind-map-actions button,.mind-map .primary-button,.barrier-choices button,.barrier-interrupt button,.barrier-close .primary-button{width:100%;justify-content:center}
   .activity-mind-map .mind-map-branch,.risk-mind-map .mind-map-branch{padding-left:14px}
   .content:has(.mind-map){padding-bottom:calc(128px + env(safe-area-inset-bottom, 0px))}
   .mind-map{padding-bottom:24px}

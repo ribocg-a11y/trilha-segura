@@ -1,4 +1,23 @@
 import {
+  HEIGHT_PILOT_ACTIVITY_ID,
+  applyHeightScope,
+  attachBarrierEvidence,
+  barrierResultToControlState,
+  blankHeightBarrier,
+  consolidateBarrier,
+  isHeightBarrierState,
+  markFieldChecked,
+  heightBarrierInUse,
+  mergeBarrierControls,
+  setBarrierResult,
+  setGraveImminent,
+  unmarkBarrierControl,
+  type BarrierEvidenceRecord,
+  type EvidenceResult,
+  type HeightBarrierState,
+  type HeightScopeContext,
+} from "./barrier-map";
+import {
   FRONT_UNCLASSIFIED,
   blankShiftVerification,
   currentShiftContext,
@@ -189,6 +208,30 @@ export function readCurrentShiftVerifications(now: Date = new Date()) {
   return readDatedShiftVerifications().filter((record) => isCurrentShiftRecord(record, context));
 }
 
+function withHeightBarrier(
+  record: ShiftVerificationRecord,
+  controls: ShiftControlInput[],
+): ShiftVerificationRecord {
+  if (record.activityId !== HEIGHT_PILOT_ACTIVITY_ID) return record;
+  const barrier = isHeightBarrierState(record.barrier)
+    ? { ...record.barrier, controls: mergeBarrierControls(record.barrier.controls, controls) }
+    : blankHeightBarrier(controls);
+  const nextControls = record.controls.map((control) => {
+    const barrierControl = barrier.controls.find((item) => item.id === control.id);
+    return {
+      ...control,
+      state: barrierResultToControlState(barrierControl?.result ?? "pendente"),
+    };
+  });
+  const derived = overallState(nextControls, record.state);
+  return {
+    ...record,
+    barrier,
+    controls: nextControls,
+    state: barrier.graveImminent ? "lacuna" : derived === "consigo_mostrar" && !barrier.scopeReady ? "nao_verificado" : derived,
+  };
+}
+
 export function readCurrentShiftVerification(
   activityId: string,
   activityName: string,
@@ -199,22 +242,37 @@ export function readCurrentShiftVerification(
   const stored = readDatedShiftVerifications().find(
     (record) => record.activityId === activityId && isCurrentShiftRecord(record, context),
   );
-  if (!stored) return blankShiftVerification(activityId, activityName, controls, context);
+  if (!stored) {
+    const blank = blankShiftVerification(activityId, activityName, controls, context);
+    return activityId === HEIGHT_PILOT_ACTIVITY_ID
+      ? { ...blank, barrier: blankHeightBarrier(controls) }
+      : blank;
+  }
   const merged = mergeControls(stored.controls, controls);
-  return {
+  const next = {
     ...stored,
     activityName,
     front: FRONT_UNCLASSIFIED,
     controls: merged,
     state: overallState(merged, stored.state),
   };
+  if (activityId !== HEIGHT_PILOT_ACTIVITY_ID) return next;
+  if (isHeightBarrierState(stored.barrier) && heightBarrierInUse(stored.barrier)) {
+    return withHeightBarrier(next, controls);
+  }
+  return { ...next, barrier: isHeightBarrierState(stored.barrier) ? stored.barrier : blankHeightBarrier(controls) };
 }
 
 export function saveShiftVerification(record: ShiftVerificationRecord) {
+  const aligned = record.activityId === HEIGHT_PILOT_ACTIVITY_ID && isHeightBarrierState(record.barrier) && heightBarrierInUse(record.barrier)
+    ? withHeightBarrier(record, record.controls)
+    : record;
   const nextRecord: ShiftVerificationRecord = {
-    ...record,
+    ...aligned,
     front: FRONT_UNCLASSIFIED,
-    state: overallState(record.controls, record.state),
+    state: aligned.activityId === HEIGHT_PILOT_ACTIVITY_ID && heightBarrierInUse(aligned.barrier)
+      ? aligned.state
+      : overallState(aligned.controls, aligned.state),
     updatedAt: new Date().toISOString(),
   };
   const current = readDatedShiftVerifications().filter(
@@ -265,7 +323,91 @@ export function saveControlUnmarkVerification(
   now: Date = new Date(),
 ) {
   const current = readCurrentShiftVerification(activityId, activityName, controls, now);
+  if (activityId === HEIGHT_PILOT_ACTIVITY_ID && current.barrier && heightBarrierInUse(current.barrier)) {
+    return saveShiftVerification({
+      ...current,
+      barrier: unmarkBarrierControl(current.barrier, controlId),
+    });
+  }
   return saveShiftVerification(unmarkControlGap(current, controlId));
+}
+
+function saveHeightBarrier(
+  activityName: string,
+  controls: ShiftControlInput[],
+  barrier: HeightBarrierState,
+  now: Date,
+) {
+  const current = readCurrentShiftVerification(HEIGHT_PILOT_ACTIVITY_ID, activityName, controls, now);
+  return saveShiftVerification({ ...current, barrier });
+}
+
+export function saveHeightScope(
+  activityName: string,
+  controls: ShiftControlInput[],
+  context: HeightScopeContext,
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(HEIGHT_PILOT_ACTIVITY_ID, activityName, controls, now);
+  const barrier = applyHeightScope(current.barrier ?? blankHeightBarrier(controls), context, controls);
+  return saveHeightBarrier(activityName, controls, barrier, now);
+}
+
+export function saveHeightEvidence(
+  activityName: string,
+  controls: ShiftControlInput[],
+  controlId: string,
+  evidence: Omit<BarrierEvidenceRecord, "attachedAt">,
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(HEIGHT_PILOT_ACTIVITY_ID, activityName, controls, now);
+  const barrier = attachBarrierEvidence(current.barrier ?? blankHeightBarrier(controls), controlId, evidence);
+  return saveHeightBarrier(activityName, controls, barrier, now);
+}
+
+export function saveHeightFieldCheck(
+  activityName: string,
+  controls: ShiftControlInput[],
+  controlId: string,
+  checked: boolean,
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(HEIGHT_PILOT_ACTIVITY_ID, activityName, controls, now);
+  const barrier = markFieldChecked(current.barrier ?? blankHeightBarrier(controls), controlId, checked);
+  return saveHeightBarrier(activityName, controls, barrier, now);
+}
+
+export function saveHeightResult(
+  activityName: string,
+  controls: ShiftControlInput[],
+  controlId: string,
+  result: EvidenceResult,
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(HEIGHT_PILOT_ACTIVITY_ID, activityName, controls, now);
+  const barrier = setBarrierResult(current.barrier ?? blankHeightBarrier(controls), controlId, result);
+  return saveHeightBarrier(activityName, controls, barrier, now);
+}
+
+export function saveHeightGraveImminent(
+  activityName: string,
+  controls: ShiftControlInput[],
+  graveImminent: boolean,
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(HEIGHT_PILOT_ACTIVITY_ID, activityName, controls, now);
+  const barrier = setGraveImminent(current.barrier ?? blankHeightBarrier(controls), graveImminent);
+  return saveHeightBarrier(activityName, controls, barrier, now);
+}
+
+export function saveHeightConsolidation(
+  activityName: string,
+  controls: ShiftControlInput[],
+  now: Date = new Date(),
+) {
+  const current = readCurrentShiftVerification(HEIGHT_PILOT_ACTIVITY_ID, activityName, controls, now);
+  const barrier = consolidateBarrier(current.barrier ?? blankHeightBarrier(controls));
+  return saveHeightBarrier(activityName, controls, barrier, now);
 }
 
 function readStoredTravou(): TravouRecord[] {
