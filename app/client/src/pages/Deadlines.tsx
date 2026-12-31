@@ -44,6 +44,7 @@ import {
 } from "@/lib/pilot-data";
 import { listenOnce } from "@/lib/voice";
 import { catalogToDocument, findCatalogDocument, loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
+import { describeDocumentReading } from "@/lib/ai-help";
 import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot } from "@/lib/content-slots";
 import { TRAVOU_DEVICE_NOTICE } from "@/lib/travou";
 import { readSavedOfflinePack, saveOfflinePack as persistOfflinePack } from "@/lib/offline-pack";
@@ -127,6 +128,15 @@ export default function Deadlines() {
   }, []);
 
   const activitySlot = activity ? resolveContentSlot(activity.id, catalogItems) : null;
+  const documentReadingHelp = (photoUrl || ocrText || typedIdentity || typedRevision)
+    ? describeDocumentReading({
+        ocrText,
+        typedCode: typedIdentity,
+        typedRevision,
+        matchedCode: matchedDocument?.code,
+        matchedRevision: matchedDocument?.revision,
+      })
+    : null;
   const visibleItems = tab === "agora" ? agoraItems : tab === "ciclos" ? cicloItems : [...agoraItems, ...cicloItems].filter((item) => preparations.includes(item.id) || alerts.includes(item.id));
   const highlightedDeadlines = [...cicloItems, ...agoraItems];
   const revisionWarning = useMemo(() => {
@@ -154,7 +164,7 @@ export default function Deadlines() {
     const photoQuality = await assessPhotoQuality(file);
     setQuality(photoQuality);
     if (!photoQuality.ok) {
-      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, lowConfidence: true });
+      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, revision: null, lowConfidence: true });
       setReading(false);
       toast(photoQuality.label, { description: photoQuality.detail });
       return;
@@ -177,14 +187,15 @@ export default function Deadlines() {
       savePhotoReading({
         fileName: file.name,
         quality: photoQuality.label,
-        matchedCode: document?.code ?? null,
+        matchedCode: document?.code ?? extractDocumentCode(text),
+        revision: revision ?? document?.revision ?? null,
         lowConfidence: !document,
       });
       if (!document) {
         toast("Documento ainda não identificado", { description: "Confirme o código ou o título que você lê na foto. Se não estiver no acervo, encaminhe a lacuna." });
       }
     } catch {
-      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, lowConfidence: true });
+      savePhotoReading({ fileName: file.name, quality: photoQuality.label, matchedCode: null, revision: null, lowConfidence: true });
       toast("Leitura automática indisponível", { description: "Digite o código ou o título que você consegue ler no documento." });
     } finally {
       setReading(false);
@@ -376,6 +387,14 @@ export default function Deadlines() {
             </div>
           )}
           {revisionWarning && <div className="revision-warning"><AlertTriangle size={16} /><span>{revisionWarning}</span></div>}
+          {documentReadingHelp && (
+            <div className="document-reading">
+              <span className="eyebrow">LEITURA DA IA</span>
+              <p><strong>Código.</strong> {documentReadingHelp.code ?? "ainda não lido na foto"}</p>
+              <p><strong>Revisão.</strong> {documentReadingHelp.revision ?? "ainda não lida na foto"}</p>
+              <p><strong>O que a foto não permite afirmar.</strong> {documentReadingHelp.cannotAssert.join(" ")}</p>
+            </div>
+          )}
           {matchedDocument && (
             <div className="document-reading">
               <span className="status-tag warning">PADRÃO NEXA</span>

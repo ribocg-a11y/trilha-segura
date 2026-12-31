@@ -1,8 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
+import { loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
+import {
+  readShiftVerificationCount,
+  readTravouReadiness,
+  resolveAdminSlotReadiness,
+  SLOT_STATE_LABEL,
+} from "@/lib/admin-readiness";
+import {
+  AI_DOES_NOT_CHOOSE_OWNER,
+  AI_DOES_NOT_COMPLETE_CONTROLS,
+  AI_DOES_NOT_RELEASE_MOBILIZATION,
+  describeDocumentReading,
+} from "@/lib/ai-help";
+import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE } from "@/lib/content-slots";
 import { learningSnapshot } from "@/lib/learning-store";
 import { readAdminSnapshot, type AccessLocationRecord } from "@/lib/local-store";
-import { criticalActivities, officialDocuments } from "@/lib/pilot-data";
+import { officialDocuments } from "@/lib/pilot-data";
 import { assetUrl } from "@/lib/asset-url";
 
 function formatCoord(value?: number) {
@@ -13,6 +27,8 @@ export default function Admin() {
   const [snapshot] = useState(readAdminSnapshot);
   const [learning] = useState(learningSnapshot);
   const [locations, setLocations] = useState<AccessLocationRecord[]>(snapshot.locations);
+  const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
+  const [catalogReady, setCatalogReady] = useState(false);
   const frequent = useMemo(() => {
     const counts = new Map<string, number>();
     snapshot.usage.forEach((item) => counts.set(item.detail, (counts.get(item.detail) ?? 0) + 1));
@@ -20,6 +36,9 @@ export default function Admin() {
   }, [snapshot.usage]);
   const poorPhotos = snapshot.readings.filter((item) => item.lowConfidence);
   const captured = locations.filter((item) => item.status === "capturada");
+  const slotReadiness = useMemo(() => resolveAdminSlotReadiness(catalogItems), [catalogItems]);
+  const shiftCount = readShiftVerificationCount();
+  const travouReadiness = readTravouReadiness();
 
   useEffect(() => {
     fetch(assetUrl("/api/usage/locations"))
@@ -30,14 +49,105 @@ export default function Admin() {
       .catch(() => undefined);
   }, []);
 
+  useEffect(() => {
+    void loadAcervoCatalog()
+      .then((catalog) => setCatalogItems(catalog.itens))
+      .catch(() => setCatalogItems([]))
+      .finally(() => setCatalogReady(true));
+  }, []);
+
   return (
     <AppShell eyebrow="GOVERNANÇA LOCAL" title="Administração" active="Administração">
       <section className="prazos-hero">
         <span className="eyebrow">PAINEL ADM</span>
-        <h1>O que o uso está mostrando</h1>
-        <p>Perguntas frequentes, aprendizado do uso, fotos mal lidas, lacunas e localização dos acessos. O painel não expõe o conteúdo pessoal da imagem.</p>
+        <h1>Prontidão das vagas e o que o uso está mostrando</h1>
+        <p>O painel mostra vagas em norma geral, vagas aguardando documento Nexa e vagas já no Padrão Nexa. A IA só aponta código, revisão e o que a foto não permite afirmar. Foto continua sem aprovar atividade. A IA continua sem publicar regra.</p>
       </section>
       <div className="admin-grid">
+        <section className="admin-card admin-card-wide">
+          <h2>Prontidão das vagas</h2>
+          {!catalogReady && <p>Lendo o acervo para resolver as vagas…</p>}
+          {catalogReady && (
+            <>
+              <div className="admin-ready-counts">
+                <div><strong>{slotReadiness.normaGeral.length}</strong><span>{SLOT_STATE_LABEL.norma_geral}</span></div>
+                <div><strong>{slotReadiness.aguardandoNexa.length}</strong><span>{SLOT_STATE_LABEL.aguardando_nexa}</span></div>
+                <div><strong>{slotReadiness.padraoNexa.length}</strong><span>{SLOT_STATE_LABEL.padrao_nexa}</span></div>
+              </div>
+              <p>Sem o protocolo Nexa da atividade, a vaga permanece em norma geral de teste e aguardando documento. Norma geral não aparece como Padrão Nexa.</p>
+            </>
+          )}
+        </section>
+        <section className="admin-card">
+          <h2>Vagas em norma geral</h2>
+          {!catalogReady && <p>Lendo o acervo…</p>}
+          {catalogReady && slotReadiness.normaGeral.length === 0 && <p>Nenhuma vaga permanece em norma geral de teste.</p>}
+          {catalogReady && slotReadiness.normaGeral.map((slot) => (
+            <div key={slot.activityId} className="admin-gap">
+              <strong>{slot.activityName}</strong>
+              <span>{slot.stateLabels.join(" · ")}</span>
+              <span>{slot.sourceLabel}</span>
+            </div>
+          ))}
+        </section>
+        <section className="admin-card">
+          <h2>Vagas aguardando documento Nexa</h2>
+          {!catalogReady && <p>Lendo o acervo…</p>}
+          {catalogReady && slotReadiness.aguardandoNexa.length === 0 && <p>Nenhuma vaga aguarda documento Nexa.</p>}
+          {catalogReady && slotReadiness.aguardandoNexa.map((slot) => (
+            <div key={slot.activityId} className="admin-gap">
+              <strong>{slot.activityName}</strong>
+              <span>{SLOT_STATE_LABEL.aguardando_nexa}: {slot.nexaDocumentCode}</span>
+              <span>{slot.nexaDocumentTitle}</span>
+            </div>
+          ))}
+        </section>
+        <section className="admin-card">
+          <h2>Vagas já no Padrão Nexa</h2>
+          {!catalogReady && <p>Lendo o acervo…</p>}
+          {catalogReady && slotReadiness.padraoNexa.length === 0 && <p>Nenhuma vaga está no Padrão Nexa ainda.</p>}
+          {catalogReady && slotReadiness.padraoNexa.map((slot) => (
+            <div key={slot.activityId} className="admin-gap">
+              <strong>{slot.activityName}</strong>
+              <span>{SLOT_STATE_LABEL.padrao_nexa}</span>
+              <span>{slot.nexaDocumentCode} · {slot.nexaDocument?.revisao || slot.sourceLabel}</span>
+            </div>
+          ))}
+        </section>
+        <section className="admin-card">
+          <h2>Verificações do turno</h2>
+          {!shiftCount.available && <p>{shiftCount.message}</p>}
+          {shiftCount.available && <p>{shiftCount.count} verificação{shiftCount.count === 1 ? "" : "ões"} do turno neste aparelho.</p>}
+        </section>
+        <section className="admin-card">
+          <h2>Lacunas Travou ainda sem dono</h2>
+          {!travouReadiness.gapsWithoutOwner.available && <p>{travouReadiness.gapsWithoutOwner.message}</p>}
+          {travouReadiness.gapsWithoutOwner.available && travouReadiness.gapsWithoutOwner.count === 0 && (
+            <p>Nenhuma lacuna Travou sem dono neste aparelho.</p>
+          )}
+          {travouReadiness.drafts.map((item) => (
+            <div key={item.id} className="admin-gap">
+              <strong>Texto de Travou</strong>
+              <span>{item.draft.text}</span>
+            </div>
+          ))}
+        </section>
+        <section className="admin-card admin-card-wide">
+          <h2>IA na leitura, sem criar regra</h2>
+          <p>{PHOTO_DOES_NOT_APPROVE} {AI_DOES_NOT_COMPLETE_CONTROLS} {AI_DOES_NOT_RELEASE_MOBILIZATION} {AI_DOES_NOT_CHOOSE_OWNER} {AI_DOES_NOT_PUBLISH}</p>
+          {snapshot.readings.length === 0 && <p>Ainda não há leitura de documento neste dispositivo. Quando houver, o painel aponta código, revisão se estiver no registro, e o que a foto não permite afirmar.</p>}
+          {snapshot.readings.slice(0, 8).map((item) => {
+            const help = describeDocumentReading({ matchedCode: item.matchedCode, typedRevision: item.revision });
+            return (
+              <div key={item.id} className="admin-gap">
+                <strong>{help.code ?? "sem código"}</strong>
+                <span>Revisão: {help.revision ?? "ainda não registrada nesta leitura"}</span>
+                <span>{help.cannotAssert[0]} {help.cannotAssert[2]}</span>
+                <span>{item.quality} · {item.lowConfidence ? "baixa confiança" : "leitura utilizável"}</span>
+              </div>
+            );
+          })}
+        </section>
         <section className="admin-card">
           <h2>Aprendizado do uso</h2>
           <p>{learning.episodes} episódio{learning.episodes === 1 ? "" : "s"} · {learning.useful} {learning.useful === 1 ? "memória útil" : "memórias úteis"} · {learning.feedbacks} retorno{learning.feedbacks === 1 ? "" : "s"}.</p>
@@ -90,15 +200,6 @@ export default function Admin() {
               <strong>{item.question}</strong>
               <span>{item.owner}</span>
               <span>{item.returnDeadline}</span>
-            </div>
-          ))}
-        </section>
-        <section className="admin-card">
-          <h2>Catálogo de atividades críticas</h2>
-          {criticalActivities.map((activity) => (
-            <div key={activity.id} className="admin-row">
-              <strong>{activity.name}</strong>
-              <span>{activity.indispensableControls.length ? "CRM demonstrativo" : "CRM pendente"}</span>
             </div>
           ))}
         </section>

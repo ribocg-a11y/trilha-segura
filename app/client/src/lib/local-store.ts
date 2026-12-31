@@ -37,6 +37,7 @@ export type PhotoReadingRecord = {
   fileName: string;
   quality: string;
   matchedCode: string | null;
+  revision?: string | null;
   createdAt: string;
   lowConfidence: boolean;
 };
