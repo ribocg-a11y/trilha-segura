@@ -46,6 +46,14 @@ export default function Systems() {
         <span>Obrigação legal → eSocial</span>
       </div>
 
+      <Link href="/mobilizacao" className="prazo-item">
+        <div>
+          <span className="status-tag warning">ADMINISTRATIVO · TESTE</span>
+          <h3>Conferir pessoas e validades</h3>
+          <p>Abre a tela de mobilização com empresa, pessoa, documento, validade e situação. Enquanto a lista oficial não entra, os dados são de teste. Esta tela não consulta Rainbow, SICLOPE nem Fale Fácil.</p>
+        </div>
+      </Link>
+
       <div className="field-ask">
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Ex.: Rainbow, incidente, relatório mensal" aria-label="Buscar um sistema" />
       </div>

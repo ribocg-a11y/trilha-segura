@@ -55,5 +55,6 @@ export function fallbackParent(location: string) {
   if (path.startsWith("/calendario/")) return "/calendario";
   if (path.startsWith("/checklists/")) return "/checklists";
   if (path.startsWith("/biblioteca/")) return "/biblioteca";
+  if (path === "/mobilizacao") return "/biblioteca";
   return "/";
 }

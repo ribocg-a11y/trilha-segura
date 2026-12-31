@@ -245,6 +245,16 @@ button { cursor:pointer; }
 .system-meta dd{margin:0;font-size:12px;line-height:1.45;color:#554c47}
 .system-card .prazo-item-actions{margin-top:10px}
 .system-card .primary-button,.system-card .text-button{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.status-tag.apto{background:#E8F4F3;color:#0d5662}
+.status-tag.vencido{background:#FDECEC;color:#8b2e12}
+.mobilizacao-tags{display:flex;flex-wrap:wrap;gap:6px}
+.mobilizacao-card{align-items:flex-start}
+.mobilizacao-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.mobilizacao-meta div{display:grid;gap:2px}
+.mobilizacao-meta dt{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8c3e1c}
+.mobilizacao-meta dd{margin:0;font-size:12px;line-height:1.45;color:#554c47}
+.guide-panel .text-button{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+@media(max-width:680px){.mobilizacao-meta{grid-template-columns:1fr}}
 
 /* v1.0 — localização no acesso */
 .location-banner{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin:0;padding:16px 4vw;background:#fff8f4;border-bottom:1px solid #f0b6a0}

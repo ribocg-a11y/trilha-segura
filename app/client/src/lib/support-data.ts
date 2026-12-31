@@ -324,6 +324,7 @@ export const libraryThemes: LibraryTheme[] = [
     detail: "Entrada da contratada, documentos e requisitos de acesso.",
     intro: "Padrões oficiais para seleção, documentos de entrada e gerenciamento da contratada em Vazante.",
     screens: [
+      { href: "/mobilizacao", title: "Mobilização do administrativo", detail: "Fluxo de empresa, pessoa, documento, validade e situação. Enquanto a lista oficial não entra, os dados são de teste." },
       { href: "/sistemas", title: "Sistemas e acessos", detail: "Rainbow e demais sistemas citados no padrão, com o caminho de acesso publicado." },
     ],
     documents: [
