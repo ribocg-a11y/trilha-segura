@@ -307,7 +307,7 @@ export default function Deadlines() {
         <div className="prazos-section-head">
           <span className="eyebrow">CONSULTA POR PAPEL</span>
           <h2 id="prazos-consulta-titulo">Ferramentas da sua visão</h2>
-          <p>Os vencimentos e entregas acima são os mesmos. Abaixo, escolha o seu papel para ver a ferramenta correspondente: documento na visão Colaborador, combinados da equipe na Liderança e briefing de fiscalização no TST / engenharia.</p>
+          <p>Os vencimentos e entregas acima são os mesmos. Abaixo, escolha o seu perfil para ver a ferramenta correspondente: suporte na análise de documento na visão Colaborador. Compromissos e entregas da equipe na visão da Liderança. Suporte para inspeções dos técnicos de segurança e da engenharia.</p>
         </div>
 
       <section className="lens-card">

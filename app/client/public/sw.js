@@ -1,4 +1,4 @@
-const CACHE = "trilha-segura-offline-v17";
+const CACHE = "trilha-segura-offline-v18";
 const BASE = self.registration.scope;
 const PRECACHE = [
   "",
