@@ -1,0 +1,39 @@
+---
+description: Entrega no GitHub Pages so termina quando o site publicado muda
+alwaysApply: true
+---
+
+# Entrega no GitHub Pages
+
+O produto que o usuario abre e `https://ribocg-a11y.github.io/trilha-segura/`.
+`localhost` serve so para conferir o codigo. A tarefa so termina quando o site publicado mostra a mudanca.
+
+## Fechamento obrigatorio
+
+Quando o usuario pede uma mudanca visivel de tela, texto, icone, busca ou pagina:
+
+1. Conferir localmente.
+2. Commitar so os arquivos da mudanca. Nao incluir PDFs de `acervo/originais/`.
+3. Enviar para `main`. O Pages publica somente `main`.
+4. Esperar o workflow `Publicar App no GitHub Pages` terminar com sucesso.
+5. Abrir o URL publicado, recarregar e conferir a mesma tela que o usuario mostrou.
+6. So entao dizer que a atualizacao foi entregue.
+
+## O que conta como falha
+
+- Dizer que corrigiu depois de ver so o ambiente local.
+- Deixar a mudanca sem commit ou sem push para `main`.
+- Publicar em outra branch e esperar o Pages atualizar.
+- Encerrar a conversa com "peca para publicar" quando o usuario ja pediu a mudanca no produto.
+
+## Conferencia ponta a ponta
+
+Antes de responder, comparar:
+
+- arquivos locais
+- `origin/main`
+- ultimo run do workflow de Pages
+- HTML/JS/icone no URL publicado
+- a captura ou a tela que o usuario enviou
+
+Se o site publicado ainda mostra a versao antiga, a entrega nao aconteceu.
