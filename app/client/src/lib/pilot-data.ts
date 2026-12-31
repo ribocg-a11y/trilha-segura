@@ -279,18 +279,20 @@ function normalizeDocumentQuery(value: string) {
 }
 
 export function extractDocumentCode(text: string) {
-  const match = text.toUpperCase().match(/DD-VZ-HSM-SST-\d{3}-PT/);
+  const compact = text.toUpperCase().replace(/\s+/g, "");
+  const match = compact.match(/(?:PGU|PG|PD|MC|MU|DD)-[A-Z]{2,4}-[A-Z]{2,4}-\d{3}-PT/);
   return match?.[0] ?? null;
 }
 
 export function findDocument(query: string) {
   const normalized = normalizeDocumentQuery(query);
+  const packed = normalized.replace(/\s+/g, "");
   if (!normalized) return null;
   return (
     officialDocuments.find((document) =>
       [document.code, document.title, document.id, ...(document.aliases ?? [])]
         .map(normalizeDocumentQuery)
-        .some((value) => value.length >= 6 && normalized.includes(value)),
+        .some((value) => value.length >= 6 && (normalized.includes(value) || packed.includes(value.replace(/\s+/g, "")))),
     ) ?? null
   );
 }

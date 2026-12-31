@@ -1,6 +1,6 @@
 {
   "unidade": "Vazante",
-  "atualizadoEm": "2026-12-29",
+  "atualizadoEm": "2026-12-30",
   "regra": "Todos os documentos do acervo sao oficiais e sao o padrao da Nexa.",
   "itens": [
     {
@@ -13,7 +13,8 @@
       "caminho": "originais/procedimentos-oficiais/PG-SUS-SUS-006-PT.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "nexa"
+      "escopo": "nexa",
+      "sha256": "5d74560f6f2eac90341f0c5a327e94f89e8395a58b5f7302174250d9556a3ed6"
     },
     {
       "id": "src-mc-sus-sso-002",
@@ -25,7 +26,8 @@
       "caminho": "originais/procedimentos-oficiais/MC-SUS-SSO-002-PT.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "nexa"
+      "escopo": "nexa",
+      "sha256": "9a100967bdf69399a3450a3e67457484ed6d8c8b41612ae3371ac12f135809c1"
     },
     {
       "id": "src-mu-vz-hsm-sst-001",
@@ -38,7 +40,8 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "vazante",
-      "notas": "Confirma Canal 02, sirenes e teste as quartas 07h05. Numeros internos de outros materiais continuam pendentes."
+      "notas": "Confirma Canal 02, sirenes e teste as quartas 07h05. Numeros internos de outros materiais continuam pendentes.",
+      "sha256": "7f9438ad3861172e5997f9736e4b96d94d132f665cd806f0988828b160074c34"
     },
     {
       "id": "src-pgu-vz-hsm-sst-024",
@@ -50,7 +53,8 @@
       "caminho": "originais/procedimentos-oficiais/PGU-VZ-HSM-SST-024-PT.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "vazante"
+      "escopo": "vazante",
+      "sha256": "98261a7e7d5ba14c791866f5c887e6652238e25f4e18dc6bb20e088c73d0b506"
     },
     {
       "id": "src-pgu-vz-hsm-sst-033",
@@ -63,7 +67,8 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "vazante",
-      "notas": "Ha conflito registrado com texto antigo sobre o papel do Gestor do Contrato versus PG-006."
+      "notas": "Ha conflito registrado com texto antigo sobre o papel do Gestor do Contrato versus PG-006.",
+      "sha256": "c9ba8971edabb948a492d270813f1c0b8e2e49df411687fd31238fed4a265a03"
     },
     {
       "id": "src-pg-sus-sus-009",
@@ -75,7 +80,8 @@
       "caminho": "originais/procedimentos-oficiais/PG-SUS-SUS-009-PT.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "nexa"
+      "escopo": "nexa",
+      "sha256": "a14bf129a90ca26afa496ff16c58f41020f7fd11fe0748c5804a9ca54685792d"
     },
     {
       "id": "src-pg-sus-sso-017",
@@ -88,7 +94,8 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "nexa",
-      "notas": "Usa 4 faixas de nota; PG-006, MC-002 e Anexo 3 usam 3 faixas."
+      "notas": "Usa 4 faixas de nota; PG-006, MC-002 e Anexo 3 usam 3 faixas.",
+      "sha256": "8e073818c066b707676f29e71156978af9aca364a96533c1b145ebd3e5e97f18"
     },
     {
       "id": "src-pd-sus-sso-027",
@@ -100,7 +107,8 @@
       "caminho": "originais/procedimentos-oficiais/PD-SUS-SSO-027-PT.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "nexa"
+      "escopo": "nexa",
+      "sha256": "957d0c2cfdc1b1f7375ea1718e2452488ca9c3e05f1f96ef43deffa04721aac7"
     },
     {
       "id": "src-anexo-2",
@@ -124,7 +132,8 @@
       "caminho": "originais/procedimentos-oficiais/avaliação de desempenho.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "nexa"
+      "escopo": "nexa",
+      "sha256": "c7b405fcd74c053822095ce8b92119109a27994a94ea4c2f81f1f0e48899664c"
     },
     {
       "id": "src-anexo-4",
@@ -136,7 +145,8 @@
       "caminho": "originais/procedimentos-oficiais/matriz de infrações.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "nexa"
+      "escopo": "nexa",
+      "sha256": "9f1abba80e70de0003e95f26bc041db6ebc45ddd2fa42f290cdcb61f494312a1"
     },
     {
       "id": "src-anexo-5",
@@ -149,7 +159,8 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "nexa",
-      "notas": "Ha copia exportada do SharePoint em originais/Anexo5-relacao-documentos-mobilizacao.pdf. Anexo 5 cita ASO de altura na linha de NR-33."
+      "notas": "Ha copia exportada do SharePoint em originais/Anexo5-relacao-documentos-mobilizacao.pdf. Anexo 5 cita ASO de altura na linha de NR-33.",
+      "sha256": "0e9e2586348d7e1151d2b04b98c9319ed1c3f53dd9c60e26d019b4c3964bbced"
     },
     {
       "id": "src-anexo-5-sharepoint",
@@ -161,7 +172,8 @@
       "caminho": "originais/Anexo5-relacao-documentos-mobilizacao.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "nexa"
+      "escopo": "nexa",
+      "sha256": "2188b2711c2aab83f5fa21bf53af59751091ea12191992625e5b4605121bb47f"
     },
     {
       "id": "src-anexo-6",
@@ -173,7 +185,8 @@
       "caminho": "originais/procedimentos-oficiais/verificação dos requisitos de SSMA.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "nexa"
+      "escopo": "nexa",
+      "sha256": "f618ed1504b36ee83a34d0459466f8b55c5c1a6aa8190c18dc2cd999ba1ad403"
     },
     {
       "id": "src-anexo-7",
@@ -185,7 +198,8 @@
       "caminho": "originais/procedimentos-oficiais/Risco Crítico.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "nexa"
+      "escopo": "nexa",
+      "sha256": "e1df0865ac513471c42d052c405ca170d3e6fd676fc8236f9916b7655fe3ed87"
     },
     {
       "id": "src-apr-133-a",
@@ -198,7 +212,8 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "vazante",
-      "notas": "Lista de riscos criticos difere da foto B. Imprime radio faixa 2 e (34) 3813-9191. Foto nao aprova atividade."
+      "notas": "Lista de riscos criticos difere da foto B. Imprime radio faixa 2 e (34) 3813-9191. Foto nao aprova atividade.",
+      "sha256": "7b060f935e7460d24de12459fc5afcf205e42a2454e0ade303c00192ddcab801"
     },
     {
       "id": "src-apr-133-b",
@@ -211,7 +226,8 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "vazante",
-      "notas": "Documento oficial do acervo. Foto nao aprova atividade."
+      "notas": "Documento oficial do acervo. Foto nao aprova atividade.",
+      "sha256": "a24460be615102292db0287eabe36e5144327a8702e658be7e9b5fc2040da3e4"
     },
     {
       "id": "src-guia-bolso",
@@ -223,7 +239,8 @@
       "caminho": "originais/Trilha Segura da Contratada — Guia de Bolso SSMA.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "vazante"
+      "escopo": "vazante",
+      "sha256": "651b46db5700bbfee3b9c6a6a3b7759136f72d120a655594168a9a972171d20d"
     },
     {
       "id": "src-guia-bolso-prototipo",
@@ -235,7 +252,8 @@
       "caminho": "originais/guia-de-bolso-ssma-do-prototipo.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "vazante"
+      "escopo": "vazante",
+      "sha256": "651b46db5700bbfee3b9c6a6a3b7759136f72d120a655594168a9a972171d20d"
     },
     {
       "id": "src-trilha-visual",
@@ -247,7 +265,8 @@
       "caminho": "originais/Trilha_Segura_Contratada_Nexa_Versao_Visual2.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "vazante"
+      "escopo": "vazante",
+      "sha256": "7c1299cf9030a7efd7c7573d06437b9b59c83f4b29bee405ddb259de6b82e777"
     },
     {
       "id": "src-guia-rapido-vazante",
@@ -259,7 +278,8 @@
       "caminho": "originais/TrilhadeSegurancaContratadaNexaVazante (1).pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "vazante"
+      "escopo": "vazante",
+      "sha256": "39c1680b4b8cdfd073ef20588d80717bbdb59c1dec1ea60ede69c756637b6456"
     },
     {
       "id": "src-pg-006-prototipo",
@@ -272,7 +292,8 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "nexa",
-      "notas": "Copia oficial do procedimento no acervo."
+      "notas": "Copia oficial do procedimento no acervo.",
+      "sha256": "5d74560f6f2eac90341f0c5a327e94f89e8395a58b5f7302174250d9556a3ed6"
     },
     {
       "id": "src-pg-exp-036",
@@ -284,7 +305,8 @@
       "caminho": "originais/PG-EXP-EXP-036-PT.pdf",
       "autoridade": "oficial",
       "status": "published",
-      "escopo": "exploracao"
+      "escopo": "exploracao",
+      "sha256": "f53811317a76f0c0f46289d9dd61826ce5d906c0b984a66930e5c0b199eafcb4"
     },
     {
       "id": "src-pgu-vz-hsm-sst-015",
@@ -311,7 +333,7 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "vazante",
-      "sha256": "78f20d1e4deb8eb08900899be0a2515b141cbc69376755bca5b3afe58b853917"
+      "sha256": "966272a5f6b5c4ffd0e56ecebed81a42dccd158c3583380ff6250dd4df6d321b"
     },
     {
       "id": "src-pgu-vz-hsm-sst-027",
@@ -324,7 +346,7 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "vazante",
-      "sha256": "6de251e004b55fd8055536d45a8d45efe2c93276e2a999b16aacfeee055360dd"
+      "sha256": "bca89500033f7e92ac99e4f5629c23ae4f1a689882323dd257c79eda88c51e8b"
     },
     {
       "id": "src-pgu-vz-hsm-sst-034",
@@ -337,7 +359,7 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "vazante",
-      "sha256": "4747dedd67f149185d2b2bd64f0c59a2b1b37f4df1e6308ee93cdfacc390934b"
+      "sha256": "1221f298c0f0de765aeb36e41230698a899e48add2cceef1393b634f5eee4665"
     },
     {
       "id": "src-pg-sus-sso-128",
@@ -430,7 +452,7 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "exploracao",
-      "sha256": "01448c989b1040b742cfdf33787277d1566c80bedc947804a95ae1a7b7aef3a2"
+      "sha256": "29009b4d9f637e48105764b15e15a889921c37015f07ac956793aa0a56d46e7c"
     },
     {
       "id": "src-pg-exp-exp-008",
@@ -443,7 +465,7 @@
       "autoridade": "oficial",
       "status": "published",
       "escopo": "exploracao",
-      "sha256": "784cfd5d349985600856c5acd4f4fa4b549f49e63487ef454a4b5e608bb3e96d"
+      "sha256": "1dacd3e5535389ee0aa61204bd1ff28aaa3f6279fc86e5cdecffd37e05ba9d3e"
     },
     {
       "id": "src-pg-sup-sup-001",
@@ -457,6 +479,244 @@
       "status": "published",
       "escopo": "suprimentos",
       "sha256": "6af9936e403ddb732787eb4441e8015a4623173d5477e58163fff7ec510911c6"
+    },
+    {
+      "id": "src-anexo-1-fadiga",
+      "codigo": "ANEXO-1-PG-SUS-SSO-128-PT",
+      "titulo": "Anexo 1 — Identificação de funções críticas e avaliação do risco de fadiga",
+      "revisao": "2.0",
+      "tipo": "anexo",
+      "papel": "Metodologia para identificar funções críticas expostas ao risco de fadiga",
+      "caminho": "originais/anexos/ANEXO-1-PG-SUS-SSO-128-PT.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "notas": "O anexo impresso em 30/12/26 cita PG-SUS-SSO-128-PT revisão 2.0. O procedimento já catalogado está na revisão 3.0.",
+      "sha256": "4c755061e2d8b1ab18705fd14c35ab88d09beca94703048cf45305855eab20be"
+    },
+    {
+      "id": "src-dd-ges-gom-027-exemplo",
+      "codigo": "DD-GES-GOM-027-PT",
+      "titulo": "Diálogo de Segurança e alocação de recursos nas frentes",
+      "revisao": "Exemplo",
+      "tipo": "formulario",
+      "papel": "Agenda do líder: diálogo de segurança e alocação de recursos",
+      "caminho": "originais/formularios/DD-GES-GOM-027-PT-exemplo.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "notas": "O PDF se identifica como Documento de Dados (Exemplo).",
+      "sha256": "7a1c032454bdf5c34c28b000f87da0afbcfcf9395eaa29ebfb41a9b2e7755dbe"
+    },
+    {
+      "id": "src-dd-ges-gom-027-xlsx",
+      "codigo": "DD-GES-GOM-027-PT",
+      "titulo": "Diálogo de Segurança e alocação de recursos nas frentes",
+      "revisao": "1.0",
+      "tipo": "formulario",
+      "papel": "Planilha oficial do diálogo de segurança e alocação de recursos",
+      "caminho": "originais/planilhas/DD-GES-GOM-027-PT.xlsx",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "sha256": "632a7b9fad322d48e88f41b2462c1e4192f0f52f5c2347596b2571e00d0b5780"
+    },
+    {
+      "id": "src-dd-vz-hsm-sst-017",
+      "codigo": "DD-VZ-HSM-SST-017-PT",
+      "titulo": "Planilha de Avaliação de Risco - SSMA & Q",
+      "revisao": "Padrão Nexa",
+      "tipo": "formulario",
+      "papel": "Planilha de avaliação de risco da unidade Vazante",
+      "caminho": "originais/planilhas/DD-VZ-HSM-SST-017-PT.xlsm",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "vazante",
+      "notas": "Título lido na própria planilha DD-VZ-HSM-SST-017-PT.",
+      "sha256": "252d679aadae07e994a2594f9501673b81c718010a21353b62f033a5c0fe9d29"
+    },
+    {
+      "id": "src-dd-sus-sso-036-rev30",
+      "codigo": "DD-SUS-SSO-036-PT",
+      "titulo": "Planilha de Avaliação de Risco — revisão 3.0",
+      "revisao": "3.0",
+      "tipo": "formulario",
+      "papel": "Páginas impressas da avaliação de risco",
+      "caminho": "originais/formularios/DD-SUS-SSO-036-PT-rev-3.0.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "notas": "O PDF recebido em 30/12/26 traz revisão 3.0. A cópia anterior do acervo está na revisão 3.1.",
+      "sha256": "448ddf7ac7f5b5204a38e3c57c8ff26b07d9a2e8f5185c32c90354b3e15be4e7"
+    },
+    {
+      "id": "src-dd-sus-sso-036-p2",
+      "codigo": "DD-SUS-SSO-036-PT",
+      "titulo": "Avaliação de Risco — matriz de severidade",
+      "revisao": "3.0",
+      "tipo": "formulario",
+      "papel": "Matriz de perdas financeiras, meio ambiente, segurança, saúde e conformidade legal",
+      "caminho": "originais/formularios/DD-SUS-SSO-036-PT02.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "sha256": "c9e5e72fa123c603b39ffa39c32e1789926aaf0b9ca81eddeea63a62e8fa340d"
+    },
+    {
+      "id": "src-dd-sus-sso-036-p3",
+      "codigo": "DD-SUS-SSO-036-PT",
+      "titulo": "Avaliação de Risco — faixas de pontuação",
+      "revisao": "3.0",
+      "tipo": "formulario",
+      "papel": "Faixas A a E da avaliação de risco",
+      "caminho": "originais/formularios/DD-SUS-SSO-036-PT03.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "sha256": "205135f73899c8b7ef754e64b083d98d098f4de09ab402a4b95692ca36c16012"
+    },
+    {
+      "id": "src-dd-sus-sso-036-xlsm",
+      "codigo": "DD-SUS-SSO-036-PT",
+      "titulo": "Planilha de Avaliação de Risco — arquivo editável",
+      "revisao": "Padrão Nexa",
+      "tipo": "formulario",
+      "papel": "Planilha oficial da avaliação de risco",
+      "caminho": "originais/planilhas/DD-SUS-SSO-036-PT.xlsm",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "sha256": "27ff4eec7b6ad8f014675283214fc994dd2190b1240c4e9c9ee13d8af971fef8"
+    },
+    {
+      "id": "src-pg-com-cus-002",
+      "codigo": "PG-COM-CUS-002-PT",
+      "titulo": "Homologação, Rehomologação, Ampliação e Desbloqueio de Clientes",
+      "revisao": "2.0",
+      "tipo": "procedimento",
+      "papel": "Processo comercial de clientes. Fora do núcleo de SSMA da contratada",
+      "caminho": "originais/procedimentos-oficiais/PG-COM-CUS-002-PT.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "comercial",
+      "sha256": "865f3accfd08a2e94a71a62e58f3354c86ec3af0a6e6b46f76c844537f9fc890"
+    },
+    {
+      "id": "src-pg-exp-emb-004",
+      "codigo": "PG-EXP-EMB-004-PT",
+      "titulo": "AST e PETAR na Exploração Mineral",
+      "revisao": "1.0",
+      "tipo": "procedimento",
+      "papel": "Critérios para AST e PETAR em frentes de exploração mineral",
+      "caminho": "originais/procedimentos-oficiais/PG-EXP-EMB-004-PT.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "exploracao",
+      "sha256": "c6b9eb07a7faa69b08c1ed29ff3d2e9b836e89b22b0ac786a8ae744fb47f4081"
+    },
+    {
+      "id": "src-pg-sus-sso-053",
+      "codigo": "PG-SUS-SSO-053-PT",
+      "titulo": "Regras de Ouro",
+      "revisao": "2.0",
+      "tipo": "procedimento",
+      "papel": "Diretrizes e critérios para aplicação das Regras de Ouro",
+      "caminho": "originais/procedimentos-oficiais/PG-SUS-SSO-053-PT.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "sha256": "1de029d3db1e54d41841a8cbeae253fb1dead0c4e5f144816a4dd2f5173c7014"
+    },
+    {
+      "id": "src-pg-sus-sso-093",
+      "codigo": "PG-SUS-SSO-093-PT",
+      "titulo": "Protocolo de Risco de Equipamentos Móveis",
+      "revisao": "2.0",
+      "tipo": "procedimento",
+      "papel": "Requisitos mínimos para operação e circulação de equipamentos móveis e pessoas",
+      "caminho": "originais/procedimentos-oficiais/PG-SUS-SSO-093-PT.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "sha256": "d1f6603909b6d019ae697ba6d8e0a3fdb3c315aa3bdf768895de71d5fed45cbb"
+    },
+    {
+      "id": "src-pg-sus-sso-114",
+      "codigo": "PG-SUS-SSO-114-PT",
+      "titulo": "Fale Fácil e Direito de Recusa",
+      "revisao": "2.0",
+      "tipo": "procedimento",
+      "papel": "Registro e tratamento de condições perigosas, quase acidentes e direito de recusa",
+      "caminho": "originais/procedimentos-oficiais/PG-SUS-SSO-114-PT.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "nexa",
+      "sha256": "5b984158aee4093f7674a51b65a1aea011dd98cd8c7505a629a6a11f09d44f54"
+    },
+    {
+      "id": "src-anexo-iv-prontos",
+      "codigo": "ANEXO-IV-PRONTOS",
+      "titulo": "Questionário de Avaliação — Triagem — Prontos",
+      "revisao": "Padrão Nexa",
+      "tipo": "formulario",
+      "papel": "Triagem de prontidão do colaborador no turno",
+      "caminho": "originais/formularios/ANEXO-IV-questionario-triagem-prontos.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "vazante",
+      "sha256": "4be6a6aaf0cd7336259b27a44ce17e285d439cefa832f1942085647f22f05ce4"
+    },
+    {
+      "id": "src-anexo-iii-prontidao",
+      "codigo": "ANEXO-III-PRONTIDAO",
+      "titulo": "Termo de Aptidão Funcional — Autodeclaração",
+      "revisao": "Padrão Nexa",
+      "tipo": "formulario",
+      "papel": "Autodeclaração de aptidão no sistema PRONTOS",
+      "caminho": "originais/formularios/ANEXO-III-termo-aptidao-funcional.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "vazante",
+      "sha256": "1a2680c999a95c643e1378036a3e017d7e6edaad1725315bd43938461b199978"
+    },
+    {
+      "id": "src-bi-fadiga",
+      "codigo": "BI-FADIGA",
+      "titulo": "BI do sistema de fadiga",
+      "revisao": "Padrão Nexa",
+      "tipo": "apresentacao",
+      "papel": "Material de acompanhamento do sistema de fadiga",
+      "caminho": "originais/apresentacoes/BI-sistema-de-fadiga.pptx",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "vazante",
+      "sha256": "74a7a72d6d34d1979ec4c14970c860ed5e31ad863a4805fb25031468b2f99cdc"
+    },
+    {
+      "id": "src-comunicado-pilula",
+      "codigo": "COMUNICADO-PILULA",
+      "titulo": "Pílula — Informe",
+      "revisao": "30/12/2026",
+      "tipo": "comunicado",
+      "papel": "Comunicado da unidade já publicado na página de comunicados",
+      "caminho": "originais/comunicados/Pilula-Informe.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "vazante",
+      "sha256": "abdedaaee9f6d2de4f21f7c506fb107d0c2a25447482644d64f2d4a3c14aaf5a"
+    },
+    {
+      "id": "src-comunicado-elnino",
+      "codigo": "COMUNICADO-EL-NINO",
+      "titulo": "Previsão do Tempo — Fenômeno El Niño",
+      "revisao": "30/12/2026",
+      "tipo": "comunicado",
+      "papel": "Comunicado da unidade já publicado na página de comunicados",
+      "caminho": "originais/comunicados/Previsao-do-Tempo-Fenomeno-El-Nino.pdf",
+      "autoridade": "oficial",
+      "status": "published",
+      "escopo": "vazante",
+      "sha256": "31e7aeb0738a6af2c3019a047c7b3b64b5e699fc7dd9f8de2723aeb7a8bbb213"
     }
   ]
 }

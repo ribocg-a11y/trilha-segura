@@ -378,4 +378,10 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .siglas-replaced-grid small{font-size:12px;line-height:1.4;color:var(--muted)}
 @media(max-width:980px){.siglas-layout,.siglas-grid,.siglas-replaced-grid{grid-template-columns:1fr 1fr}.sigla-detail{position:static}.siglas-hero{align-items:flex-start;flex-direction:column}.siglas-count{text-align:left}}
 @media(max-width:680px){.siglas-hero h1{font-size:28px}.siglas-grid,.siglas-replaced-grid,.siglas-layout{grid-template-columns:1fr}.sigla-card{min-height:0}}
+.document-toolbar{display:grid;gap:12px;margin:18px 0}
+.document-search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--nexa-line);border-radius:14px;padding:12px 14px}
+.document-search input{flex:1;border:0;outline:0;background:transparent}
+.document-filters{display:flex;flex-wrap:wrap;gap:8px}
+.document-filters button{border:1px solid var(--nexa-line);background:#fff;border-radius:999px;padding:7px 12px;font-size:12px;color:var(--nexa-gray)}
+.document-filters button.active{background:#FFF0E9;border-color:#F0B6A0;color:#C44716;font-weight:700}
 

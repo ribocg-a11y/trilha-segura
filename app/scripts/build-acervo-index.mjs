@@ -11,8 +11,9 @@ const repoRoot = path.resolve(appRoot, "..");
 const acervoRoot = path.join(repoRoot, "acervo", "originais");
 const catalog = JSON.parse(fs.readFileSync(path.join(repoRoot, "acervo", "catalogo.json"), "utf8"));
 const output = path.join(appRoot, "client", "public", "acervo-index.json");
+const catalogOutput = path.join(appRoot, "client", "public", "acervo-catalog.json");
 
-const skip = [/MC-SUS-SSO-007/i, /do-prototipo/i, /prototipo/i];
+const skip = [/MC-SUS-SSO-007/i, /do-prototipo/i, /prototipo/i, /comunicados[\\/]/i];
 
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -62,4 +63,18 @@ for (const file of walk(acervoRoot)) {
 }
 
 fs.writeFileSync(output, JSON.stringify({ generatedAt: new Date().toISOString(), pages }));
+const publishedCatalog = catalog.itens
+  .filter((item) => item.status === "published" && item.escopo !== "restrito" && !/prototipo/i.test(item.id) && !/prototipo/i.test(item.caminho))
+  .map((item) => ({
+    id: item.id,
+    codigo: item.codigo,
+    titulo: item.titulo,
+    revisao: item.revisao && item.revisao !== "a confirmar" ? item.revisao : "Padrão Nexa",
+    tipo: item.tipo,
+    papel: item.papel,
+    escopo: item.escopo,
+    notas: item.notas ?? "",
+  }));
+fs.writeFileSync(catalogOutput, JSON.stringify({ generatedAt: new Date().toISOString(), itens: publishedCatalog }));
 console.log(`Índice com ${pages.length} páginas em ${output}`);
+console.log(`Catálogo com ${publishedCatalog.length} documentos em ${catalogOutput}`);

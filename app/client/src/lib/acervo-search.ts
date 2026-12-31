@@ -26,9 +26,9 @@ const TOPIC_DOCS: { keys: string[]; codes: string[] }[] = [
   { keys: ["confinado"], codes: ["ANEXO-7"] },
   { keys: ["icamento", "carga", "rigging"], codes: ["ANEXO-7"] },
   { keys: ["bloqueio", "energia"], codes: ["ANEXO-7"] },
-  { keys: ["fadiga", "sonolencia", "frms"], codes: ["PGU-VZ-HSM-SST-034-PT", "PG-SUS-SSO-128-PT", "PD-SUS-SSO-026-PT", "PG-EXP-EMB-002-PT"] },
-  { keys: ["circulacao", "veiculo", "equipamentos"], codes: ["PGU-VZ-HSM-SST-002-PT", "PG-EXP-EXP-008-PT"] },
-  { keys: ["incidente", "acidente"], codes: ["PG-SUS-SUS-009-PT", "MC-SUS-SSO-002-PT", "GUIA-RAPIDO-VAZANTE"] },
+  { keys: ["fadiga", "sonolencia", "frms", "prontos", "prontidao", "sono"], codes: ["PGU-VZ-HSM-SST-034-PT", "PG-SUS-SSO-128-PT", "PD-SUS-SSO-026-PT", "ANEXO-1-PG-SUS-SSO-128-PT", "ANEXO-III-PRONTIDAO", "ANEXO-IV-PRONTOS"] },
+  { keys: ["circulacao", "veiculo", "equipamentos", "equipamento movel", "equipamentos moveis"], codes: ["PGU-VZ-HSM-SST-002-PT", "PG-SUS-SSO-093-PT"] },
+  { keys: ["incidente", "acidente", "dialogo de seguranca"], codes: ["PG-SUS-SUS-009-PT", "PGU-VZ-HSM-SST-027-PT", "DD-GES-GOM-027-PT", "MC-SUS-SSO-002-PT", "GUIA-RAPIDO-VAZANTE"] },
   { keys: ["hpi"], codes: ["PG-SUS-SSO-143-PT"] },
   { keys: ["alcool", "drogas"], codes: ["PG-SUS-SSO-159-PT"] },
   { keys: ["mobilizacao", "contratada"], codes: ["PG-SUS-SUS-006-PT", "ANEXO-5"] },
@@ -36,8 +36,11 @@ const TOPIC_DOCS: { keys: string[]; codes: string[] }[] = [
   { keys: ["desempenho"], codes: ["ANEXO-3", "PGU-VZ-HSM-SST-033-PT"] },
   { keys: ["sirene", "evacuacao", "emergencia", "pae", "atendimento a emergencia"], codes: ["MU-VZ-HSM-SST-001-PT", "GUIA-BOLSO-SSMA"] },
   { keys: ["infracao", "infracoes"], codes: ["ANEXO-4"] },
-  { keys: ["regras de ouro", "direito de recusa"], codes: ["GUIA-BOLSO-SSMA", "GUIA-RAPIDO-VAZANTE"] },
-  { keys: ["permissao de trabalho", "analise preliminar"], codes: ["PG-EXP-EXP-036-PT", "GUIA-BOLSO-SSMA"] },
+  { keys: ["regras de ouro", "regra de ouro"], codes: ["PG-SUS-SSO-053-PT", "GUIA-BOLSO-SSMA", "GUIA-RAPIDO-VAZANTE"] },
+  { keys: ["direito de recusa", "fale facil", "quase acidente", "recusar"], codes: ["PG-SUS-SSO-114-PT", "GUIA-BOLSO-SSMA", "GUIA-RAPIDO-VAZANTE"] },
+  { keys: ["permissao de trabalho", "analise preliminar"], codes: ["GUIA-BOLSO-SSMA", "ANEXO-7"] },
+  { keys: ["petar", "ast"], codes: ["GUIA-BOLSO-SSMA", "PD-SUS-SSO-027-PT", "PG-EXP-EMB-004-PT"] },
+  { keys: ["avaliacao de risco", "matriz de risco"], codes: ["DD-SUS-SSO-036-PT", "DD-VZ-HSM-SST-017-PT"] },
 ];
 
 let cache: AcervoIndex | null = null;
@@ -219,6 +222,8 @@ export async function loadAcervoIndex() {
   const response = await fetch(assetUrl("/acervo-index.json"));
   if (!response.ok) throw new Error("Índice do acervo indisponível.");
   cache = await response.json() as AcervoIndex;
+  for (const page of cache.pages) cachedPage(page);
+  tokensOf(cache.pages);
   return cache;
 }
 
@@ -232,6 +237,8 @@ function expandFieldQuery(query: string) {
   const extra: string[] = [];
   if (/\brecusar\b/.test(normalized)) extra.push("direito de recusa");
   if (/\binsegur/.test(normalized)) extra.push("direito de recusa");
+  if (/\bsono\b|\bsonol|\bcansad/.test(normalized)) extra.push("fadiga prontidao");
+  if (/\bquase acidente\b|\bcondicao perigosa\b/.test(normalized)) extra.push("fale facil");
   return extra.length ? `${query} ${extra.join(" ")}` : query;
 }
 
@@ -265,6 +272,25 @@ export function searchPages(pages: AcervoPage[], query: string, limit = 12): Ace
     if (first) injected.push(asHit(first, query, 36));
     const objectivePage = pages.find((page) => page.codigo === code && page.pagina <= 8 && /O\s*B\s*J\s*E\s*T\s*I\s*V\s*O/i.test(page.texto) && !/ÍNDICE|INDICE/i.test(page.texto));
     if (objectivePage) injected.push(asHit(objectivePage, query, 42));
+  }
+  if (/regras? de ouro/.test(normalized)) {
+    for (const page of pages.filter((item) => item.codigo === "PG-SUS-SSO-053-PT" && item.pagina <= 12)) {
+      injected.push(asHit(page, query, 54));
+    }
+  }
+  if (/(direito de recusa|recusar|fale facil)/.test(normalized)) {
+    const page = pages.find((item) => item.codigo === "PG-SUS-SSO-114-PT" && /grave e iminente risco/i.test(item.texto));
+    if (page) injected.push(asHit(page, query, 54));
+  }
+  if (/\bpetar\b/.test(normalized)) {
+    const page = pages.find((item) => item.codigo === "PD-SUS-SSO-027-PT" && /Permissão Escrita para Trabalho de Alto Risco/i.test(item.texto));
+    if (page) injected.push(asHit(page, query, 54));
+  }
+  if (/(fadiga|sono|sonol|prontid)/.test(normalized)) {
+    const termo = pages.find((item) => item.codigo === "ANEXO-III-PRONTIDAO");
+    const dever = pages.find((item) => item.codigo === "PGU-VZ-HSM-SST-034-PT" && /fadiga ou sonol/i.test(item.texto));
+    if (termo) injected.push(asHit(termo, query, 50));
+    if (dever) injected.push(asHit(dever, query, 48));
   }
   if (preferredCodes.includes("ANEXO-7") || (/\bepis?\b/.test(normalized) && /(altura|confinado|quente|solda|oxicorte|icamento|andaime|bloqueio|energia)/.test(normalized))) {
     const wanted = pages.filter((item) => preferredCodes.includes(item.codigo) || item.codigo === "ANEXO-7" || ((/quente|solda|oxicorte/.test(normalized)) && item.codigo === "PGU-VZ-HSM-SST-015-PT"));
@@ -605,6 +631,30 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
 
   if (/(9191|canal 02|faixa 2|ramal|portaria|numero de emergencia|telefone de emergencia|acionar emergencia)/.test(normalized) && /9191/.test(source) && /Canal 02|canal 02|faixa 2/i.test(source)) {
     return "Em Vazante, comunique a emergência pelo ramal 9191, pelo telefone (34) 3813-9191 da Portaria ou pelo rádio Canal 02.";
+  }
+
+  if (/regras? de ouro/.test(normalized) && /12 regras de ouro/i.test(source) && /trabalho em altura/i.test(source) && /queda de choco/i.test(source)) {
+    return "A Nexa adotou 12 Regras de Ouro: trabalho em altura; bloqueio e isolamento de energias; espaço confinado; veículos leves e equipamentos móveis; álcool e drogas; queda de choco; cargas suspensas; proteção de máquinas; substâncias químicas perigosas; comunicação de acidentes; autorização de trabalho; avaliação de riscos.";
+  }
+
+  if (/(direito de recusa|recusar)/.test(normalized) && /grave e iminente risco/i.test(source)) {
+    return "Direito de Recusa é um ato preventivo que assegura aos trabalhadores da Nexa, próprios e terceiros, o direito de não iniciar ou de interromper qualquer atividade de trabalho por considerar que ela envolva grave e iminente risco para a sua segurança e saúde ou de outras pessoas.";
+  }
+
+  if (/\bpetar\b/.test(normalized) && /Permissão Escrita para Trabalho de Alto Risco/i.test(source)) {
+    return "PETAR é Permissão Escrita para Trabalho de Alto Risco: documento formal que autoriza a execução de atividades de risco específico.";
+  }
+
+  if (/fale facil/.test(normalized) && /condi[cç][oõ]es perigosas/i.test(source) && /quase acidentes/i.test(source)) {
+    return "O Fale Fácil registra e trata condições perigosas, comportamentos de risco, quase acidentes e direitos de recusa percebidos ou constatados pelos trabalhadores.";
+  }
+
+  if (/(fadiga|sono|sonol)/.test(normalized) && /comunicar imediatamente à supervisão/i.test(source) && /estado funcional/i.test(source)) {
+    return "Comunique imediatamente à supervisão caso o seu estado funcional se altere ao longo do turno.";
+  }
+
+  if (/(fadiga|sono|sonol)/.test(normalized) && /fadiga ou sonolência/i.test(source) && /liderança/i.test(source)) {
+    return "Na execução de suas atividades, comunique à sua liderança e/ou à SSO qualquer condição de fadiga ou sonolência que possa comprometer a segurança da condução.";
   }
 
   if (/(direito de recusa|regras de ouro|recusar)/.test(normalized) && /direito de recusa/i.test(source) && /NR\s*-?\s*01/i.test(source)) {

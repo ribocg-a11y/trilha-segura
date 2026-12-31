@@ -1,6 +1,6 @@
 # Inventário
 
-Organização atualizada em 29/12/2026. Nenhum arquivo original foi apagado.
+Organização atualizada em 30/12/2026. Nenhum arquivo original foi apagado.
 
 ## Especificação atual
 
@@ -20,6 +20,13 @@ Guias derivados:
 - Anexo 5 exportado do SharePoint
 - Fotos do formulário APR `DD-VZ-HSM-SST-133-PT` em `docs/fontes-ssma/formularios/`
 - Formulário `DD-SUS-SSO-036-PT` rev. 3.1, planilha de avaliação de risco
+- Páginas impressas `DD-SUS-SSO-036-PT` rev. 3.0, matriz e faixas de pontuação
+- Planilha `DD-VZ-HSM-SST-017-PT` — Planilha de Avaliação de Risco - SSMA & Q
+- `DD-GES-GOM-027-PT` — diálogo de segurança e alocação de recursos nas frentes
+- Anexo III — termo de aptidão funcional / PRONTOS
+- Anexo IV — questionário de triagem PRONTOS
+- Anexo 1 do `PG-SUS-SSO-128-PT` — funções críticas e risco de fadiga
+- BI do sistema de fadiga
 
 Procedimentos oficiais:
 
@@ -39,6 +46,11 @@ Procedimentos oficiais:
 - PD-SUS-SSO-026-PT rev. 1.0 (maturidade do FRMS)
 - PG-SUS-SSO-143-PT rev. 1.1 (HPI; o cabeçalho do PDF traz PG-SUS-SUS-143-PT)
 - PG-SUS-SSO-159-PT rev. 1.0 (álcool e drogas em funções críticas)
+- PG-SUS-SSO-053-PT rev. 2.0 (Regras de Ouro)
+- PG-SUS-SSO-093-PT rev. 2.0 (equipamentos móveis)
+- PG-SUS-SSO-114-PT rev. 2.0 (Fale Fácil e Direito de Recusa)
+- PG-EXP-EMB-004-PT rev. 1.0 (AST e PETAR na exploração mineral)
+- PG-COM-CUS-002-PT rev. 2.0 (homologação de clientes; fora do núcleo de SSMA)
 - Anexos 2, 3, 4, 5, 6 e 7
 - PG-EXP-EXP-036-PT, PG-EXP-EMB-002-PT rev. 1.0 e PG-EXP-EXP-008-PT rev. 3.0 (exploração mineral)
 - PG-SUP-SUP-001-PT rev. 4.1 (suprimentos; fora do núcleo de SSMA)

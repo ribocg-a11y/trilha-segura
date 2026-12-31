@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   Bell,
@@ -44,6 +44,7 @@ import {
   type OfficialDocument,
 } from "@/lib/pilot-data";
 import { listenOnce } from "@/lib/voice";
+import { catalogToDocument, findCatalogDocument, loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
 
 type Lens = "colaborador" | "lider" | "tecnico";
 type Tab = "agora" | "ciclos" | "acoes";
@@ -117,6 +118,11 @@ export default function Deadlines() {
   const [fieldQuestion, setFieldQuestion] = useState("");
   const [offlinePack, setOfflinePack] = useState(false);
   const [layerChecks, setLayerChecks] = useState<Record<string, string>>(() => readAdminSnapshot().verifications);
+  const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
+
+  useEffect(() => {
+    void loadAcervoCatalog().then((catalog) => setCatalogItems(catalog.itens)).catch(() => setCatalogItems([]));
+  }, []);
 
   const visibleItems = tab === "agora" ? agoraItems : tab === "ciclos" ? cicloItems : [...agoraItems, ...cicloItems].filter((item) => preparations.includes(item.id) || alerts.includes(item.id));
   const revisionWarning = useMemo(() => {
@@ -148,7 +154,10 @@ export default function Deadlines() {
       setOcrText(text);
       const revision = extractRevisionHint(text);
       if (revision) setTypedRevision(revision);
-      const document = findDocument(text);
+      const items = catalogItems.length ? catalogItems : (await loadAcervoCatalog().catch(() => ({ itens: [] as CatalogItem[] }))).itens;
+      if (!catalogItems.length && items.length) setCatalogItems(items);
+      const catalogHit = findCatalogDocument(items, text);
+      const document = findDocument(text) ?? (catalogHit ? catalogToDocument(catalogHit) : null);
       const foundActivity = findActivity(text);
       if (document) {
         setMatchedDocument(document);
@@ -182,7 +191,8 @@ export default function Deadlines() {
   }
 
   function confirmIdentity() {
-    const document = findDocument(typedIdentity);
+    const catalogHit = findCatalogDocument(catalogItems, typedIdentity);
+    const document = findDocument(typedIdentity) ?? (catalogHit ? catalogToDocument(catalogHit) : null);
     setMatchedDocument(document);
     if (!document) {
       const escalation = saveEscalation(`Documento não encontrado no acervo: ${typedIdentity || "sem código"}`);

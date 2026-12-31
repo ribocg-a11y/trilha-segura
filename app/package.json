@@ -14,7 +14,7 @@
     "db:migrate": "drizzle-kit migrate",
     "dev:static": "vite --host 0.0.0.0 --port ${PORT:-3000} --strictPort",
     "build:static": "vite build",
-    "build:pages": "node scripts/build-acervo-index.mjs && vite build --mode pages",
+    "build:pages": "vite build --mode pages",
     "index:acervo": "node scripts/build-acervo-index.mjs"
   },
   "dependencies": {

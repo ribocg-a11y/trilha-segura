@@ -50,6 +50,8 @@ import { useComunicados } from "@/hooks/useComunicados";
 import { formatComunicadoDate, latestComunicados } from "@/lib/comunicados";
 import { emergencyActions } from "@/lib/emergency-data";
 import { glossaryEntries, type GlossaryEntry } from "@/lib/glossary-data";
+import { loadAcervoCatalog } from "@/lib/acervo-catalog";
+import { loadAcervoIndex } from "@/lib/acervo-search";
 
 type SourceStatus = "recebida" | "piloto" | "pendente";
 type Panel = "deadlines" | "documents" | "glossary" | null;
@@ -146,12 +148,12 @@ const searchAnswers: Answer[] = [
 ];
 
 const shortcuts: Shortcut[] = [
-  { label: "Prazos importantes", detail: "Vencimentos e entregas", icon: CalendarClock, tone: "orange" },
-  { label: "Documentos e formulários", detail: "PDFs, modelos e evidências", icon: FileText, tone: "blue" },
-  { label: "Sistemas e acessos", detail: "Onde entrar e pedir suporte", icon: Settings2, tone: "yellow" },
-  { label: "Ajuda e contatos", detail: "Fale com a pessoa certa", icon: LifeBuoy, tone: "neutral" },
+  { label: "Regras de Ouro", detail: "O que não pode falhar no turno", icon: ShieldCheck, tone: "orange" },
+  { label: "Direito de recusa", detail: "Quando parar e registrar", icon: ShieldAlert, tone: "yellow" },
+  { label: "Fadiga e prontidão", detail: "Sono, PRONTOS e aptidão", icon: UsersRound, tone: "blue" },
+  { label: "Documentos e formulários", detail: "Acervo oficial da Nexa", icon: FileText, tone: "blue" },
   { label: "Emergência Vazante", detail: "Canais oficiais de acionamento", icon: ShieldAlert, tone: "emergency" },
-  { label: "Dicionário de siglas", detail: "Significados e contexto", icon: BookOpen, tone: "neutral" },
+  { label: "Prazos importantes", detail: "Vencimentos e entregas", icon: CalendarClock, tone: "orange" },
 ];
 
 function storageRead<T>(key: string, fallback: T): T {
@@ -200,6 +202,15 @@ export default function Home() {
   useEffect(() => {
     if (feedback) localStorage.setItem("trilha-feedback", JSON.stringify(feedback));
   }, [feedback]);
+
+  useEffect(() => {
+    const warm = () => {
+      void loadAcervoIndex().catch(() => undefined);
+      void loadAcervoCatalog().catch(() => undefined);
+    };
+    const idle = window.setTimeout(warm, 350);
+    return () => window.clearTimeout(idle);
+  }, []);
 
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -355,6 +366,18 @@ export default function Home() {
       setPanel(null);
       return;
     }
+    if (label === "Regras de Ouro") {
+      void beginDialogue("Quais são as Regras de Ouro?");
+      return;
+    }
+    if (label === "Direito de recusa") {
+      void beginDialogue("Quando posso exercer o direito de recusa?");
+      return;
+    }
+    if (label === "Fadiga e prontidão") {
+      void beginDialogue("O que fazer se eu estiver com sono ou fadiga no turno?");
+      return;
+    }
     if (label === "Prazos importantes") {
       navigate("/prazos");
       return;
@@ -434,9 +457,9 @@ export default function Home() {
         </aside>
 
         <main className="content">
-          <section className="home-intro"><div><span className="eyebrow">{currentDateLabel()} · VAZANTE</span><h1>O que você precisa resolver?</h1><p>Encontre uma regra, prazo, documento, sistema ou orientação para o seu dia.</p></div><div className="nexa-badge"><span>MINERAÇÃO QUE MUDA COM O MUNDO</span><div className="nexa-badge-word"><NexaWordmark size="lg" /><small>padrão oficial · fonte visível</small></div></div></section>
+          <section className="home-intro"><div><span className="eyebrow">{currentDateLabel()} · VAZANTE</span><h1>O que você precisa resolver?</h1><p>Encontre a regra, o documento ou o próximo passo para trabalhar com segurança.</p></div><div className="nexa-badge"><span>MINERAÇÃO QUE MUDA COM O MUNDO</span><div className="nexa-badge-word"><NexaWordmark size="lg" /><small>padrão oficial · fonte visível</small></div></div></section>
 
-          <section className="search-panel"><div className="search-label"><Sparkles size={16} /> <span>BUSQUE DO SEU JEITO</span></div><div className="search-box"><Search size={21} /><input value={query} onChange={(event) => { setQuery(event.target.value); resetDialogue(); }} onKeyDown={(event) => { if (event.key === "Enter" && query.trim()) void beginDialogue(query); }} placeholder="solda, prazo ou sistema" aria-label="Buscar uma dúvida" /><button className="voice-button" onClick={() => listenOnce((text) => void beginDialogue(text), (message) => toast(message))} aria-label="Perguntar por voz"><Mic size={18} /></button><button className="ask-button" onClick={() => query.trim() && void beginDialogue(query)}>Perguntar</button></div>{query && !dialogue && !clarifiedAnswer && filtered.length > 0 && <div className="search-results">{filtered.map((item) => <button key={item.key} onClick={() => chooseSearch(item)}><span><CircleHelp size={17} /><span><strong>{item.label}</strong><small>{item.type} · {sourceStatusLabel(item.source.status).toLowerCase()}</small></span></span><ChevronRight size={17} /></button>)}</div>}<div className="suggestions"><span>Tente perguntar:</span><button onClick={() => void beginDialogue("Qual o prazo do relatório mensal?")}>prazo do relatório</button><button onClick={() => void beginDialogue("solda")}>solda</button><button onClick={() => void beginDialogue("Posso começar o oxicorte agora?")}>oxicorte</button><button onClick={() => void beginDialogue("oxicorti")}>palavra duvidosa</button></div></section>
+          <section className="search-panel"><div className="search-label"><Sparkles size={16} /> <span>BUSQUE DO SEU JEITO</span></div><div className="search-box"><Search size={21} /><input value={query} onChange={(event) => { setQuery(event.target.value); resetDialogue(); }} onKeyDown={(event) => { if (event.key === "Enter" && query.trim()) void beginDialogue(query); }} placeholder="regras de ouro, fadiga, recusa ou solda" aria-label="Buscar uma dúvida" /><button className="voice-button" onClick={() => listenOnce((text) => void beginDialogue(text), (message) => toast(message))} aria-label="Perguntar por voz"><Mic size={18} /></button><button className="ask-button" onClick={() => query.trim() && void beginDialogue(query)}>Perguntar</button></div>{query && !dialogue && !clarifiedAnswer && filtered.length > 0 && <div className="search-results">{filtered.map((item) => <button key={item.key} onClick={() => chooseSearch(item)}><span><CircleHelp size={17} /><span><strong>{item.label}</strong><small>{item.type} · {sourceStatusLabel(item.source.status).toLowerCase()}</small></span></span><ChevronRight size={17} /></button>)}</div>}<div className="suggestions"><span>Tente perguntar:</span><button onClick={() => void beginDialogue("Quais são as Regras de Ouro?")}>regras de ouro</button><button onClick={() => void beginDialogue("Quando posso exercer o direito de recusa?")}>direito de recusa</button><button onClick={() => void beginDialogue("O que fazer se eu estiver com sono no turno?")}>fadiga</button><button onClick={() => void beginDialogue("solda")}>solda</button></div></section>
 
           {searching && <p className="search-status">Buscando no acervo…</p>}
           {dialogueStep && dialogueStep.kind !== "ready" && <ClarifyCard step={dialogueStep} onChoose={chooseClarify} onExplain={explainClarify} onReset={resetDialogue} />}

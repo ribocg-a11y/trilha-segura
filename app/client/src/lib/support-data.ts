@@ -80,10 +80,12 @@ export const supportSystems: SupportSystem[] = [
     audience: "contratada",
     purpose: "Canal para comunicar desvios, condições inseguras, quase acidentes e apoiar o Direito de Recusa. A plataforma padrão da Nexa para registrar e gerenciar o Fale Fácil é o SICLOPE.",
     whenToUse: "De forma contínua, desde a integração. Todo colaborador mobilizado precisa conhecer e saber usar o Fale Fácil.",
-    access: "O registro oficial é feito no SICLOPE. O QR do canal Fale Fácil no Guia rápido de Vazante ainda está reservado, sem link publicado.",
-    prerequisite: "Integração de SSMA e acesso ao SICLOPE quando o registro for feito na plataforma.",
-    support: "SSMA da unidade. Relatar mostra maturidade; esconder gera risco grave.",
-    source: "MC-SUS-SSO-002-PT · p. 21 e 68 · Guia rápido Vazante · p. 4 · Guia de Bolso SSMA · p. 3",
+    access: "Há três formas oficiais de registro: computador em https://nexa.siclope.com.br com login e senha; celular no App Deviations com login e senha; ou leitura do QR Code da unidade, que abre o Web App Fale Fácil sem login SICLOPE.",
+    prerequisite: "Integração de SSMA. Em caso de dúvida no preenchimento, peça ajuda ao líder imediato.",
+    support: "Líder imediato, facilitador de Fale Fácil e SSMA da unidade.",
+    href: "https://nexa.siclope.com.br",
+    hrefLabel: "Abrir SICLOPE",
+    source: "PG-SUS-SSO-114-PT · p. 4 a 6 · MC-SUS-SSO-002-PT · p. 21 e 68 · Guia de Bolso SSMA · p. 3",
     tags: ["desvio", "quase acidente", "Direito de Recusa"],
   },
   {
@@ -234,10 +236,10 @@ export const supportSystems: SupportSystem[] = [
 ];
 
 export const libraryThemes = [
-  { id: "seguranca", title: "Segurança", detail: "Riscos críticos, APR, prazos e parada da atividade.", href: "/prazos" },
-  { id: "pessoas", title: "Pessoas", detail: "ASO, mobilização e competência.", href: "/documentos" },
+  { id: "seguranca", title: "Segurança", detail: "Regras de Ouro, direito de recusa, APR e riscos críticos.", href: "/documentos/src-pg-sus-sso-053" },
+  { id: "pessoas", title: "Pessoas", detail: "Fadiga, prontidão, ASO e competência para o turno.", href: "/documentos/src-pgu-vz-hsm-sst-034" },
   { id: "meio-ambiente", title: "Meio ambiente", detail: "Rotinas de SSMA do padrão oficial da Nexa.", href: "/documentos/guia-bolso" },
   { id: "qualidade", title: "Qualidade", detail: "Avaliação de desempenho e evidências do ciclo.", href: "/documentos/pg-006" },
   { id: "mobilizacao", title: "Mobilização", detail: "Entrada da contratada e documentos de acesso.", href: "/documentos/pg-006" },
-  { id: "operacao", title: "Operação", detail: "Calendário, checklists e acompanhamento de campo.", href: "/calendario" },
+  { id: "operacao", title: "Operação", detail: "Circulação, equipamentos móveis e acompanhamento de campo.", href: "/documentos/src-pgu-vz-hsm-sst-002" },
 ];

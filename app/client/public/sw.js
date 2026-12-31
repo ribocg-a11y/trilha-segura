@@ -1,10 +1,11 @@
-const CACHE = "trilha-segura-offline-v11";
+const CACHE = "trilha-segura-offline-v12";
 const BASE = self.registration.scope;
 const PRECACHE = [
   "",
   "index.html",
   "404.html",
   "offline-pack.json",
+  "acervo-catalog.json",
   "sources/guia-de-bolso-ssma.pdf",
   "sources/pg-sus-sus-006-pt.pdf",
   "sources/apr-exemplo-a.jpg",
@@ -17,6 +18,8 @@ const PRECACHE = [
 
 function isLive(url) {
   return url.pathname.endsWith("/comunicados.json")
+    || url.pathname.endsWith("/acervo-index.json")
+    || url.pathname.endsWith("/acervo-catalog.json")
     || url.pathname.includes("/comunicados/")
     || url.pathname.endsWith("/api/comunicados")
     || url.pathname.endsWith("/sw.js")
