@@ -38,6 +38,7 @@ import {
   Wind,
   Zap,
 } from "lucide-react";
+import { goldenRules } from "./field-guides";
 import type { ControlCheckState, ShiftControlRecord, ShiftVerificationRecord } from "./shift-verification";
 
 export const CHECKLIST_MAP_PURPOSE =
@@ -46,8 +47,42 @@ export const CHECKLIST_MAP_PURPOSE =
 export const CHECKLIST_MAP_HOWTO =
   "O mapa começa incompleto. Toque em um controle ou em uma barreira para o ramo se formar. A cor mostra o que já foi visto e o que ainda falta ver.";
 
-export const CHECKLIST_GOLDEN_RULE_SHORT =
-  "Se a barreira crítica faltar, a atividade não está controlada.";
+function goldenRuleText(number: number) {
+  return goldenRules.find((item) => item.number === number)?.rule ?? "";
+}
+
+function firstSentence(text: string) {
+  const match = text.match(/^[^.!?]+[.!?]/);
+  return (match?.[0] ?? text).trim();
+}
+
+function sentenceContaining(text: string, needle: string) {
+  const sentence = text
+    .split(/(?<=[.!?])\s+/)
+    .find((part) => part.toLowerCase().includes(needle.toLowerCase()));
+  return (sentence ?? firstSentence(text)).trim();
+}
+
+const ACTIVITY_GOLDEN_RULE_SHORT: Record<string, string> = {
+  altura: firstSentence(goldenRuleText(1)),
+  energias: firstSentence(goldenRuleText(2)),
+  confinado: firstSentence(goldenRuleText(3)),
+  moveis: firstSentence(goldenRuleText(4)),
+  veiculos: firstSentence(goldenRuleText(4)),
+  macico: firstSentence(goldenRuleText(6)),
+  cargas: firstSentence(goldenRuleText(7)),
+  quimicos: firstSentence(goldenRuleText(9)),
+  pressurizados: sentenceContaining(goldenRuleText(9), "tanques, cilindros e tubulações"),
+  eletricidade: firstSentence(goldenRuleText(11)),
+  explosivos: firstSentence(goldenRuleText(11)),
+  avalanche: firstSentence(goldenRuleText(12)),
+  "explosao-sub": firstSentence(goldenRuleText(12)),
+  gaseificacao: firstSentence(goldenRuleText(12)),
+};
+
+export function activityGoldenRuleShort(activityId: string) {
+  return ACTIVITY_GOLDEN_RULE_SHORT[activityId] ?? "";
+}
 
 export type MapBranchTone = "missing" | "seen" | "gap";
 

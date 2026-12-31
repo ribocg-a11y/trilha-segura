@@ -6,7 +6,6 @@ import {
   activityHue,
   activityIcon,
   activityMapProgress,
-  CHECKLIST_GOLDEN_RULE_SHORT,
 } from "@/lib/checklist-map";
 import { resolveAllContentSlots } from "@/lib/content-slots";
 import { readCurrentShiftVerifications } from "@/lib/local-store";
@@ -42,7 +41,6 @@ export default function Checklists() {
         <div className="mind-map-stage">
           <div className="mind-map-center">
             <h1>Riscos críticos</h1>
-            <p className="mind-map-golden-short">{CHECKLIST_GOLDEN_RULE_SHORT}</p>
             <p className="mind-map-shift-note">
               {formatShiftDate(context.date)} · {context.shiftLabel} · {missingCount} incompletos
             </p>

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import TravouFlow from "@/components/TravouFlow";
 import {
+  activityGoldenRuleShort,
   activityHue,
   activityIcon,
   branchFormed,
   branchTone,
-  CHECKLIST_GOLDEN_RULE_SHORT,
   controlIcon,
   mapProgress,
 } from "@/lib/checklist-map";
@@ -123,7 +123,7 @@ export default function ActivityMindMap({
             <ActivityIcon size={22} strokeWidth={2.2} />
           </span>
           <h1>{activityName}</h1>
-          <p className="mind-map-golden-short">{CHECKLIST_GOLDEN_RULE_SHORT}</p>
+          <p className="mind-map-golden-short">{activityGoldenRuleShort(activityId)}</p>
           <span className={sourceKind === "nexa" ? "status-tag received" : "status-tag warning"}>{sourceTag}</span>
         </div>
 

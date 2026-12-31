@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { resolveAllContentSlots } from "./content-slots";
+import { goldenRules } from "./field-guides";
 import {
-  CHECKLIST_GOLDEN_RULE_SHORT,
   CHECKLIST_MAP_HOWTO,
   CHECKLIST_MAP_PURPOSE,
+  activityGoldenRuleShort,
   activityIcon,
   branchFormed,
   branchTone,
@@ -20,7 +21,27 @@ describe("checklist mind map", () => {
     expect(CHECKLIST_MAP_PURPOSE).toMatch(/inteligência de apoio/i);
     expect(CHECKLIST_MAP_PURPOSE).toMatch(/Não é enviada a ninguém/);
     expect(CHECKLIST_MAP_HOWTO).toMatch(/mapa começa incompleto/i);
-    expect(CHECKLIST_GOLDEN_RULE_SHORT.length).toBeLessThan(80);
+  });
+
+  it("puts each activity's existing golden rule in a short center line", () => {
+    const slots = resolveAllContentSlots(publishedCatalog);
+    const seen = new Set<string>();
+    for (const slot of slots) {
+      const short = activityGoldenRuleShort(slot.activityId);
+      expect(short.length, slot.activityId).toBeGreaterThan(20);
+      expect(short.length, slot.activityId).toBeLessThan(280);
+      expect(
+        goldenRules.some((rule) => rule.rule.startsWith(short) || rule.rule.includes(short)),
+        slot.activityId,
+      ).toBe(true);
+      seen.add(short);
+    }
+    expect(activityGoldenRuleShort("altura")).toMatch(/altura superior a um metro e oitenta/);
+    expect(activityGoldenRuleShort("confinado")).toMatch(/espaços confinados/);
+    expect(activityGoldenRuleShort("pressurizados")).toMatch(/tanques, cilindros e tubulações/);
+    expect(activityGoldenRuleShort("altura")).not.toBe(activityGoldenRuleShort("confinado"));
+    expect(activityGoldenRuleShort("altura")).not.toMatch(/barreira crítica faltar/);
+    expect(seen.size).toBeGreaterThan(4);
   });
 
   it("gives every critical activity and control a memory icon", () => {
