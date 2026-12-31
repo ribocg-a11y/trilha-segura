@@ -29,6 +29,7 @@ import Help from "./pages/Help";
 import Emergency from "./pages/Emergency";
 import Glossary from "./pages/Glossary";
 import Library from "./pages/Library";
+import LibraryTheme from "./pages/LibraryTheme";
 import History from "./pages/History";
 import Routines from "./pages/Routines";
 import Profile from "./pages/Profile";
@@ -69,6 +70,7 @@ function AppRouter() {
       <Route path={"/emergencia"} component={Emergency} />
       <Route path={"/siglas"} component={Glossary} />
       <Route path={"/biblioteca"} component={Library} />
+      <Route path={"/biblioteca/:themeId"} component={LibraryTheme} />
       <Route path={"/historico"} component={History} />
       <Route path={"/minhas-rotinas"} component={Routines} />
       <Route path={"/perfil"} component={Profile} />

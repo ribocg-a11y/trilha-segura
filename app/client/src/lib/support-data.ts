@@ -235,11 +235,118 @@ export const supportSystems: SupportSystem[] = [
   },
 ];
 
-export const libraryThemes = [
-  { id: "seguranca", title: "Segurança", detail: "Regras de Ouro, direito de recusa, APR e riscos críticos.", href: "/regras-de-ouro" },
-  { id: "pessoas", title: "Pessoas", detail: "Fadiga, prontidão, ASO e competência para o turno.", href: "/fadiga" },
-  { id: "meio-ambiente", title: "Meio ambiente", detail: "Rotinas de SSMA do padrão oficial da Nexa.", href: "/documentos/guia-bolso" },
-  { id: "qualidade", title: "Qualidade", detail: "Avaliação de desempenho e evidências do ciclo.", href: "/documentos/pg-006" },
-  { id: "mobilizacao", title: "Mobilização", detail: "Entrada da contratada e documentos de acesso.", href: "/documentos/pg-006" },
-  { id: "operacao", title: "Operação", detail: "Circulação, equipamentos móveis e acompanhamento de campo.", href: "/documentos/src-pgu-vz-hsm-sst-002" },
+export type LibraryLink = {
+  href: string;
+  title: string;
+  detail: string;
+  code?: string;
+};
+
+export type LibraryTheme = {
+  id: string;
+  title: string;
+  detail: string;
+  intro: string;
+  gap?: string;
+  screens: LibraryLink[];
+  documents: LibraryLink[];
+};
+
+export const libraryThemes: LibraryTheme[] = [
+  {
+    id: "seguranca",
+    title: "Segurança",
+    detail: "Regras de Ouro, direito de recusa, APR e riscos críticos.",
+    intro: "Telas e documentos oficiais para regra, recusa, análise de risco e verificação de campo.",
+    screens: [
+      { href: "/regras-de-ouro", title: "Regras de Ouro", detail: "As 12 regras do turno, conforme PG-SUS-SSO-053-PT." },
+      { href: "/direito-de-recusa", title: "Direito de recusa", detail: "Quando parar e registrar, conforme PG-SUS-SSO-114-PT." },
+      { href: "/checklists", title: "Checklists", detail: "Controles indispensáveis por risco crítico." },
+    ],
+    documents: [
+      { href: "/documentos/src-pg-sus-sso-053", title: "Regras de Ouro", detail: "Diretrizes e critérios para aplicação das Regras de Ouro.", code: "PG-SUS-SSO-053-PT" },
+      { href: "/documentos/src-pg-sus-sso-114", title: "Fale Fácil e Direito de Recusa", detail: "Registro e tratamento de condições perigosas, quase acidentes e direito de recusa.", code: "PG-SUS-SSO-114-PT" },
+      { href: "/documentos/apr-133", title: "APR — Análise Preliminar de Risco", detail: "Registrar a análise preliminar de risco da atividade antes da execução.", code: "DD-VZ-HSM-SST-133-PT" },
+      { href: "/documentos/anexo-7", title: "Requisitos por risco crítico", detail: "Tabela de treinamentos, exames e EPIs por risco crítico.", code: "ANEXO-7" },
+    ],
+  },
+  {
+    id: "pessoas",
+    title: "Pessoas",
+    detail: "Fadiga, prontidão e aptidão para o turno.",
+    intro: "Conteúdo oficial de fadiga, prontidão e aptidão. O ASO entra na mobilização e na validade da função.",
+    screens: [
+      { href: "/fadiga", title: "Fadiga e prontidão", detail: "Sono, PRONTOS e aptidão do turno." },
+    ],
+    documents: [
+      { href: "/documentos/src-pgu-vz-hsm-sst-034", title: "Programa Gestão de Fadiga", detail: "Gestão de fadiga na condução e operação de equipamentos em Vazante.", code: "PGU-VZ-HSM-SST-034-PT" },
+      { href: "/documentos/src-pg-sus-sso-128", title: "Gestão de Fadiga e Sonolência", detail: "Diretriz corporativa de gestão de risco de fadiga.", code: "PG-SUS-SSO-128-PT" },
+      { href: "/documentos/src-anexo-iii-prontidao", title: "Termo de Aptidão Funcional — Autodeclaração", detail: "Autodeclaração de aptidão no sistema PRONTOS.", code: "ANEXO-III-PRONTIDAO" },
+      { href: "/documentos/src-anexo-iv-prontos", title: "Questionário de Avaliação — Triagem — Prontos", detail: "Triagem de prontidão do colaborador no turno.", code: "ANEXO-IV-PRONTOS" },
+      { href: "/documentos/src-pg-sus-sso-159", title: "Controle de Álcool e Drogas em Funções Críticas", detail: "Padrão corporativo de controle de álcool e drogas em funções críticas.", code: "PG-SUS-SSO-159-PT" },
+    ],
+  },
+  {
+    id: "meio-ambiente",
+    title: "Meio ambiente",
+    detail: "SSMA, emergência ambiental, resíduos e desempenho. Sem procedimento exclusivo no acervo.",
+    intro: "O acervo publicado no App não tem um procedimento exclusivo de meio ambiente. Abaixo estão os padrões oficiais da Nexa que tratam o tema dentro de SSMA, emergência, resíduos e avaliação.",
+    gap: "Não há, neste acervo, um arquivo só de meio ambiente para abrir no lugar desses padrões.",
+    screens: [
+      { href: "/emergencia", title: "Emergência Vazante", detail: "Canais oficiais de acionamento da unidade." },
+    ],
+    documents: [
+      { href: "/documentos/src-mc-sus-sso-002", title: "Manual de SSMA para contratadas", detail: "Manual operacional de SSMA para empresas contratadas, incluindo segurança, saúde e meio ambiente.", code: "MC-SUS-SSO-002-PT" },
+      { href: "/documentos/src-pg-sus-sus-006", title: "Gestão de SSMA para empresas contratadas", detail: "O padrão atribui à área de SSO e Meio Ambiente da unidade a avaliação de escopo, qualificação e requisitos de SSMA.", code: "PG-SUS-SUS-006-PT" },
+      { href: "/documentos/src-mu-vz-hsm-sst-001", title: "Plano de Atendimento a Emergências — Vazante", detail: "PAE da unidade, com Brigada de Emergência Ambiental para emergências ambientais.", code: "MU-VZ-HSM-SST-001-PT" },
+      { href: "/documentos/src-pgu-vz-hsm-sst-033", title: "Avaliação de desempenho local", detail: "A avaliação local pontua eventos ambientais, geração de resíduos e inspeção com o ponto focal de Meio Ambiente.", code: "PGU-VZ-HSM-SST-033-PT" },
+      { href: "/documentos/src-guia-rapido-vazante", title: "Trilha de Segurança Contratada Nexa Vazante", detail: "O guia rápido cita PGRS, licença da destinadora e avaliação pela equipe de Meio Ambiente quando aplicável.", code: "GUIA-RAPIDO-VAZANTE" },
+      { href: "/documentos/src-anexo-3", title: "Avaliação de desempenho", detail: "Os indicadores incluem quase acidentes e acidentes pessoais, ambientais ou patrimoniais.", code: "ANEXO-3" },
+    ],
+  },
+  {
+    id: "qualidade",
+    title: "Qualidade",
+    detail: "Avaliação de desempenho, indicadores e evidências do ciclo.",
+    intro: "Documentos oficiais de avaliação de desempenho, indicadores, infrações e verificação de campo.",
+    screens: [],
+    documents: [
+      { href: "/documentos/src-pgu-vz-hsm-sst-033", title: "Avaliação de desempenho local", detail: "Avaliação de desempenho na unidade.", code: "PGU-VZ-HSM-SST-033-PT" },
+      { href: "/documentos/src-anexo-3", title: "Avaliação de desempenho", detail: "Lista e critérios de avaliação de desempenho.", code: "ANEXO-3" },
+      { href: "/documentos/src-pg-sus-sso-017", title: "Indicadores de SSMA", detail: "Indicadores oficiais de SSMA.", code: "PG-SUS-SSO-017-PT" },
+      { href: "/documentos/src-anexo-6", title: "Verificação dos requisitos de SSMA", detail: "Verificação de campo.", code: "ANEXO-6" },
+      { href: "/documentos/src-anexo-4", title: "Matriz de infrações", detail: "Matriz de infrações.", code: "ANEXO-4" },
+    ],
+  },
+  {
+    id: "mobilizacao",
+    title: "Mobilização",
+    detail: "Entrada da contratada, documentos e requisitos de acesso.",
+    intro: "Padrões oficiais para seleção, documentos de entrada e gerenciamento da contratada em Vazante.",
+    screens: [
+      { href: "/sistemas", title: "Sistemas e acessos", detail: "Rainbow e demais sistemas citados no padrão, com o caminho de acesso publicado." },
+    ],
+    documents: [
+      { href: "/documentos/pg-006", title: "Gestão de SSMA para empresas contratadas", detail: "Ciclo de vida da contratada: seleção, mobilização, execução e desmobilização.", code: "PG-SUS-SUS-006-PT" },
+      { href: "/documentos/src-anexo-5", title: "Relação de documentos", detail: "Relação de documentos de mobilização.", code: "ANEXO-5" },
+      { href: "/documentos/src-anexo-2", title: "Requisitos de qualificação", detail: "Lista de requisitos de qualificação.", code: "ANEXO-2" },
+      { href: "/documentos/src-pgu-vz-hsm-sst-024", title: "Gerenciamento de contratadas em Vazante", detail: "Regra local de gerenciamento de contratadas.", code: "PGU-VZ-HSM-SST-024-PT" },
+      { href: "/documentos/src-guia-rapido-vazante", title: "Trilha de Segurança Contratada Nexa Vazante", detail: "Guia rápido da unidade, com documentos e laudos por tempo de contrato.", code: "GUIA-RAPIDO-VAZANTE" },
+    ],
+  },
+  {
+    id: "operacao",
+    title: "Operação",
+    detail: "Circulação, equipamentos móveis e pessoas em campo.",
+    intro: "Padrões oficiais de circulação e de equipamentos móveis na unidade e na Nexa.",
+    screens: [],
+    documents: [
+      { href: "/documentos/src-pgu-vz-hsm-sst-002", title: "Plano de Circulação", detail: "Circulação de pessoas, veículos e equipamentos móveis em Vazante.", code: "PGU-VZ-HSM-SST-002-PT" },
+      { href: "/documentos/src-pg-sus-sso-093", title: "Protocolo de Risco de Equipamentos Móveis", detail: "Requisitos mínimos para operação e circulação de equipamentos móveis e pessoas.", code: "PG-SUS-SSO-093-PT" },
+    ],
+  },
 ];
+
+export function findLibraryTheme(id: string | undefined) {
+  return libraryThemes.find((theme) => theme.id === id) ?? null;
+}

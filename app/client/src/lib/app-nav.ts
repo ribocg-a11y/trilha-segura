@@ -98,6 +98,7 @@ export function labelForPath(path: string) {
   if (path.startsWith("/documentos/")) return "Documentos";
   if (path.startsWith("/calendario/")) return "Calendário";
   if (path.startsWith("/checklists/")) return "Checklists";
+  if (path.startsWith("/biblioteca/")) return "Biblioteca";
   const nested = items.find((item) => pathMatches(path, item.href));
   return nested?.label ?? "Voltar";
 }
