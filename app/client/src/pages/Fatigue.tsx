@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import AppShell from "@/components/AppShell";
 import GuideSourceBar from "@/components/GuideSourceBar";
@@ -14,12 +14,47 @@ import {
 
 const programSource = fatigueSources.filter((source) => source.id === "src-pgu-vz-hsm-sst-034");
 
+function pageOffsetTop(element: HTMLElement) {
+  let top = 0;
+  let node: HTMLElement | null = element;
+  while (node) {
+    top += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return top;
+}
+
+function scrollToFatigueScene() {
+  const scene = document.querySelector<HTMLElement>(".fatigue-scene");
+  if (!scene) return;
+  const banner = document.querySelector<HTMLElement>(".location-banner");
+  const pulse = document.querySelector<HTMLElement>(".fatigue-pulse");
+  const offset = Math.max(banner?.offsetHeight ?? 0, pulse?.offsetHeight ?? 0, 0) + 8;
+  const top = Math.max(0, pageOffsetTop(scene) - offset);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+}
+
 export default function Fatigue() {
   const [beat, setBeat] = useState(0);
   const [alertId, setAlertId] = useState<(typeof fatigueAlertPaths)[number]["id"]>("leve");
   const [showWho, setShowWho] = useState(false);
+  const [scrollTick, setScrollTick] = useState(0);
+  const skipInitialScroll = useRef(true);
   const alert = fatigueAlertPaths.find((path) => path.id === alertId) ?? fatigueAlertPaths[0];
   const moment = fatiguePulse[beat].moment;
+
+  useLayoutEffect(() => {
+    if (skipInitialScroll.current) {
+      skipInitialScroll.current = false;
+      return;
+    }
+    scrollToFatigueScene();
+  }, [scrollTick]);
+
+  function revealStepContent() {
+    setScrollTick((tick) => tick + 1);
+  }
 
   return (
     <AppShell eyebrow="CAMPO · PRONTIDÃO DO TURNO" title="Vazante · Fadiga" active="Início">
@@ -36,7 +71,10 @@ export default function Fatigue() {
             type="button"
             className={index === beat ? "on" : ""}
             aria-current={index === beat ? "step" : undefined}
-            onClick={() => setBeat(index)}
+            onClick={() => {
+              setBeat(index);
+              revealStepContent();
+            }}
           >
             <b>{index + 1}</b>
             <strong>{item.label}</strong>
@@ -115,6 +153,7 @@ export default function Fatigue() {
               onClick={() => {
                 setAlertId("seguranca");
                 setBeat(2);
+                revealStepContent();
               }}
             >
               Ver o tratamento desse alerta
@@ -146,7 +185,10 @@ export default function Fatigue() {
                 role="tab"
                 aria-selected={alertId === path.id}
                 className={`tone-${path.tone}${alertId === path.id ? " on" : ""}`}
-                onClick={() => setAlertId(path.id)}
+                onClick={() => {
+                  setAlertId(path.id);
+                  revealStepContent();
+                }}
               >
                 <strong>{path.title}</strong>
                 <small>{path.who}</small>

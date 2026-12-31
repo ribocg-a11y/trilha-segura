@@ -667,6 +667,7 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
 .fatigue-pulse button.on{border-color:#F0B6A0;background:#FFF4EE;box-shadow:0 8px 18px rgba(241,90,36,.12);transform:translateY(-2px)}
 .fatigue-pulse button.on b{background:#FF5000;color:#fff}
 .fatigue-scene,.fatigue-actors,.fatigue-now{background:#fff;border:1px solid var(--nexa-line);border-radius:18px;padding:16px;margin:0 0 14px;min-width:0;max-width:100%;animation:fatigue-in .35s ease}
+.fatigue-scene{scroll-margin-top:96px}
 .fatigue-scene h2,.fatigue-actors h2,.fatigue-now h2{font:800 22px/1.2 "Plus Jakarta Sans",sans-serif;margin:0;color:var(--nexa-gray)}
 .fatigue-card{margin-top:12px;padding:14px;border:1px solid var(--nexa-line);border-radius:16px;background:#fff;min-width:0;max-width:100%}
 .fatigue-card h3{font:800 17px/1.25 Outfit,sans-serif;margin:6px 0 0;color:var(--nexa-gray)}
