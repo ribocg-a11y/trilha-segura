@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import { loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
 import {
-  readShiftVerificationCount,
-  readTravouReadiness,
   resolveAdminSlotReadiness,
+  SHIFT_LABEL,
   SLOT_STATE_LABEL,
+  summarizeAdminShiftReadiness,
+  VERIFICATION_STATE_LABEL,
 } from "@/lib/admin-readiness";
 import {
   AI_DOES_NOT_CHOOSE_OWNER,
@@ -37,8 +38,7 @@ export default function Admin() {
   const poorPhotos = snapshot.readings.filter((item) => item.lowConfidence);
   const captured = locations.filter((item) => item.status === "capturada");
   const slotReadiness = useMemo(() => resolveAdminSlotReadiness(catalogItems), [catalogItems]);
-  const shiftCount = readShiftVerificationCount();
-  const travouReadiness = readTravouReadiness();
+  const shiftReadiness = summarizeAdminShiftReadiness({});
 
   useEffect(() => {
     fetch(assetUrl("/api/usage/locations"))
@@ -116,19 +116,27 @@ export default function Admin() {
         </section>
         <section className="admin-card">
           <h2>Verificações do turno</h2>
-          {!shiftCount.available && <p>{shiftCount.message}</p>}
-          {shiftCount.available && <p>{shiftCount.count} verificação{shiftCount.count === 1 ? "" : "ões"} do turno neste aparelho.</p>}
+          <p>{shiftReadiness.verificationCount} {shiftReadiness.verificationCount === 1 ? "verificação" : "verificações"} no turno atual · {shiftReadiness.context.date} · {SHIFT_LABEL[shiftReadiness.context.shift]}.</p>
+          {shiftReadiness.verifications.length === 0 && <p>Nenhuma verificação gravada neste turno.</p>}
+          {shiftReadiness.verifications.map((record) => (
+            <div key={`${record.activityId}-${record.date}-${record.shift}`} className="admin-gap">
+              <strong>{record.activityName}</strong>
+              <span>{VERIFICATION_STATE_LABEL[record.state]}</span>
+              <span>{record.controls.filter((control) => control.state === "nao_consigo_mostrar").map((control) => control.title).join(" · ") || "Sem lacuna neste registro"}</span>
+            </div>
+          ))}
         </section>
         <section className="admin-card">
           <h2>Lacunas Travou ainda sem dono</h2>
-          {!travouReadiness.gapsWithoutOwner.available && <p>{travouReadiness.gapsWithoutOwner.message}</p>}
-          {travouReadiness.gapsWithoutOwner.available && travouReadiness.gapsWithoutOwner.count === 0 && (
-            <p>Nenhuma lacuna Travou sem dono neste aparelho.</p>
-          )}
-          {travouReadiness.drafts.map((item) => (
+          <p>{shiftReadiness.travouCount} registro{shiftReadiness.travouCount === 1 ? "" : "s"} Travou neste turno · {shiftReadiness.gapsWithoutOwner.length} ainda sem dono.</p>
+          {shiftReadiness.gapsWithoutOwner.length === 0 && <p>Nenhuma lacuna Travou sem dono neste turno.</p>}
+          {shiftReadiness.gapsWithoutOwner.map((item) => (
             <div key={item.id} className="admin-gap">
-              <strong>Texto de Travou</strong>
-              <span>{item.draft.text}</span>
+              <strong>{item.activityName}</strong>
+              <span>{item.couldNotShow}</span>
+              <span>{item.reason}</span>
+              <span>Dono: {item.owner}</span>
+              {item.draft && <span>{item.draft.text}</span>}
             </div>
           ))}
         </section>

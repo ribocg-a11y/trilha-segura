@@ -5,21 +5,46 @@ import {
   travouTextFromGap,
 } from "./ai-help";
 import {
-  FLOW_COUNT_UNAVAILABLE,
-  readShiftVerificationCount,
-  readTravouReadiness,
   resolveAdminSlotReadiness,
+  summarizeAdminShiftReadiness,
 } from "./admin-readiness";
+import type { ShiftVerificationRecord } from "./shift-verification";
+import type { TravouRecord } from "./travou";
 
 const publishedCatalog = [
   { id: "src-pg-sus-sso-093", codigo: "PG-SUS-SSO-093-PT", titulo: "Protocolo de Risco de Equipamentos Móveis", revisao: "2.0" },
 ];
 
-function memoryStore(values: Record<string, string>) {
+const morning = new Date("2026-12-31T12:00:00.000Z");
+
+function verification(partial: Partial<ShiftVerificationRecord> & Pick<ShiftVerificationRecord, "activityId" | "activityName" | "state">): ShiftVerificationRecord {
   return {
-    getItem(key: string) {
-      return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null;
-    },
+    date: "2026-12-31",
+    shift: "manha",
+    front: "a_classificar",
+    controls: [],
+    updatedAt: "2026-12-31T12:00:00.000Z",
+    ...partial,
+  };
+}
+
+function travou(partial: Partial<TravouRecord> & Pick<TravouRecord, "id" | "activityId" | "activityName" | "couldNotShow">): TravouRecord {
+  return {
+    date: "2026-12-31",
+    shift: "manha",
+    reasonId: "barreira_nao_demonstravel",
+    reason: "Não consigo demonstrar a barreira",
+    controlId: "cinto",
+    controlTitle: "Cinto ancorado",
+    front: "a_classificar",
+    owner: "a validar pela unidade",
+    returnDeadline: "a validar pela unidade",
+    channel: null,
+    status: "no_aparelho",
+    source: "verificacao",
+    copyText: "TRAVOU",
+    createdAt: "2026-12-31T12:00:00.000Z",
+    ...partial,
   };
 }
 
@@ -80,41 +105,52 @@ describe("admin slot readiness", () => {
     expect(readiness.aguardandoNexa.some((slot) => slot.nexaDocumentCode === "PG-SUS-SSO-089-PT")).toBe(true);
   });
 
-  it("says shift verification and Travou counts are unavailable when records are absent", () => {
-    const empty = memoryStore({});
-    expect(readShiftVerificationCount(empty)).toEqual({ available: false, message: FLOW_COUNT_UNAVAILABLE });
-    expect(readTravouReadiness(empty).gapsWithoutOwner).toEqual({ available: false, message: FLOW_COUNT_UNAVAILABLE });
-    expect(readTravouReadiness(empty).drafts).toEqual([]);
-  });
-
-  it("does not treat the old undated checklist marks as shift verification", () => {
-    const store = memoryStore({
-      "trilha-control-verifications": JSON.stringify({ "altura:doc:Cinto": "gap" }),
-    });
-    expect(readShiftVerificationCount(store).available).toBe(false);
-    expect(readTravouReadiness(store).gapsWithoutOwner.available).toBe(false);
-  });
-
-  it("counts stored shift records and drafts Travou text only when a gap exists", () => {
-    const store = memoryStore({
-      "trilha-shift-verifications": JSON.stringify([
-        { id: "v1", activityName: "Espaço confinado", state: "nao_verificado" },
-        {
-          id: "v2",
+  it("counts current-shift verifications and Travou gaps that still have no owner", () => {
+    const summary = summarizeAdminShiftReadiness({
+      now: morning,
+      verifications: [
+        verification({ activityId: "confinado", activityName: "Espaço confinado", state: "nao_verificado" }),
+        verification({
+          activityId: "altura",
           activityName: "Trabalho em altura",
           state: "lacuna",
-          date: "2026-12-31",
-          shift: "manha",
-          controls: [{ id: "cinto", title: "Cinto ancorado", state: "nao_consigo_mostrar" }],
-        },
-      ]),
+          controls: [{ id: "cinto", title: "Cinto ancorado", criterion: "Cinto ancorado no ponto certo.", state: "nao_consigo_mostrar" }],
+        }),
+      ],
+      travou: [
+        travou({
+          id: "t1",
+          activityId: "altura",
+          activityName: "Trabalho em altura",
+          couldNotShow: "Cinto ancorado",
+        }),
+      ],
     });
-    expect(readShiftVerificationCount(store)).toEqual({ available: true, count: 2 });
-    const travou = readTravouReadiness(store);
-    expect(travou.gapsWithoutOwner).toEqual({ available: true, count: 1 });
-    expect(travou.drafts).toHaveLength(1);
-    expect(travou.drafts[0]?.draft.text).toMatch(/Trabalho em altura/);
-    expect(travou.drafts[0]?.draft.text).toMatch(/Cinto ancorado/);
-    expect(travou.drafts[0]?.draft.text).toMatch(/a validar pela unidade/);
+    expect(summary.verificationCount).toBe(2);
+    expect(summary.travouCount).toBe(1);
+    expect(summary.gapsWithoutOwner).toHaveLength(1);
+    expect(summary.gapsWithoutOwner[0]?.activityName).toBe("Trabalho em altura");
+    expect(summary.gapsWithoutOwner[0]?.owner).toMatch(/a validar pela unidade/);
+    expect(summary.gapsWithoutOwner[0]?.draft?.choosesOwner).toBe(false);
+    expect(summary.gapsWithoutOwner[0]?.draft?.text).toMatch(/Cinto ancorado/);
+  });
+
+  it("drafts Travou text for a current-shift verification gap that has no Travou record yet", () => {
+    const summary = summarizeAdminShiftReadiness({
+      now: morning,
+      verifications: [
+        verification({
+          activityId: "altura",
+          activityName: "Trabalho em altura",
+          state: "lacuna",
+          controls: [{ id: "cinto", title: "Cinto ancorado", criterion: "Cinto ancorado no ponto certo.", state: "nao_consigo_mostrar" }],
+        }),
+      ],
+      travou: [],
+    });
+    expect(summary.gapsWithoutOwner).toHaveLength(1);
+    expect(summary.gapsWithoutOwner[0]?.draft?.text).toMatch(/Trabalho em altura/);
+    expect(summary.gapsWithoutOwner[0]?.draft?.text).toMatch(/a validar pela unidade/);
+    expect(summary.gapsWithoutOwner[0]?.draft?.publishesRule).toBe(false);
   });
 });

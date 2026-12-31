@@ -1,24 +1,19 @@
-import { travouTextFromGap, type TravouDraft, type VerificationGapInput } from "./ai-help";
+import { travouTextFromGap, type TravouDraft } from "./ai-help";
 import {
   resolveAllContentSlots,
   SLOT_STATE_LABEL,
   type CatalogSnapshotItem,
   type ResolvedContentSlot,
 } from "./content-slots";
-
-export const SHIFT_VERIFICATION_STORE_KEYS = [
-  "trilha-shift-verifications",
-  "trilha-shift-verification",
-] as const;
-
-export const TRAVOU_STORE_KEYS = ["trilha-travou", "trilha-travou-records"] as const;
-
-export const FLOW_COUNT_UNAVAILABLE =
-  "Ainda não disponível neste aparelho. O fluxo ainda não gravou registro, então o painel não mostra zero como se a verificação ou o Travou já tivessem rodado.";
-
-export type StoreReader = {
-  getItem(key: string): string | null;
-};
+import { readCurrentShiftTravouRecords, readCurrentShiftVerifications } from "./local-store";
+import {
+  currentShiftContext,
+  SHIFT_LABEL,
+  VERIFICATION_STATE_LABEL,
+  type ShiftContext,
+  type ShiftVerificationRecord,
+} from "./shift-verification";
+import { TRAVOU_OWNER, type TravouRecord } from "./travou";
 
 export type SlotReadiness = {
   slots: ResolvedContentSlot[];
@@ -27,96 +22,39 @@ export type SlotReadiness = {
   padraoNexa: ResolvedContentSlot[];
 };
 
-export type FlowCount =
-  | { available: false; message: string }
-  | { available: true; count: number };
-
-export type TravouGapView = {
+export type AdminTravouGap = {
   id: string;
-  draft: TravouDraft;
-  ownerOpen: boolean;
+  activityName: string;
+  couldNotShow: string;
+  reason: string;
+  owner: string;
+  copyText: string;
+  draft: TravouDraft | null;
 };
 
-function defaultStore(): StoreReader | null {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
-}
+export type AdminShiftReadiness = {
+  context: ShiftContext;
+  verifications: ShiftVerificationRecord[];
+  verificationCount: number;
+  travou: TravouRecord[];
+  travouCount: number;
+  gapsWithoutOwner: AdminTravouGap[];
+};
 
-function readStoreValue(store: StoreReader | null, keys: readonly string[]) {
-  if (!store) return { present: false as const, value: null };
-  for (const key of keys) {
-    const raw = store.getItem(key);
-    if (raw == null) continue;
-    try {
-      return { present: true as const, value: JSON.parse(raw) as unknown };
-    } catch {
-      return { present: true as const, value: null };
-    }
-  }
-  return { present: false as const, value: null };
-}
-
-function asRecords(value: unknown): Record<string, unknown>[] {
-  if (Array.isArray(value)) {
-    return value.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object");
-  }
-  if (value && typeof value === "object") {
-    return Object.values(value as Record<string, unknown>).filter(
-      (item): item is Record<string, unknown> => Boolean(item) && typeof item === "object",
-    );
-  }
-  return [];
-}
-
-function textField(record: Record<string, unknown>, keys: string[]) {
-  for (const key of keys) {
-    const value = record[key];
-    if (typeof value === "string" && value.trim()) return value.trim();
-  }
-  return null;
-}
-
-function nestedControls(record: Record<string, unknown>) {
-  return Array.isArray(record.controls)
-    ? record.controls.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
-    : [];
-}
-
-function isGapRecord(record: Record<string, unknown>) {
-  const state = textField(record, ["state", "status", "result", "value"])?.toLowerCase() ?? "";
-  if (record.gap === true || record.cannotShow === true || record.lacuna === true) return true;
-  if (["gap", "lacuna", "nao consigo", "não consigo mostrar"].some((token) => state.includes(token))) return true;
-  return nestedControls(record).some((control) => {
-    const controlState = textField(control, ["state", "status"])?.toLowerCase() ?? "";
-    return ["nao_consigo_mostrar", "não consigo mostrar", "lacuna", "gap"].some((token) => controlState.includes(token));
-  });
-}
-
-function ownerIsOpen(record: Record<string, unknown>) {
-  const owner = textField(record, ["owner", "dono", "responsavel", "responsável"]);
-  if (!owner) return true;
+function ownerIsOpen(owner: string | null | undefined) {
+  if (!owner?.trim()) return true;
   return /a validar|em aberto|sem dono|ainda não/i.test(owner);
 }
 
-function gapFromRecord(record: Record<string, unknown>): VerificationGapInput {
-  const missingControls = nestedControls(record)
-    .filter((control) => {
-      const controlState = textField(control, ["state", "status"])?.toLowerCase() ?? "";
-      return ["nao_consigo_mostrar", "não consigo mostrar", "lacuna", "gap"].some((token) => controlState.includes(token));
-    })
-    .map((control) => textField(control, ["title", "control", "name"]))
-    .filter((title): title is string => Boolean(title));
-  return {
-    activityName: textField(record, ["activityName", "activity", "atividade"]),
-    activityId: textField(record, ["activityId"]),
-    control: textField(record, ["control", "controle", "barrier", "barreira"]) ?? (missingControls.join("; ") || null),
-    reason: textField(record, ["reason", "motivo", "gapReason"]),
-    date: textField(record, ["date", "data"]),
-    shift: textField(record, ["shift", "turno"]),
-  };
+function missingControls(record: ShiftVerificationRecord) {
+  return record.controls.filter((control) => control.state === "nao_consigo_mostrar").map((control) => control.title);
+}
+
+function travouCoversGap(travou: TravouRecord, verification: ShiftVerificationRecord) {
+  if (travou.activityId !== verification.activityId) return false;
+  const missing = missingControls(verification);
+  if (travou.controlTitle && missing.includes(travou.controlTitle)) return true;
+  return missing.includes(travou.couldNotShow) || travou.couldNotShow === verification.activityName;
 }
 
 export function groupSlotsForAdmin(slots: ResolvedContentSlot[]): SlotReadiness {
@@ -132,37 +70,66 @@ export function resolveAdminSlotReadiness(catalog: CatalogSnapshotItem[] = []) {
   return groupSlotsForAdmin(resolveAllContentSlots(catalog));
 }
 
-export function readShiftVerificationCount(store: StoreReader | null = defaultStore()): FlowCount {
-  const stored = readStoreValue(store, SHIFT_VERIFICATION_STORE_KEYS);
-  if (!stored.present) return { available: false, message: FLOW_COUNT_UNAVAILABLE };
-  return { available: true, count: asRecords(stored.value).length };
-}
+export function summarizeAdminShiftReadiness(input: {
+  now?: Date;
+  verifications?: ShiftVerificationRecord[];
+  travou?: TravouRecord[];
+}): AdminShiftReadiness {
+  const now = input.now ?? new Date();
+  const context = currentShiftContext(now);
+  const verifications = input.verifications ?? readCurrentShiftVerifications(now);
+  const travou = input.travou ?? readCurrentShiftTravouRecords(now);
+  const openTravou = travou.filter((record) => ownerIsOpen(record.owner));
+  const uncoveredGaps = verifications.filter(
+    (record) => record.state === "lacuna" && !travou.some((item) => travouCoversGap(item, record)),
+  );
 
-export function readTravouReadiness(store: StoreReader | null = defaultStore()): {
-  gapsWithoutOwner: FlowCount;
-  drafts: TravouGapView[];
-} {
-  const travou = readStoreValue(store, TRAVOU_STORE_KEYS);
-  const shift = readStoreValue(store, SHIFT_VERIFICATION_STORE_KEYS);
-  if (!travou.present && !shift.present) {
-    return { gapsWithoutOwner: { available: false, message: FLOW_COUNT_UNAVAILABLE }, drafts: [] };
-  }
-
-  const records = [
-    ...(travou.present ? asRecords(travou.value) : []),
-    ...(shift.present ? asRecords(shift.value).filter(isGapRecord) : []),
+  const gapsWithoutOwner: AdminTravouGap[] = [
+    ...openTravou.map((record) => ({
+      id: record.id,
+      activityName: record.activityName,
+      couldNotShow: record.couldNotShow,
+      reason: record.reason,
+      owner: record.owner,
+      copyText: record.copyText,
+      draft: travouTextFromGap({
+        activityName: record.activityName,
+        activityId: record.activityId,
+        control: record.controlTitle || record.couldNotShow,
+        reason: record.reason,
+        date: record.date,
+        shift: SHIFT_LABEL[record.shift],
+      }),
+    })),
+    ...uncoveredGaps.map((record) => {
+      const couldNotShow = missingControls(record).join("; ") || record.activityName;
+      return {
+        id: `gap-${record.activityId}-${record.date}-${record.shift}`,
+        activityName: record.activityName,
+        couldNotShow,
+        reason: "Lacuna da verificação deste turno ainda sem registro Travou",
+        owner: TRAVOU_OWNER,
+        copyText: "",
+        draft: travouTextFromGap({
+          activityName: record.activityName,
+          activityId: record.activityId,
+          control: couldNotShow,
+          reason: "Não consigo mostrar a barreira neste turno",
+          date: record.date,
+          shift: SHIFT_LABEL[record.shift],
+        }),
+      };
+    }),
   ];
-  const open = records.filter(ownerIsOpen);
-  const drafts = open.flatMap((record, index) => {
-    const draft = travouTextFromGap(gapFromRecord(record));
-    if (!draft) return [];
-    return [{ id: textField(record, ["id"]) ?? `travou-${index}`, draft, ownerOpen: true }];
-  });
 
   return {
-    gapsWithoutOwner: { available: true, count: open.length },
-    drafts,
+    context,
+    verifications,
+    verificationCount: verifications.length,
+    travou,
+    travouCount: travou.length,
+    gapsWithoutOwner,
   };
 }
 
-export { SLOT_STATE_LABEL };
+export { SLOT_STATE_LABEL, VERIFICATION_STATE_LABEL, SHIFT_LABEL };
