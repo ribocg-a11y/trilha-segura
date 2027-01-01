@@ -194,6 +194,7 @@ export default function Home() {
   const [reminderSaved, setReminderSaved] = useState(() => storageRead("trilha-reminder-report", false));
   const [searching, setSearching] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [answerAccepted, setAnswerAccepted] = useState(false);
 
   useEffect(() => {
     if (feedback) localStorage.setItem("trilha-feedback", JSON.stringify(feedback));
@@ -245,6 +246,7 @@ export default function Home() {
     setFeedback(null);
     setEpisodeId(null);
     setNotFound(false);
+    setAnswerAccepted(false);
     recordUsage("busca", text);
     const found = await searchTrilha(text);
     setSearching(false);
@@ -310,6 +312,7 @@ export default function Home() {
     setSearching(false);
     setEpisodeId(null);
     setNotFound(false);
+    setAnswerAccepted(false);
   }
 
   async function giveFeedback(value: string) {
@@ -318,6 +321,13 @@ export default function Home() {
     if (value === "sim") {
       confirmUseful(episodeId);
       toast.success("Obrigado. O App guardou esta resposta como útil para as próximas buscas.");
+      setClarifiedAnswer(null);
+      setSelectedAnswer(null);
+      setDialogue(null);
+      setDialogueStep(null);
+      setEpisodeId(null);
+      setNotFound(false);
+      setAnswerAccepted(true);
       return;
     }
     toast.success("Registrado. O App vai tentar outra fonte e guardar a lacuna.");
@@ -457,7 +467,7 @@ export default function Home() {
         <main className="content">
           <section className="home-intro"><div><span className="eyebrow">{currentDateLabel()} · VAZANTE</span><h1>O que você precisa resolver?</h1><p>Encontre a regra, o documento ou o próximo passo para trabalhar com segurança.</p></div><div className="nexa-badge"><NexaWordmark size="md" /><span className="nexa-badge-kicker">MINERAÇÃO QUE MUDA COM O MUNDO</span><small>Padrão oficial da Nexa, com a fonte à vista</small></div></section>
 
-          <section className="search-panel"><div className="search-label"><Sparkles size={16} /> <span>BUSQUE DO SEU JEITO</span></div><div className="search-box"><Search size={21} /><input value={query} onChange={(event) => { setQuery(event.target.value); resetDialogue(); }} onKeyDown={(event) => { if (event.key === "Enter" && query.trim()) void beginDialogue(query); }} placeholder="regras, fadiga, recusa, solda" aria-label="Buscar uma dúvida" /><button className="voice-button" onClick={() => listenOnce((text) => void beginDialogue(text), (message) => toast(message))} aria-label="Perguntar por voz"><Mic size={18} /></button><button className="ask-button" onClick={() => query.trim() && void beginDialogue(query)}>Perguntar</button></div>{query && !searching && !dialogue && !clarifiedAnswer && !notFound && filtered.length > 0 && <div className="search-results">{filtered.map((item) => <button key={item.key} onClick={() => chooseSearch(item)}><span><CircleHelp size={17} /><span><strong>{item.label}</strong><small>{item.type} · {sourceStatusLabel(item.source.status).toLowerCase()}</small></span></span><ChevronRight size={17} /></button>)}</div>}<div className="suggestions"><span>Tente perguntar:</span><button onClick={() => void beginDialogue("Quais são as Regras de Ouro?")}>regras de ouro</button><button onClick={() => void beginDialogue("Quando posso exercer o direito de recusa?")}>direito de recusa</button><button onClick={() => void beginDialogue("O que fazer se eu estiver com sono no turno?")}>fadiga</button><button onClick={() => void beginDialogue("solda")}>solda</button></div></section>
+          <section className="search-panel"><div className="search-label"><Sparkles size={16} /> <span>BUSQUE DO SEU JEITO</span></div><div className="search-box"><Search size={21} /><input value={query} onChange={(event) => { setQuery(event.target.value); resetDialogue(); }} onKeyDown={(event) => { if (event.key === "Enter" && query.trim()) void beginDialogue(query); }} placeholder="regras, fadiga, recusa, solda" aria-label="Buscar uma dúvida" /><button className="voice-button" onClick={() => listenOnce((text) => void beginDialogue(text), (message) => toast(message))} aria-label="Perguntar por voz"><Mic size={18} /></button><button className="ask-button" onClick={() => query.trim() && void beginDialogue(query)}>Perguntar</button></div>{query && !searching && !dialogue && !clarifiedAnswer && !notFound && !answerAccepted && filtered.length > 0 && <div className="search-results">{filtered.map((item) => <button key={item.key} onClick={() => chooseSearch(item)}><span><CircleHelp size={17} /><span><strong>{item.label}</strong><small>{item.type} · {sourceStatusLabel(item.source.status).toLowerCase()}</small></span></span><ChevronRight size={17} /></button>)}</div>}<div className="suggestions"><span>Tente perguntar:</span><button onClick={() => void beginDialogue("Quais são as Regras de Ouro?")}>regras de ouro</button><button onClick={() => void beginDialogue("Quando posso exercer o direito de recusa?")}>direito de recusa</button><button onClick={() => void beginDialogue("O que fazer se eu estiver com sono no turno?")}>fadiga</button><button onClick={() => void beginDialogue("solda")}>solda</button></div></section>
 
           {(searching || dialogueStep || clarifiedAnswer || selectedAnswer || notFound) && (
             <div id="busca-resposta" className="search-answer">
