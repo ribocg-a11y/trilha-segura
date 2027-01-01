@@ -98,6 +98,8 @@ export function isTabRoot(location: string) {
 
 export function labelForPath(path: string) {
   if (path === "/") return "Início";
+  if (path === "/admin/mapa" || path === "/mapa") return "Mapa das frentes";
+  if (path === "/admin") return "Dashboard";
   const items = [...primaryNav, ...moreNav.flatMap((group) => group.items)];
   const exact = items.find((item) => item.href === path);
   if (exact) return exact.label;

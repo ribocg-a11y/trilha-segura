@@ -1,9 +1,17 @@
 import { FormEvent, useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation } from "wouter";
 import BrandLockup from "@/components/BrandLockup";
 import { loginAdmin, logoutAdmin } from "@/lib/admin-sheet";
 import { readAdminSession, type AdminSession } from "@/lib/admin-session";
+import { pathMatches } from "@/lib/app-nav";
+
+const adminPages = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/mapa", label: "Mapa das frentes" },
+];
 
 export default function AdminGate({ children }: { children: ReactNode }) {
+  const [location] = useLocation();
   const [session, setSession] = useState<AdminSession | null>(() => readAdminSession());
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
@@ -57,7 +65,17 @@ export default function AdminGate({ children }: { children: ReactNode }) {
   return (
     <>
       <div className="admin-session-bar">
-        <span>ADM {session.login}</span>
+        <span>Sessão ADM · {session.login}</span>
+        <nav className="admin-session-pages" aria-label="Páginas da sessão ADM">
+          {adminPages.map((page) => {
+            const active = page.href === "/admin" ? location === "/admin" : pathMatches(location, page.href);
+            return (
+              <Link key={page.href} href={page.href} className={active ? "active" : ""}>
+                {page.label}
+              </Link>
+            );
+          })}
+        </nav>
         <button type="button" className="text-button" onClick={() => void logoutAdmin()}>Sair</button>
       </div>
       {children}

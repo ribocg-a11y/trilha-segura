@@ -87,7 +87,7 @@ export default function FrontMap() {
         <span className="eyebrow">MAPA DO TURNO · ADM</span>
         <h1>Onde está cada frente agora</h1>
         <p>Área restrita. Cada área mostra quantidade, risco, empresas, TST e a letra do turno. O nome e o GPS aparecem ao abrir a área. Turno do relógio: {shift.shiftLabel}.</p>
-        <Link href="/admin" className="text-button">Voltar à Administração</Link>
+        <Link href="/admin" className="text-button">Voltar ao Dashboard</Link>
       </section>
 
       <div className="admin-totals">

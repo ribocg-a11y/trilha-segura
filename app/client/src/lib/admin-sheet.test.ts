@@ -52,7 +52,7 @@ describe("gestão e correções", () => {
   it("mostra o check-in da frente no menu e deixa o mapa fora dele", () => {
     const items = moreNav.flatMap((group) => group.items);
     expect(items.some((item) => item.href === "/checkin" && item.label === "Check-in da frente")).toBe(true);
-    expect(items.some((item) => item.href === "/mapa")).toBe(false);
+    expect(items.some((item) => item.href === "/mapa" || item.href === "/admin/mapa")).toBe(false);
   });
 
   it("mostra que o acesso foi bloqueado", () => {

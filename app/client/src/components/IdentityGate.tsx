@@ -11,7 +11,7 @@ import {
 
 function isAdminPath() {
   const path = window.location.pathname.replace(/\/$/, "");
-  return path.endsWith("/admin") || path.endsWith("/editor");
+  return path.endsWith("/admin") || path.includes("/admin/") || path.endsWith("/editor") || path.endsWith("/mapa");
 }
 
 export default function IdentityGate({ children }: { children: ReactNode }) {

@@ -85,7 +85,7 @@ export default function Admin() {
         <span className="eyebrow">PAINEL DO ADM</span>
         <h1>Acessos, empresas, buscas e pedidos de ajuda</h1>
         <p>Esta área é restrita. Os números vêm da planilha de gestão, compartilhada entre os aparelhos.</p>
-        <Link href="/mapa" className="primary-button admin-map-link">Abrir mapa das frentes</Link>
+        <Link href="/admin/mapa" className="primary-button admin-map-link">Abrir mapa das frentes</Link>
       </section>
       {error && <p className="identity-error">{error}</p>}
       {!dashboard && !error && <p>Carregando o painel…</p>}

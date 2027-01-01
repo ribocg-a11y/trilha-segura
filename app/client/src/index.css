@@ -332,7 +332,10 @@ button { cursor:pointer; }
 .answer-source strong{color:var(--nexa-gray)}
 .search-answer:empty{display:none;margin:0}
 .admin-card p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.45}
-.admin-session-bar{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--nexa-line);font-size:12px}
+.admin-session-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;background:#fff;border-bottom:1px solid var(--nexa-line);font-size:12px}
+.admin-session-pages{display:flex;gap:8px;flex-wrap:wrap}
+.admin-session-pages a{padding:7px 12px;border-radius:999px;border:1px solid var(--nexa-line);color:var(--nexa-gray);text-decoration:none;font-weight:700}
+.admin-session-pages a.active{background:var(--orange);border-color:var(--orange);color:#fff}
 .admin-form{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .admin-form label{display:flex;flex-direction:column;gap:4px;font-size:12px}
 .admin-form input,.admin-form textarea,.help-ask input{border:1px solid var(--nexa-line);border-radius:10px;padding:10px 12px}

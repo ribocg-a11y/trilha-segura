@@ -64,7 +64,7 @@ function AppRouter() {
       <Route path={"/calendario/:eventId"} component={CalendarEventPage} />
       <Route path={"/prazos"} component={Deadlines} />
       <Route path={"/checkin"} component={FrontCheckin} />
-      <Route path={"/mapa"}>{() => <AdminGate><FrontMap /></AdminGate>}</Route>
+      <Route path={"/mapa"}>{() => <Redirect to="/admin/mapa" />}</Route>
       <Route path={"/camera-lab"} component={CameraLab} />
       <Route path={"/offline"} component={OfflinePackPage} />
       <Route path={"/regras-de-ouro"} component={GoldenRules} />
@@ -85,6 +85,7 @@ function AppRouter() {
       <Route path={"/minhas-rotinas"} component={Routines} />
       <Route path={"/perfil"} component={Profile} />
       <Route path={"/editor"}>{() => <AdminGate><Editor /></AdminGate>}</Route>
+      <Route path={"/admin/mapa"}>{() => <AdminGate><FrontMap /></AdminGate>}</Route>
       <Route path={"/admin"}>{() => <AdminGate><Admin /></AdminGate>}</Route>
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
