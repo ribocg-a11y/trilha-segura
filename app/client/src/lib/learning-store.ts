@@ -64,11 +64,25 @@ function canUseStorage() {
   }
 }
 
+function viteEnv() {
+  return typeof import.meta !== "undefined" ? (import.meta as { env?: Record<string, string | undefined> }).env : undefined;
+}
+
 function configuredLearningBase() {
-  const viteEnv = typeof import.meta !== "undefined" ? (import.meta as { env?: Record<string, string | undefined> }).env : undefined;
-  const fromVite = viteEnv?.VITE_LEARNING_API?.trim();
+  const fromVite = viteEnv()?.VITE_LEARNING_API?.trim();
   const fromProcess = typeof process !== "undefined" ? process.env.LEARNING_API_URL?.trim() || process.env.VITE_LEARNING_API?.trim() : "";
   return (fromVite || fromProcess || "").replace(/\/$/, "");
+}
+
+function readsSharedFile() {
+  if (configuredLearningBase()) return false;
+  if (typeof process !== "undefined" && process.env.LEARNING_SHARED_FILE_URL?.trim()) return true;
+  return viteEnv()?.MODE === "pages";
+}
+
+function sharedFileUrl() {
+  const fromProcess = typeof process !== "undefined" ? process.env.LEARNING_SHARED_FILE_URL?.trim() : "";
+  return fromProcess || assetUrl("learning-shared.json");
 }
 
 export function learningApiUrl(path: string) {
@@ -160,8 +174,34 @@ function mergedAliases() {
   return [...local, ...sharedState.aliases.filter((item) => !localKeys.has(item.from))];
 }
 
+function publicWrite(event: Record<string, unknown>) {
+  const episode = event.episode && typeof event.episode === "object" ? event.episode as LearningEpisode : null;
+  if (!episode || event.kind !== "feedback" || (event.value !== "sim" && event.value !== "nao")) return null;
+  return {
+    match: matchKey(episode.normalized),
+    intent: episode.intent,
+    answer: episode.answer,
+    source: episode.source,
+    value: event.value,
+  };
+}
+
 function sync(event: Record<string, unknown>) {
   if (typeof fetch === "undefined") return pendingSync;
+  if (readsSharedFile()) {
+    const payload = publicWrite(event);
+    const writeUrl = typeof process !== "undefined" ? process.env.LEARNING_SHARED_WRITE_URL?.trim() : "";
+    if (!payload || !writeUrl) return pendingSync;
+    pendingSync = pendingSync
+      .then(() => fetch(writeUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }))
+      .then(() => undefined)
+      .catch(() => undefined);
+    return pendingSync;
+  }
   pendingSync = pendingSync
     .then(() => fetch(learningApiUrl("/api/learning/event"), {
       method: "POST",
@@ -180,18 +220,18 @@ export async function flushLearningSync() {
 export async function loadSharedLearning() {
   if (typeof fetch === "undefined") return sharedState;
   try {
-    const response = await fetch(learningApiUrl("/api/learning/shared"));
+    const response = await fetch(readsSharedFile() ? sharedFileUrl() : learningApiUrl("/api/learning/shared"));
     if (!response.ok) return sharedState;
     const payload = await response.json() as Partial<LearningState>;
     sharedState = {
       episodes: [],
-      memories: Array.isArray(payload.memories) ? payload.memories : [],
+      memories: Array.isArray(payload.memories) ? payload.memories.filter((item) => !item.query && !item.normalized) : [],
       boosts: Array.isArray(payload.boosts) ? payload.boosts : [],
       gaps: Array.isArray(payload.gaps) ? payload.gaps : [],
-      aliases: Array.isArray(payload.aliases) ? payload.aliases : [],
+      aliases: [],
     };
   } catch {
-    // Sem o serviço, a busca segue com a memória deste aparelho.
+    // Sem o arquivo publicado, a busca segue com a memória deste aparelho.
   }
   return sharedState;
 }

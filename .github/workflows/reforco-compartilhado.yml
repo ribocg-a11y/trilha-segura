@@ -1,0 +1,61 @@
+name: Gravar reforço compartilhado
+
+on:
+  workflow_dispatch:
+    inputs:
+      match:
+        description: Chave da pergunta, sem o texto e sem a forma normalizada
+        required: true
+      intent:
+        description: Intenção da busca
+        required: false
+        default: tema
+      answer:
+        description: Resposta já presente no acervo
+        required: true
+      source:
+        description: Fonte do acervo
+        required: true
+      value:
+        description: sim ou nao
+        required: true
+        type: choice
+        options:
+          - sim
+          - nao
+
+permissions:
+  contents: write
+
+concurrency:
+  group: learning-shared-file
+  cancel-in-progress: false
+
+jobs:
+  gravar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Aplicar reforço no arquivo
+        working-directory: app
+        env:
+          MATCH: ${{ inputs.match }}
+          INTENT: ${{ inputs.intent }}
+          ANSWER: ${{ inputs.answer }}
+          SOURCE: ${{ inputs.source }}
+          VALUE: ${{ inputs.value }}
+        run: node scripts/apply-shared-reinforcement.mjs
+      - name: Gravar o arquivo no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/client/public/learning-shared.json
+          if git diff --cached --quiet; then
+            echo "Nada novo para gravar."
+            exit 0
+          fi
+          git commit -m "Atualiza o reforço compartilhado da busca."
+          git push

@@ -9,7 +9,7 @@ const episode = {
   query: "Quais são as Regras de Ouro?",
   normalized: "quais sao as regras de ouro",
   intent: "tema",
-  answer: "A Nexa adotou 12 Regras de Ouro.",
+  answer: "A Nexa adotou 12 Regras de Ouro: trabalho em altura; bloqueio e isolamento de energias; espaço confinado; veículos leves e equipamentos móveis; álcool e drogas; queda de choco; cargas suspensas; proteção de máquinas; substâncias químicas perigosas; comunicação de acidentes; autorização de trabalho; avaliação de riscos.",
   source: "PG-SUS-SSO-053-PT p. 2",
   critiqueOk: true,
   createdAt: "2026-12-31T12:00:00.000Z",
