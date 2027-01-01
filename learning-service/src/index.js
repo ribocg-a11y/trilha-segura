@@ -57,6 +57,7 @@ app.post("/api/learning/event", async (req, res) => {
     res.json({ ok: true });
   } catch (error) {
     const status = error && typeof error === "object" && "status" in error ? Number(error.status) : 500;
+    if (status !== 400) console.error(error);
     res.status(status === 400 ? 400 : 500).json({
       error: status === 400 ? error.message : "Não foi possível gravar o aprendizado.",
     });
