@@ -30,7 +30,7 @@ import {
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 import { listenOnce } from "@/lib/voice";
-import { recordUsage } from "@/lib/local-store";
+import { readAlerts, recordUsage, toggleAlert } from "@/lib/local-store";
 import { applyChoice, applyExplanation, startDialogue, type BuiltAnswer, type DialogueState, type DialogueStep } from "@/lib/clarify";
 import { confirmUseful, retryAfterRejection } from "@/lib/ai-runtime";
 import { searchTrilha } from "@/lib/trilha-search";
@@ -45,6 +45,7 @@ import { useIdentity } from "@/hooks/useIdentity";
 import { recordManagementSearch } from "@/lib/admin-sheet";
 import { useComunicados } from "@/hooks/useComunicados";
 import { formatComunicadoDate, latestComunicados } from "@/lib/comunicados";
+import { currentClock, requestDeviceNoticePermission, saveDeadlineReminder } from "@/lib/opening-notices";
 import { emergencyActions } from "@/lib/emergency-data";
 import { glossaryEntries, type GlossaryEntry } from "@/lib/glossary-data";
 import { loadAcervoCatalog } from "@/lib/acervo-catalog";
@@ -448,7 +449,11 @@ export default function Home() {
     setReminderSaved(true);
     setSynced(false);
     localStorage.setItem("trilha-reminder-report", JSON.stringify(true));
-    toast.success("Lembrete salvo neste dispositivo", { description: "O alerta é voluntário e poderá sincronizar quando houver conexão." });
+    if (!readAlerts().includes("monthly-ssma-report")) toggleAlert("monthly-ssma-report");
+    const clock = currentClock();
+    saveDeadlineReminder("monthly-ssma-report", clock);
+    void requestDeviceNoticePermission();
+    toast.success("Lembrete salvo neste aparelho", { description: `O App avisa às ${clock} o que vence e onde abrir. Isso não cria data nova.` });
   }
 
   async function copyText(value: string, label: string) {

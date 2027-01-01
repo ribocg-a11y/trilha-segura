@@ -23,6 +23,7 @@ import HeightBarrierMap from "@/components/HeightBarrierMap";
 import ShiftVerification from "@/components/ShiftVerification";
 import { applyChoice, applyExplanation, startDialogue, type DialogueState, type DialogueStep } from "@/lib/clarify";
 import { extractRevisionHint, readDocumentText } from "@/lib/document-ocr";
+import { agoraItems, cicloItems } from "@/lib/deadline-catalog";
 import {
   readAlerts,
   readPreparations,
@@ -32,6 +33,13 @@ import {
   toggleAlert,
   togglePreparation,
 } from "@/lib/local-store";
+import {
+  currentClock,
+  readDeadlineReminders,
+  removeDeadlineReminder,
+  requestDeviceNoticePermission,
+  saveDeadlineReminder,
+} from "@/lib/opening-notices";
 import { assessPhotoQuality, type PhotoQuality } from "@/lib/photo-quality";
 import {
   STOP_RULE,
@@ -57,44 +65,6 @@ type Lens = "colaborador" | "lider" | "tecnico";
 type Tab = "agora" | "ciclos" | "acoes";
 type Topic = "inspecao" | "documentos" | "epis" | "pessoas" | "evidencias" | "parada";
 
-const agoraItems = [
-  {
-    id: "docs-before-activity",
-    kind: "PREPARAÇÃO",
-    title: "Conferir documentação aplicável antes da atividade",
-    summary: "Use a orientação, o documento e o responsável corretos antes de avançar com uma atividade.",
-    path: "Antes do início",
-    source: "Guia de Bolso SSMA",
-  },
-  {
-    id: "incident-24h",
-    kind: "RESPOSTA",
-    title: "Comunicar e registrar incidentes",
-    summary: "Comunicação de incidente em até 24h, conforme o padrão oficial da Nexa.",
-    path: "Quando ocorrer · até 24h",
-    source: "Guia de Bolso SSMA · p. 1",
-  },
-];
-
-const cicloItems = [
-  {
-    id: "monthly-ssma-report",
-    kind: "CICLO",
-    title: "Relatório mensal de SSMA e evidências",
-    summary: "Entrega mensal até o 5º dia útil.",
-    path: "Mensal · até o 5º dia útil",
-    source: "Guia de Bolso SSMA · p. 4",
-  },
-  {
-    id: "quarterly-performance-review",
-    kind: "CICLO",
-    title: "Avaliação trimestral de desempenho",
-    summary: "Ciclo trimestral identificado no Guia de Bolso e relacionado ao documento de avaliação.",
-    path: "Trimestral",
-    source: "Guia de Bolso SSMA · p. 4",
-  },
-];
-
 const topicLabels: Record<Topic, string> = {
   inspecao: "Por onde começar a inspeção",
   documentos: "Documentos e referências",
@@ -110,6 +80,7 @@ export default function Deadlines() {
   const [tab, setTab] = useState<Tab>("agora");
   const [preparations, setPreparations] = useState(readPreparations);
   const [alerts, setAlerts] = useState(readAlerts);
+  const [reminderClocks, setReminderClocks] = useState(() => Object.fromEntries(readDeadlineReminders().map((item) => [item.id, item.clock])));
   const [reminderNotice, setReminderNotice] = useState<string | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [quality, setQuality] = useState<PhotoQuality | null>(null);
@@ -316,11 +287,23 @@ export default function Deadlines() {
     const next = toggleAlert(id);
     setAlerts(next);
     if (next.includes(id)) {
-      setReminderNotice("O lembrete ficou neste aparelho.");
-      toast("O lembrete ficou neste aparelho.", { description: "Isso não envia notificação e não chega a uma pessoa." });
+      const clock = reminderClocks[id] || currentClock();
+      saveDeadlineReminder(id, clock);
+      setReminderClocks((current) => ({ ...current, [id]: clock }));
+      void requestDeviceNoticePermission();
+      setReminderNotice(`O lembrete avisa neste aparelho às ${clock}.`);
+      toast("O lembrete avisa neste aparelho.", { description: `No horário combinado, ${clock}, o App mostra o que vence e onde abrir. Isso não chega a outra pessoa.` });
     } else {
+      removeDeadlineReminder(id);
       setReminderNotice("O lembrete foi removido deste aparelho.");
     }
+  }
+
+  function changeReminderClock(id: string, clock: string) {
+    setReminderClocks((current) => ({ ...current, [id]: clock }));
+    if (!alerts.includes(id) || !clock) return;
+    saveDeadlineReminder(id, clock);
+    setReminderNotice(`O lembrete avisa neste aparelho às ${clock}.`);
   }
 
   async function saveOfflinePack() {
@@ -569,7 +552,7 @@ export default function Deadlines() {
         <div className="prazos-section-head">
           <span className="eyebrow">ACOMPANHAR OS PRAZOS</span>
           <h2 id="prazos-acompanhar-titulo">Marcar preparação e guardar lembrete neste aparelho</h2>
-          <p>Use as abas para ver os prazos de agora, os ciclos e entregas, ou só o que você marcou para acompanhar. O lembrete fica neste aparelho e não envia notificação.</p>
+          <p>Use as abas para ver os prazos de agora, os ciclos e entregas, ou só o que você marcou para acompanhar. O lembrete avisa neste aparelho no horário combinado e diz o que vence e onde abrir.</p>
         </div>
 
       <div className="prazos-stats">
@@ -600,7 +583,13 @@ export default function Deadlines() {
             </div>
             <div className="prazo-item-actions">
               <button onClick={() => setPreparations(togglePreparation(item.id))}><CheckCircle2 size={14} /> {preparations.includes(item.id) ? "Preparação marcada" : "Marcar preparação"}</button>
-              <button onClick={() => toggleDeadlineReminder(item.id)}>{alerts.includes(item.id) ? "Lembrete ficou neste aparelho" : "Guardar lembrete neste aparelho"}</button>
+              <button onClick={() => toggleDeadlineReminder(item.id)}>{alerts.includes(item.id) ? "Lembrete marcado neste aparelho" : "Guardar lembrete e avisar neste aparelho"}</button>
+              {alerts.includes(item.id) && (
+                <label className="prazo-reminder-time">
+                  Avisar às
+                  <input type="time" value={reminderClocks[item.id] || currentClock()} onChange={(event) => changeReminderClock(item.id, event.target.value)} aria-label={`Horário do lembrete de ${item.title}`} />
+                </label>
+              )}
             </div>
           </article>
         ))}

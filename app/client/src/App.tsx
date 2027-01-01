@@ -11,6 +11,7 @@ import { loginErrorMessage } from "./const";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import LocationAccess from "./components/LocationAccess";
 import IdentityGate from "./components/IdentityGate";
+import OpeningNotice from "./components/OpeningNotice";
 import Home from "./pages/Home";
 import Comunicados from "./pages/Comunicados";
 import Calendar from "./pages/Calendar";
@@ -102,6 +103,7 @@ function App() {
             <LocationAccess />
             <Router base={routerBase()}>
               <NavTracker />
+              <OpeningNotice />
               <AppRouter />
             </Router>
           </IdentityGate>

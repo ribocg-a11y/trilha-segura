@@ -71,9 +71,13 @@ export async function loadComunicados(): Promise<Comunicado[]> {
   return parseCatalog(await response.json());
 }
 
-export function unreadComunicadoCount(items: Comunicado[]) {
+export function unreadComunicados(items: Comunicado[]) {
   const read = new Set(readIds(READ_KEY));
-  return items.filter((item) => !read.has(item.id)).length;
+  return items.filter((item) => !read.has(item.id));
+}
+
+export function unreadComunicadoCount(items: Comunicado[]) {
+  return unreadComunicados(items).length;
 }
 
 export function markComunicadosRead(items: Comunicado[]) {
