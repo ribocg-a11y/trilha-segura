@@ -1,4 +1,4 @@
-import { answerFromHits, hitCoversQuery, isAsoValidityQuery, loadAcervoIndex, normalizeSearch, queryContentTerms, queryHasAnchor, searchPages, textCoversQuery, type AcervoHit, type AcervoPage } from "./acervo-search";
+import { answerFromHits, correctQuery, hitCoversQuery, isAsoValidityQuery, loadAcervoIndex, normalizeSearch, queryContentTerms, queryHasAnchor, queryTerms, searchPages, textCoversQuery, type AcervoHit, type AcervoPage } from "./acervo-search";
 import { critiqueAnswer } from "./ai-constitution";
 import type { BuiltAnswer } from "./clarify";
 import { applyFeedback, expandQuery, findMemory, flushLearningSync, loadSharedLearning, newLearningId, recordEpisode, rejectedAnswers, sourceBoost } from "./learning-store";
@@ -72,6 +72,16 @@ function answerFitsQuery(query: string, answer: BuiltAnswer, hits: AcervoHit[]) 
   const hay = `${answer.answer} ${answer.source.title} ${hits.map((hit) => `${hit.texto} ${hit.titulo} ${hit.codigo}`).join(" ")}`;
   if (queryHasAnchor(query)) {
     if (isAsoValidityQuery(query)) return true;
+    const acronyms = queryTerms(query).acronyms;
+    if (acronyms.length) {
+      const answerHay = normalizeSearch(`${answer.answer} ${answer.source.title}`);
+      const packed = answerHay.replace(/\s+/g, "");
+      const covered = acronyms.some((acronym) => {
+        const spaced = acronym.replace(/^([a-z]+)(\d+)$/, "$1 $2");
+        return answerHay.includes(acronym) || answerHay.includes(spaced) || packed.includes(acronym);
+      });
+      if (!covered) return false;
+    }
     const leftover = queryContentTerms(query).filter((term) => term.length >= 6);
     if (leftover.length && leftover.every((term) => !textCoversQuery(hay, term))) return false;
     return true;
@@ -94,6 +104,7 @@ function chooseAnswer(query: string, hits: AcervoHit[], rejected: string[]) {
 }
 
 export function runTrilhaAIFromPages(query: string, pages: AcervoPage[]): AIResult {
+  query = correctQuery(query, pages);
   const normalized = normalizeSearch(query);
   const intent = intentOf(query);
   const expanded = expandQuery(query, normalized);

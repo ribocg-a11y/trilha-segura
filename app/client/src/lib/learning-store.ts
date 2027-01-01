@@ -213,9 +213,11 @@ export function readLearning(): LearningState {
 
 function writeLearning(state: LearningState) {
   const next = {
-    episodes: state.episodes.slice(0, 1500),
-    memories: state.memories.slice(0, 1200),
-    boosts: state.boosts.slice(0, 1500),
+    episodes: state.episodes.slice(0, 3000),
+    memories: [...state.memories]
+      .sort((a, b) => b.reward - a.reward || b.uses - a.uses || String(b.updatedAt).localeCompare(String(a.updatedAt)))
+      .slice(0, 3000),
+    boosts: state.boosts.slice(0, 3000),
     gaps: state.gaps.slice(0, 400),
     aliases: state.aliases.slice(0, 400),
   };
@@ -359,8 +361,10 @@ export function findMemory(normalized: string, intent?: string) {
       const overlap = [...tokens].filter((word) => other.has(word)).length;
       const union = new Set([...tokens, ...other]).size || 1;
       const queryCovered = [...tokens].every((word) => other.has(word));
-      const memoryCovered = other.size > 0 && [...other].filter((word) => tokens.has(word)).length / other.size >= 0.7;
-      const score = queryCovered && memoryCovered ? Math.max(overlap / union, 0.8) : overlap / union;
+      const memoryCovered = other.size >= 2 && [...other].every((word) => tokens.has(word));
+      const score = memoryCovered || (queryCovered && other.size > 0 && [...other].filter((word) => tokens.has(word)).length / other.size >= 0.7)
+        ? Math.max(overlap / union, 0.8)
+        : overlap / union;
       return { item, score };
     })
     .filter((row) => row.score >= 0.75)

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { runTrilhaAIFromPages } from "./ai-runtime";
 import { searchPages, type AcervoPage } from "./acervo-search";
 import { findUncertainTerm, startDialogue } from "./clarify";
+import { applyFeedback, resetLearningForTests } from "./learning-store";
 
 const index = JSON.parse(
   readFileSync(path.resolve(import.meta.dirname, "../../public/acervo-index.json"), "utf8"),
@@ -23,6 +24,7 @@ beforeEach(() => {
       },
     },
   });
+  resetLearningForTests();
 });
 
 describe("busca do acervo", () => {
@@ -96,8 +98,39 @@ describe("busca do acervo", () => {
     expect(result.answer?.answer).toMatch(/Diálogo Diário de Segurança/i);
   });
 
+  it("não responde APR com um trecho de outro assunto", () => {
+    const result = runTrilhaAIFromPages("Quando a contratada usa APR?", index.pages);
+    expect(result.answer?.answer ?? "").toMatch(/APR|Análise Preliminar|Analise Preliminar/i);
+    expect(result.answer?.answer ?? "").not.toMatch(/COVID|vacina/i);
+  });
+
   it("não devolve trecho oficial para assunto fora do acervo", () => {
     expect(runTrilhaAIFromPages("horario do onibus para patos de minas", index.pages).answer).toBeNull();
     expect(runTrilhaAIFromPages("voce sabe melhor filme de 2026", index.pages).answer).toBeNull();
+  });
+
+  it("reconhece código de documento com espaço e NR com pergunta de significado", () => {
+    const spaced = runTrilhaAIFromPages("PG SUS SSO 143 PT", index.pages);
+    const nr = runTrilhaAIFromPages("NR-06 o que significa no campo", index.pages);
+    expect(spaced.answer?.source.title).toMatch(/PG-SUS-SSO-143-PT/);
+    expect(nr.answer?.answer).toMatch(/NR-06/i);
+  });
+
+  it("corrige erro simples de digitação sem perder a fonte", () => {
+    const result = runTrilhaAIFromPages("orientação de solda para a contretada", index.pages);
+    expect(result.answer?.answer).toBeTruthy();
+    expect(result.answer?.source.title).toMatch(/PGU-VZ-HSM-SST-015-PT|quente/i);
+    const risco = runTrilhaAIFromPages("orientação de análise preliminar de riaco para a contratada", index.pages);
+    expect(risco.answer?.answer).toBeTruthy();
+  });
+
+  it("reusa a memória validada quando a mesma dúvida volta em outras palavras", () => {
+    const first = runTrilhaAIFromPages("Quais são as Regras de Ouro?", index.pages);
+    expect(first.episodeId).toBeTruthy();
+    applyFeedback(first.episodeId ?? "", "sim");
+    const again = runTrilhaAIFromPages("em outras palavras, Quais são as Regras de Ouro?", index.pages);
+    expect(again.fromMemory).toBe(true);
+    expect(again.answer?.answer).toBe(first.answer?.answer);
+    expect(again.answer?.source.page).toBe("uso anterior");
   });
 });

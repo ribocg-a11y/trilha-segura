@@ -31,7 +31,7 @@ const TOPIC_DOCS: { keys: string[]; codes: string[] }[] = [
   { keys: ["incidente", "acidente", "dialogo de seguranca"], codes: ["PG-SUS-SUS-009-PT", "PGU-VZ-HSM-SST-027-PT", "DD-GES-GOM-027-PT", "MC-SUS-SSO-002-PT", "GUIA-RAPIDO-VAZANTE"] },
   { keys: ["hpi"], codes: ["PG-SUS-SSO-143-PT"] },
   { keys: ["alcool", "drogas"], codes: ["PG-SUS-SSO-159-PT"] },
-  { keys: ["mobilizacao", "contratada"], codes: ["PG-SUS-SUS-006-PT", "ANEXO-5"] },
+  { keys: ["mobilizacao"], codes: ["PG-SUS-SUS-006-PT", "ANEXO-5"] },
   { keys: ["relatorio"], codes: ["GUIA-RAPIDO-VAZANTE", "GUIA-BOLSO-SSMA"] },
   { keys: ["desempenho"], codes: ["ANEXO-3", "PGU-VZ-HSM-SST-033-PT"] },
   { keys: ["sirene", "evacuacao", "emergencia", "pae", "atendimento a emergencia"], codes: ["MU-VZ-HSM-SST-001-PT", "GUIA-BOLSO-SSMA"] },
@@ -87,7 +87,68 @@ function documentCode(query: string) {
   const named = upper.match(/\b((?:GUIA|TRILHA)-[A-Z0-9-]+)\b/);
   if (named) return compact(named[1]);
   const match = upper.match(/[A-Z]{2,4}(?:\s*-\s*[A-Z0-9]{1,4}){2,}(?:\s*-\s*PT)?/);
-  return match ? compact(match[0]) : "";
+  if (match) return compact(match[0]);
+  const spaced = upper.match(/\b((?:PGU|PG|PD|MC|MU|DD)(?:\s+[A-Z0-9]{1,4}){2,}\s+PT)\b/);
+  return spaced ? compact(spaced[1]) : "";
+}
+
+function editDistanceAtMost1(left: string, right: string) {
+  if (left === right) return true;
+  if (Math.abs(left.length - right.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] === right[j]) {
+      i += 1;
+      j += 1;
+      continue;
+    }
+    edits += 1;
+    if (edits > 1) return false;
+    if (left.length > right.length) i += 1;
+    else if (right.length > left.length) j += 1;
+    else {
+      i += 1;
+      j += 1;
+    }
+  }
+  if (i < left.length || j < right.length) edits += 1;
+  return edits <= 1;
+}
+
+const COMMON_WORDS = new Set([
+  "filme", "melhor", "sabe", "voce", "horario", "onibus", "receita", "bolo", "cenoura", "dolar",
+  "tempo", "jogo", "ontem", "hoje", "lisboa", "patos", "minas", "firme", "sabe", "melhor",
+  "filme", "cinema", "musica", "futebol", "noticia", "previsao", "cotacao",
+]);
+const FIELD_TOKENS = new Set([
+  "risco", "solda", "altura", "fadiga", "sirene", "recusa", "bloqueio", "icamento", "andaime",
+  "confinado", "quente", "oxicorte", "mobilizacao", "incidente", "acidente", "emergencia",
+]);
+
+export function correctQuery(query: string, pages: AcervoPage[]) {
+  const vocab = tokensOf(pages);
+  return query.replace(/[A-Za-zÀ-ÿ]{5,}/g, (word) => {
+    const normalized = normalizeSearch(word);
+    if (!normalized || vocab.has(normalized) || STOP.has(normalized) || COMMON_WORDS.has(normalized)) return word;
+    const minLength = normalized.length >= 6 ? 6 : 5;
+    const candidates = [...vocab].filter((token) => token.length >= minLength && editDistanceAtMost1(normalized, token));
+    if (candidates.length !== 1) return word;
+    if (normalized.length < 6 && !FIELD_TOKENS.has(candidates[0])) return word;
+    return candidates[0];
+  });
+}
+
+function stripFillers(query: string) {
+  const cleaned = query
+    .replace(/\bem outras palavras\b[:,]?\s*/gi, "")
+    .replace(/\bo que a nexa pede\b/gi, "")
+    .replace(/\bna frente de servi[cç]o\b[:,]?\s*/gi, "")
+    .replace(/\bo l[ií]der precisa saber:?\s*/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned || query;
 }
 
 function sameCode(pageCode: string, code: string) {
@@ -371,7 +432,10 @@ export function scorePage(page: AcervoPage, query: string) {
   const code = documentCode(query);
   const sameDocument = Boolean(code && sameCode(page.codigo, code));
   const preferred = topicCodes(query);
-  const acronymHit = acronyms.some((item) => (item.length <= 4 ? hasWord(text, item) : packed.includes(item)));
+  const acronymHit = acronyms.some((item) => {
+    const spaced = item.replace(/^([a-z]+)(\d+)$/, "$1 $2");
+    return hasWord(text, item) || hasWord(text, spaced) || packed.includes(item);
+  });
   if (!sameDocument && !preferred.includes(page.codigo) && matched.length === 0 && !acronymHit) return 0;
   if (!sameDocument && distinctive.length > 0 && matchedDistinctive.length === 0 && !acronymHit && !preferred.includes(page.codigo)) return 0;
 
@@ -443,7 +507,7 @@ function expandFieldQuery(query: string) {
 }
 
 export function searchPages(pages: AcervoPage[], query: string, limit = 12): AcervoHit[] {
-  query = expandFieldQuery(query);
+  query = correctQuery(expandFieldQuery(stripFillers(query)), pages);
   const ranked = pages
     .map((page) => asHit(page, query))
     .filter((page) => page.score >= 3)
@@ -905,7 +969,7 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
     .filter((item) => knownAcronyms.includes(item) || (/^[A-Z]{2,8}$/.test(item) && item !== "NR" && !(resolved && CODE_TOKENS.has(item)) && (!ACRONYM_NOISE.has(item) || query.trim().toUpperCase() === item)));
   const uniqueLetters = [...new Set(letters.filter((item) => knownAcronyms.includes(item) || query.includes(item)))];
   const leftover = uniqueLetters.length === 1 ? queryTerms(query).words.filter((word) => word !== uniqueLetters[0].toLowerCase() && word.length > 2 && !STOP.has(word)) : ["x"];
-  const asksMeaning = /o que e|significa|significado|para que serve|explique|me explica/.test(normalized) || leftover.length === 0;
+  const asksMeaning = /o que e|significa|significado|para que serve|explique|me explica|\bquando\b|\busa\b|\busam\b/.test(normalized) || leftover.length === 0;
   if (uniqueLetters.length === 1 && asksMeaning) {
     const defined = definitionOf(uniqueLetters[0], hits);
     if (defined) return defined;
