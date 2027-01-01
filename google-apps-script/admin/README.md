@@ -1,6 +1,6 @@
 # Gestão compartilhada da Trilha Segura
 
-A planilha `Trilha Segura - Gestao ADM` guarda acessos, bloqueios, ADMs, buscas, pedidos de ajuda e check-ins do mapa.
+A planilha `Trilha Segura - Gestao ADM` guarda acessos, bloqueios, ADMs, buscas, pedidos de ajuda, check-ins do mapa e localizações dos aparelhos.
 
 O site publicado lê só `app/client/public/admin-sheet.json`. O campo `webAppUrl` aponta para o aplicativo da Web. Esse endereço não é senha. A senha do ADM fica só nas propriedades do Apps Script, em hash.
 
@@ -25,4 +25,5 @@ Planilha: https://docs.google.com/spreadsheets/d/1_iqh2Epjy4RN5Twy6WVKyBZfJDV3EY
 - `GET ?action=dashboard&token=` devolve o painel do ADM.
 - `GET ?action=frontSummary` devolve o mapa sem nome e sem matrícula.
 - `GET ?action=frontMap&token=` devolve o mapa completo para o ADM.
-- `POST` com `action` `access`, `search`, `help`, `login`, `logout`, `block`, `unblock`, `createAdmin`, `replyHelp` ou `checkin`.
+- `GET ?action=locationMap&token=` devolve a última localização de cada pessoa para o ADM.
+- `POST` com `action` `access`, `search`, `help`, `login`, `logout`, `block`, `unblock`, `createAdmin`, `replyHelp`, `checkin` ou `location`.

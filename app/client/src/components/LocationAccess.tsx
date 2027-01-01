@@ -4,6 +4,7 @@ import {
   readLocationConsent,
   recordDeniedAccess,
   saveLocationConsent,
+  startLocationWatch,
 } from "@/lib/location-capture";
 
 export default function LocationAccess() {
@@ -13,12 +14,13 @@ export default function LocationAccess() {
 
   useEffect(() => {
     if (consent === "granted") {
+      const stop = startLocationWatch();
       if (capturedFromClick.current) {
         capturedFromClick.current = false;
-        return;
+        return stop;
       }
       void captureAccessLocation();
-      return;
+      return stop;
     }
     if (consent === "denied") {
       void recordDeniedAccess();

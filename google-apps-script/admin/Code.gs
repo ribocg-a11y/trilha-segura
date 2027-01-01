@@ -27,6 +27,7 @@ function doGet(e) {
     if (action === "dashboard") return jsonOut_(dashboard_(params));
     if (action === "frontSummary") return jsonOut_(frontSummary_());
     if (action === "frontMap") return jsonOut_(frontMap_(params));
+    if (action === "locationMap") return jsonOut_(locationMap_(params));
     throw new Error("Ação desconhecida.");
   } catch (error) {
     return jsonOut_({ error: String(error && error.message ? error.message : error) });
@@ -48,6 +49,7 @@ function doPost(e) {
     if (action === "createAdmin") return jsonOut_(createAdmin_(payload));
     if (action === "replyHelp") return jsonOut_(replyHelp_(payload));
     if (action === "checkin") return jsonOut_(recordCheckin_(payload));
+    if (action === "location") return jsonOut_(recordLocation_(payload));
     throw new Error("Ação desconhecida.");
   } catch (error) {
     return jsonOut_({ error: String(error && error.message ? error.message : error) });
@@ -107,6 +109,7 @@ function ensureSheets_() {
   sheet_("buscas", ["texto", "empresa", "data"]);
   sheet_("ajudas", ["id", "email", "pergunta", "status", "resposta", "data", "nome", "matricula"]);
   sheet_("checkins", ["id", "nome", "matricula", "empresa", "papel", "area", "atividade", "atividadeNome", "risco", "tst", "latitude", "longitude", "precisao", "turno", "dataTurno", "ativo", "data"]);
+  sheet_("localizacoes", ["id", "nome", "matricula", "empresa", "aparelho", "status", "latitude", "longitude", "precisao", "caminho", "data"]);
 }
 
 function checkinHeaders_() {
@@ -257,6 +260,72 @@ function blocked_(input) {
     return fold_(row[0]) === name && registration_(row[1]) === registration && String(row[4]) !== "nao";
   });
   return { blocked: Boolean(match), reason: match ? String(match[2] || "Acesso bloqueado.") : "" };
+}
+
+function locationHeaders_() {
+  return ["id", "nome", "matricula", "empresa", "aparelho", "status", "latitude", "longitude", "precisao", "caminho", "data"];
+}
+
+function recordLocation_(input) {
+  var name = String(input.name || "").trim();
+  var registration = registration_(input.registration);
+  var company = String(input.company || "").trim();
+  var status = String(input.status || "");
+  if (!name || !registration || !company) throw new Error("Nome, matrícula e empresa são obrigatórios.");
+  if (status !== "capturada" && status !== "negada" && status !== "indisponivel" && status !== "erro") {
+    throw new Error("Status de localização inválido.");
+  }
+  var block = blocked_({ name: name, registration: registration });
+  if (block.blocked) throw new Error("Acesso bloqueado.");
+  var latitude = typeof input.latitude === "number" ? input.latitude : "";
+  var longitude = typeof input.longitude === "number" ? input.longitude : "";
+  if (status === "capturada") {
+    if (typeof latitude !== "number" || typeof longitude !== "number") throw new Error("Localização incompleta.");
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) throw new Error("Localização inválida.");
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    sheet_("localizacoes", locationHeaders_()).appendRow([
+      Utilities.getUuid(),
+      name,
+      registration,
+      company,
+      String(input.device || ""),
+      status,
+      latitude,
+      longitude,
+      typeof input.accuracyMeters === "number" ? input.accuracyMeters : "",
+      String(input.path || "").slice(0, 180),
+      String(input.createdAt || now_()),
+    ]);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+function locationMap_(input) {
+  requireAdmin_(input);
+  var latest = {};
+  rows_(sheet_("localizacoes", locationHeaders_())).forEach(function (row) {
+    var registration = registration_(row[2]);
+    var updatedAt = String(row[10] || "");
+    if (!registration || !updatedAt) return;
+    var current = latest[registration];
+    if (current && String(current.updatedAt) > updatedAt) return;
+    latest[registration] = {
+      name: String(row[1] || ""),
+      registration: registration,
+      company: String(row[3] || ""),
+      status: String(row[5] || ""),
+      latitude: row[6] === "" || row[6] === null ? undefined : Number(row[6]),
+      longitude: row[7] === "" || row[7] === null ? undefined : Number(row[7]),
+      accuracyMeters: row[8] === "" || row[8] === null ? undefined : Number(row[8]),
+      updatedAt: updatedAt,
+    };
+  });
+  return { items: Object.keys(latest).map(function (key) { return latest[key]; }) };
 }
 
 function recordAccess_(input) {

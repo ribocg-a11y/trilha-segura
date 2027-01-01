@@ -2,6 +2,7 @@ import { assetUrl } from "@/lib/asset-url";
 import { deviceToken, readIdentity } from "@/lib/identity";
 import { clearAdminSession, readAdminSession, saveAdminSession, type AdminSession } from "@/lib/admin-session";
 import { isFrontCheckin, type FrontCheckin } from "@/lib/front-map";
+import type { AccessLocationRecord } from "@/lib/local-store";
 
 export type AccessRow = {
   nome: string;
@@ -139,6 +140,56 @@ export async function recordManagementAccess(name: string, registration: string,
     company,
     device: deviceToken(),
   });
+}
+
+export type PersonLocation = {
+  name: string;
+  registration: string;
+  company: string;
+  status: AccessLocationRecord["status"];
+  latitude?: number;
+  longitude?: number;
+  accuracyMeters?: number;
+  updatedAt: string;
+};
+
+export async function recordManagementLocation(record: AccessLocationRecord) {
+  const identity = readIdentity();
+  if (!identity?.name || !identity.registration || !identity.company) return;
+  const base = await loadAdminSheetUrl();
+  if (!base) return;
+  try {
+    await postAdmin({
+      action: "location",
+      name: identity.name,
+      registration: identity.registration,
+      company: identity.company,
+      device: deviceToken(),
+      status: record.status,
+      latitude: record.latitude,
+      longitude: record.longitude,
+      accuracyMeters: record.accuracyMeters,
+      path: record.path,
+      createdAt: record.createdAt,
+    });
+  } catch {
+    // O aparelho continua com o ponto local se a planilha ainda não receber localização.
+  }
+}
+
+function isPersonLocation(value: unknown): value is PersonLocation {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Partial<PersonLocation>;
+  return Boolean(item.name && item.registration && item.company && item.status && item.updatedAt);
+}
+
+export async function loadLocationMap() {
+  const session = requireSession();
+  const payload = await getAdmin<{ items?: unknown }>("locationMap", { token: session.token });
+  if (!Array.isArray(payload.items)) {
+    throw new Error("A planilha ainda não devolveu as localizações.");
+  }
+  return { items: payload.items.filter(isPersonLocation) };
 }
 
 export async function recordManagementSearch(text: string, company: string) {

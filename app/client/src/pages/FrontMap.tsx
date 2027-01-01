@@ -24,7 +24,7 @@ import {
   type FrontRole,
   type TstAnswer,
 } from "@/lib/front-map";
-import { loadFrontMap, loadFrontSummary, recordFrontCheckin } from "@/lib/admin-sheet";
+import { loadFrontMap, loadFrontSummary, loadLocationMap, recordFrontCheckin, type PersonLocation } from "@/lib/admin-sheet";
 
 export default function FrontMap() {
   const { identity } = useIdentity();
@@ -32,6 +32,7 @@ export default function FrontMap() {
   const shift = currentShiftContext();
   const [local, setLocal] = useState(readFrontCheckins);
   const [remote, setRemote] = useState<FrontCheckin[]>([]);
+  const [locations, setLocations] = useState<PersonLocation[]>([]);
   const [sharedReady, setSharedReady] = useState(false);
   const [sharedNote, setSharedNote] = useState("Os check-ins deste aparelho entram no mapa. A visão de todos os aparelhos depende da planilha de gestão.");
   const [areaId, setAreaId] = useState(SITE_AREAS[0].id);
@@ -79,6 +80,13 @@ export default function FrontMap() {
           setRemote(payload.items);
           setSharedReady(true);
           setSharedNote("O mapa do ADM junta os check-ins da planilha de gestão.");
+          try {
+            const located = await loadLocationMap();
+            if (!active) return;
+            setLocations(located.items);
+          } catch {
+            if (active) setLocations([]);
+          }
           return;
         }
         const payload = await loadFrontSummary();
@@ -167,8 +175,8 @@ export default function FrontMap() {
         <div><strong>{summaries.filter((item) => item.peopleCount > 0 && item.tst === "ausente").length}</strong><span>áreas sem TST</span></div>
       </div>
 
-      <SiteMap points={mapPoints} showPeople={admin} />
-      <p className="front-map-note">Imagem de satélite do sítio. As áreas abaixo são públicas e ainda não são o polígono oficial da frente. No subsolo, o GPS do celular não confirma a posição.</p>
+      <SiteMap points={mapPoints} locations={admin ? locations : []} showPeople={admin} />
+      <p className="front-map-note">Imagem de satélite do sítio. As áreas abaixo são públicas e ainda não são o polígono oficial da frente. No subsolo, o GPS do celular não confirma a posição. Com o App aberto e a localização permitida, o aparelho envia um ponto novo a cada 30 minutos.</p>
       <p className="front-map-note">{sharedNote}</p>
 
       <section className="prazo-item front-checkin">
