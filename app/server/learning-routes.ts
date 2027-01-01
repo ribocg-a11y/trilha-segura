@@ -1,4 +1,5 @@
 import type { Express, Request, Response, NextFunction } from "express";
+import { applySharedReinforcement, matchKey } from "../scripts/apply-shared-reinforcement.mjs";
 import { listLearningEvents, parseLearningEvent, readSharedLearning, saveLearningEvent, summarizeShared } from "./learning-store";
 
 const WINDOW_MS = 10 * 60 * 1000;
@@ -56,6 +57,15 @@ export function registerLearningRoutes(app: Express) {
     }
     try {
       await saveLearningEvent(event);
+      if (event.kind === "feedback" && event.episode && event.value) {
+        await applySharedReinforcement({
+          match: matchKey(event.episode.normalized),
+          intent: event.episode.intent,
+          answer: event.episode.answer,
+          source: event.episode.source,
+          value: event.value,
+        });
+      }
       res.json({ ok: true });
     } catch (error) {
       const status = error && typeof error === "object" && "status" in error ? Number((error as { status: number }).status) : 500;
