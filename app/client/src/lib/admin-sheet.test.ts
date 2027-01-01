@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidEmail } from "./admin-sheet";
+import { adminTotals, isValidEmail } from "./admin-sheet";
 import { blockedAccessMessage } from "./identity";
 import { suggestionTerms } from "./search-suggest";
 import { publishedDocumentPath } from "./acervo-catalog";
@@ -18,6 +18,29 @@ describe("gestão e correções", () => {
   it("liga o Anexo 2 e o BI de fadiga a arquivos publicados", () => {
     expect(publishedDocumentPath("ANEXO-2")).toMatch(/\/sources\//);
     expect(publishedDocumentPath("BI-FADIGA")).toMatch(/\.pptx$/);
+  });
+
+  it("soma os totais do painel do ADM", () => {
+    expect(adminTotals({
+      peopleCount: 3,
+      companies: [{ name: "Nexa", count: 1 }, { name: "Empresa piloto", count: 10 }],
+      topSearches: [{ text: "regras de ouro", count: 2 }],
+      openHelp: 1,
+      answeredHelp: 2,
+      blocked: [{ nome: "Ana", matricula: "1", motivo: "teste", data: "", ativo: true }],
+      admins: [{ login: "jrnunes", ativo: true, data: "" }, { login: "outro", ativo: false, data: "" }],
+      accesses: [],
+      helps: [],
+    })).toEqual({
+      people: 3,
+      companies: 2,
+      accesses: 11,
+      searches: 2,
+      openHelp: 1,
+      answeredHelp: 2,
+      blocked: 1,
+      admins: 1,
+    });
   });
 
   it("mostra que o acesso foi bloqueado", () => {

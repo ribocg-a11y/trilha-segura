@@ -43,6 +43,8 @@ export type AdminRow = {
 
 export type AdminDashboard = {
   peopleCount: number;
+  accessCount?: number;
+  searchCount?: number;
   companies: { name: string; count: number }[];
   topSearches: { text: string; count: number }[];
   openHelp: number;
@@ -52,6 +54,19 @@ export type AdminDashboard = {
   accesses: AccessRow[];
   helps: HelpRow[];
 };
+
+export function adminTotals(dashboard: AdminDashboard) {
+  return {
+    people: dashboard.peopleCount,
+    companies: dashboard.companies.length,
+    accesses: dashboard.accessCount ?? dashboard.companies.reduce((sum, item) => sum + item.count, 0),
+    searches: dashboard.searchCount ?? dashboard.topSearches.reduce((sum, item) => sum + item.count, 0),
+    openHelp: dashboard.openHelp,
+    answeredHelp: dashboard.answeredHelp,
+    blocked: dashboard.blocked.length,
+    admins: dashboard.admins.filter((item) => item.ativo).length,
+  };
+}
 
 let sheetUrl: string | null = null;
 

@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import AppShell from "@/components/AppShell";
 import {
+  adminTotals,
   blockPerson,
   createAdminAccount,
   loadAdminDashboard,
@@ -21,6 +22,7 @@ export default function Admin() {
   const [newPassword, setNewPassword] = useState("");
   const [selectedHelp, setSelectedHelp] = useState<HelpRow | null>(null);
   const [reply, setReply] = useState("");
+  const totals = dashboard ? adminTotals(dashboard) : null;
 
   async function refresh() {
     try {
@@ -85,7 +87,18 @@ export default function Admin() {
       </section>
       {error && <p className="identity-error">{error}</p>}
       {!dashboard && !error && <p>Carregando o painel…</p>}
-      {dashboard && (
+      {dashboard && totals && (
+        <>
+        <div className="admin-totals">
+          <div><strong>{totals.people}</strong><span>Pessoas</span></div>
+          <div><strong>{totals.companies}</strong><span>Empresas</span></div>
+          <div><strong>{totals.accesses}</strong><span>Acessos</span></div>
+          <div><strong>{totals.searches}</strong><span>Buscas</span></div>
+          <div><strong>{totals.openHelp}</strong><span>Pedidos abertos</span></div>
+          <div><strong>{totals.answeredHelp}</strong><span>Pedidos respondidos</span></div>
+          <div><strong>{totals.blocked}</strong><span>Bloqueados</span></div>
+          <div><strong>{totals.admins}</strong><span>ADMs</span></div>
+        </div>
         <div className="admin-grid">
           <section className="admin-card">
             <h2>Pessoas que acessaram</h2>
@@ -166,6 +179,7 @@ export default function Admin() {
             </form>
           </section>
         </div>
+        </>
       )}
     </AppShell>
   );

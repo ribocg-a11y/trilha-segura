@@ -288,6 +288,8 @@ function dashboard_(input) {
   });
   return {
     peopleCount: Object.keys(people).length,
+    accessCount: accesses.length,
+    searchCount: searches.length,
     companies: Object.keys(companiesMap).map(function (name) {
       return { name: name, count: companiesMap[name] };
     }).sort(function (a, b) { return b.count - a.count; }),
