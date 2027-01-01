@@ -73,11 +73,13 @@ export default function Mobilizacao() {
         </div>
       )}
 
+      {fonte && (
       <div className="prazos-stats">
         <div><strong>{counts.apto}</strong><span>{teste ? "apto · teste" : "apto"}</span></div>
         <div><strong>{counts.pendente}</strong><span>{teste ? "pendente · teste" : "pendente"}</span></div>
         <div><strong>{counts.vencido}</strong><span>{teste ? "vencido · teste" : "vencido"}</span></div>
       </div>
+      )}
 
       <div className="field-ask">
         <input

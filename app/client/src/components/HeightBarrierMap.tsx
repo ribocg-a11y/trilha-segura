@@ -238,6 +238,7 @@ export default function HeightBarrierMap({
           <div className="barrier-scope" data-scope-form="true">
             <span className="eyebrow">ESCOPO</span>
             <div className="barrier-scope-form">
+              <p className="mind-map-notice">A regra de ouro cita 1,80 m. A pergunta de teste abaixo usa 2,00 m. Os dois textos ficam visíveis até o protocolo Nexa entrar. Norma geral de teste, não é Padrão Nexa.</p>
               {HEIGHT_SCOPE_QUESTIONS.map((question) => (
                 <fieldset key={question.id} className="barrier-question">
                   <legend>{question.label}</legend>

@@ -59,14 +59,14 @@ export default function Admin() {
   return (
     <AppShell eyebrow="GOVERNANÇA LOCAL" title="Administração" active="Administração">
       <section className="prazos-hero">
-        <span className="eyebrow">PAINEL ADM</span>
-        <h1>Prontidão das vagas e o que o uso está mostrando</h1>
-        <p>O painel mostra vagas em norma geral, vagas aguardando documento Nexa e vagas já no Padrão Nexa. A IA só aponta código, revisão e o que a foto não permite afirmar. Foto continua sem aprovar atividade. A IA continua sem publicar regra.</p>
+        <span className="eyebrow">ACOMPANHAMENTO DA UNIDADE</span>
+        <h1>Prontidão das atividades e o que o uso está mostrando</h1>
+        <p>Esta área mostra atividades em norma geral de teste, atividades aguardando documento Nexa e atividades já no Padrão Nexa. A IA só aponta código, revisão e o que a foto não permite afirmar. Foto continua sem aprovar atividade. A IA continua sem publicar regra.</p>
       </section>
       <div className="admin-grid">
         <section className="admin-card admin-card-wide">
-          <h2>Prontidão das vagas</h2>
-          {!catalogReady && <p>Lendo o acervo para resolver as vagas…</p>}
+          <h2>Prontidão das atividades</h2>
+          {!catalogReady && <p>Lendo o acervo para resolver as atividades…</p>}
           {catalogReady && (
             <>
               <div className="admin-ready-counts">
@@ -74,14 +74,14 @@ export default function Admin() {
                 <div><strong>{slotReadiness.aguardandoNexa.length}</strong><span>{SLOT_STATE_LABEL.aguardando_nexa}</span></div>
                 <div><strong>{slotReadiness.padraoNexa.length}</strong><span>{SLOT_STATE_LABEL.padrao_nexa}</span></div>
               </div>
-              <p>Sem o protocolo Nexa da atividade, a vaga permanece em norma geral de teste e aguardando documento. Norma geral não aparece como Padrão Nexa.</p>
+              <p>Sem o protocolo Nexa da atividade, ela permanece em norma geral de teste e aguardando documento. Norma geral não aparece como Padrão Nexa.</p>
             </>
           )}
         </section>
         <section className="admin-card">
-          <h2>Vagas em norma geral</h2>
+          <h2>Atividades em norma geral</h2>
           {!catalogReady && <p>Lendo o acervo…</p>}
-          {catalogReady && slotReadiness.normaGeral.length === 0 && <p>Nenhuma vaga permanece em norma geral de teste.</p>}
+          {catalogReady && slotReadiness.normaGeral.length === 0 && <p>Nenhuma atividade permanece em norma geral de teste.</p>}
           {catalogReady && slotReadiness.normaGeral.map((slot) => (
             <div key={slot.activityId} className="admin-gap">
               <strong>{slot.activityName}</strong>
@@ -91,9 +91,9 @@ export default function Admin() {
           ))}
         </section>
         <section className="admin-card">
-          <h2>Vagas aguardando documento Nexa</h2>
+          <h2>Atividades aguardando documento Nexa</h2>
           {!catalogReady && <p>Lendo o acervo…</p>}
-          {catalogReady && slotReadiness.aguardandoNexa.length === 0 && <p>Nenhuma vaga aguarda documento Nexa.</p>}
+          {catalogReady && slotReadiness.aguardandoNexa.length === 0 && <p>Nenhuma atividade aguarda documento Nexa.</p>}
           {catalogReady && slotReadiness.aguardandoNexa.map((slot) => (
             <div key={slot.activityId} className="admin-gap">
               <strong>{slot.activityName}</strong>
@@ -103,9 +103,9 @@ export default function Admin() {
           ))}
         </section>
         <section className="admin-card">
-          <h2>Vagas já no Padrão Nexa</h2>
+          <h2>Atividades já no Padrão Nexa</h2>
           {!catalogReady && <p>Lendo o acervo…</p>}
-          {catalogReady && slotReadiness.padraoNexa.length === 0 && <p>Nenhuma vaga está no Padrão Nexa ainda.</p>}
+          {catalogReady && slotReadiness.padraoNexa.length === 0 && <p>Nenhuma atividade está no Padrão Nexa ainda.</p>}
           {catalogReady && slotReadiness.padraoNexa.map((slot) => (
             <div key={slot.activityId} className="admin-gap">
               <strong>{slot.activityName}</strong>

@@ -1,4 +1,4 @@
-import { answerFromHits, loadAcervoIndex, normalizeSearch, searchPages, type AcervoHit, type AcervoPage } from "./acervo-search";
+import { answerFromHits, hitCoversQuery, loadAcervoIndex, normalizeSearch, queryContentTerms, searchPages, textCoversQuery, type AcervoHit, type AcervoPage } from "./acervo-search";
 import { critiqueAnswer } from "./ai-constitution";
 import type { BuiltAnswer } from "./clarify";
 import { applyFeedback, expandQuery, findMemory, newLearningId, recordEpisode, rejectedAnswers, sourceBoost } from "./learning-store";
@@ -66,15 +66,24 @@ export function rememberAnswer(query: string, intent: string, answer: BuiltAnswe
   return episodeId;
 }
 
+function answerFitsQuery(query: string, answer: BuiltAnswer, hits: AcervoHit[]) {
+  if (!answer.answer || hits.length === 0) return false;
+  if (!hits.some((hit) => hitCoversQuery(hit, query))) return false;
+  if (queryContentTerms(query).length <= 3) return true;
+  return textCoversQuery(`${answer.answer} ${answer.source.title} ${hits.map((hit) => hit.texto).join(" ")}`, query);
+}
+
 function chooseAnswer(query: string, hits: AcervoHit[], rejected: string[]) {
   const candidates = [answerFromHits(query, hits), ...hits.slice(1, 4).map((hit) => answerFromHits(query, [hit, ...hits.filter((item) => item.id !== hit.id)]))];
   for (const candidate of candidates) {
     if (!candidate.answer || rejected.includes(candidate.answer)) continue;
+    if (!answerFitsQuery(query, candidate, hits)) continue;
     const critique = critiqueAnswer(query, candidate.answer, sourceText(hits));
     if (critique.ok) return { answer: candidate, critique };
   }
-  const fallback = candidates.find((item) => item.answer && !rejected.includes(item.answer)) ?? candidates[0];
-  return { answer: fallback, critique: critiqueAnswer(query, fallback?.answer ?? null, sourceText(hits)) };
+  const fallback = candidates.find((item) => item.answer && !rejected.includes(item.answer) && answerFitsQuery(query, item, hits));
+  if (!fallback) return { answer: null, critique: { ok: false, issues: ["fora_do_assunto"], grounded: 0 } };
+  return { answer: fallback, critique: critiqueAnswer(query, fallback.answer, sourceText(hits)) };
 }
 
 export function runTrilhaAIFromPages(query: string, pages: AcervoPage[]): AIResult {
@@ -86,9 +95,9 @@ export function runTrilhaAIFromPages(query: string, pages: AcervoPage[]): AIResu
   const memory = findMemory(normalized, intent);
   if (memory && !rejected.includes(memory.answer)) {
     const critique = critiqueAnswer(query, memory.answer, `${sourceText(hits)} ${memory.answer}`);
-    if (critique.ok || memory.reward >= 2) {
-      const answer = buildFromMemory(query, memory);
-      return { answer, hits, episodeId: rememberAnswer(query, intent, answer, true), intent, critique: [], fromMemory: true };
+    const memoryAnswer = buildFromMemory(query, memory);
+    if ((critique.ok || memory.reward >= 2) && answerFitsQuery(query, memoryAnswer, hits)) {
+      return { answer: memoryAnswer, hits, episodeId: rememberAnswer(query, intent, memoryAnswer, true), intent, critique: [], fromMemory: true };
     }
   }
   if (!hits.length) return { answer: null, hits, episodeId: null, intent, critique: ["sem_fonte"], fromMemory: false };

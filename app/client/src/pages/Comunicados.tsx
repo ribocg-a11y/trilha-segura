@@ -44,7 +44,7 @@ export default function Comunicados() {
         <div>
           <span className="eyebrow">COMUNICADO</span>
           <h1>O aviso da unidade, no cartaz e no texto</h1>
-          <p>Os quatro comunicados mais recentes ficam nesta página. Toque no cartaz para ampliar. O histórico continua disponível pela data.</p>
+          <p>{latest.length === 1 ? "O comunicado mais recente fica nesta página." : `Os ${latest.length} comunicados mais recentes ficam nesta página.`} Toque no cartaz para ampliar. O histórico continua disponível pela data.</p>
         </div>
         <div className="comunicado-count">
           <strong>{items.length}</strong>
@@ -55,7 +55,8 @@ export default function Comunicados() {
       <section className="comunicado-filter">
         <label>
           Buscar por data
-          <input type="date" value={date} onChange={(event) => setDate(event.target.value)} aria-label="Escolher data dos comunicados" />
+          <input type="date" lang="pt-BR" value={date} onChange={(event) => setDate(event.target.value)} aria-label="Escolher data dos comunicados, dia, mês e ano" />
+          <small>Use dia, mês e ano. No celular, o seletor segue o idioma do aparelho.</small>
         </label>
         {dates.length > 0 && (
           <div className="comunicado-dates" aria-label="Datas com comunicado">

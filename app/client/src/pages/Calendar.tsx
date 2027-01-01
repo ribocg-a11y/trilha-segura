@@ -170,7 +170,7 @@ export default function Calendar() {
   }
 
   return (
-    <AppShell eyebrow="CALENDÁRIO DA UNIDADE" title="Vazante · Contratadas" active="Calendário Vazante">
+    <AppShell eyebrow="CALENDÁRIO DA UNIDADE" title="Vazante · Calendário" active="Calendário Vazante">
       <section className="prazos-hero">
         <span className="eyebrow">CALENDÁRIO VAZANTE</span>
         <h1>O que vai movimentar a unidade?</h1>
@@ -248,7 +248,7 @@ export default function Calendar() {
         </section>
       )}
 
-      <section className="calendar-offline-card"><div className="calendar-offline-copy"><span className={`offline-dot ${offline ? "pending" : "ready"}`} />{offline ? <><strong>Modo offline de teste</strong><span>Eventos e alertas locais continuam disponíveis.</span></> : <><strong>{queue.length ? `${queue.length} alteração(ões) aguardando envio` : "Sincronização pronta"}</strong><span>Fila idempotente para alertas voluntários e mudanças locais.</span></>}</div><button onClick={syncQueue}><RefreshCw size={14} /> {queue.length ? "Sincronizar agora" : "Verificar fila"}</button></section>
+      <section className="calendar-offline-card"><div className="calendar-offline-copy"><span className={`offline-dot ${offline ? "pending" : "ready"}`} />{offline ? <><strong>Sem conexão de teste</strong><span>Os eventos e os alertas salvos neste aparelho continuam disponíveis.</span></> : <><strong>{queue.length ? `${queue.length} alteração(ões) ainda neste aparelho` : "Alertas salvos neste aparelho"}</strong><span>Os alertas voluntários ficam neste aparelho. A unidade ainda não recebe essa fila.</span></>}</div><button onClick={syncQueue}><RefreshCw size={14} /> {queue.length ? "Tentar enviar" : "Ver alertas salvos"}</button></section>
 
       {selectedEvent && (
         <div className="calendar-modal-backdrop" role="presentation" onClick={() => setSelectedEvent(null)}>

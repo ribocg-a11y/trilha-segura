@@ -122,7 +122,6 @@ export function recordUsage(kind: string, detail: string) {
 export function saveAccessLocation(record: AccessLocationRecord) {
   const next = [record, ...read<AccessLocationRecord[]>(KEYS.locations, [])].slice(0, 200);
   write(KEYS.locations, next);
-  recordUsage("localizacao", record.status);
 }
 
 export function readAccessLocations() {

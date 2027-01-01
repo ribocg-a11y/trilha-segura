@@ -94,7 +94,7 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
-          <Toaster />
+          <Toaster position="top-center" offset={16} />
           <IdentityGate>
             <LocationAccess />
             <Router base={routerBase()}>

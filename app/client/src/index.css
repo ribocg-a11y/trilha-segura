@@ -780,7 +780,13 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
   letter-spacing:.01em;
   color:#3f4746;
 }
+.mobile-menu{min-width:44px;min-height:44px;display:grid;place-items:center}
+.suggestions button{min-height:40px;padding:8px 12px;font-size:12px}
+.emergency-call-actions .text-button,.emergency-channel-actions .text-button{min-height:44px;padding:10px 12px}
+.shortcut-card p{white-space:normal;overflow:visible;text-overflow:unset;line-height:1.35}
+.search-box input{min-width:0}
 @media(max-width:680px){
+  .shortcut-card p{font-size:11px}
   .nexa-badge{margin-top:12px;padding:8px 10px;gap:2px}
   .nexa-badge .nexa-wordmark,
   .nexa-badge .nexa-wordmark-md,
