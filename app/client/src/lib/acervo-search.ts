@@ -117,11 +117,19 @@ function resolveDocument(query: string, pages: AcervoPage[]) {
 export function queryTerms(query: string) {
   const normalized = normalizeSearch(query);
   const words = normalized.split(" ").filter((word) => word.length >= 2 && !STOP.has(word));
-  const numbered = [...query.matchAll(/\b([A-Za-z]{1,6}\s*-?\s*\d{1,3})\b/g)].map((match) => compact(match[1]));
+  const numbered = [...query.matchAll(/\b([A-Za-z]{2,6}\s*-?\s*\d{1,3})\b/g)]
+    .map((match) => compact(match[1]))
+    .filter((item) => !STOP.has(item.replace(/\d+$/, "")) && !ACRONYM_NOISE.has(item.replace(/\d+$/, "").toUpperCase()));
   const code = documentCode(query);
-  const letters = [...query.matchAll(/\b([A-Z]{2,8})\b/g)]
+  const letters = [...query.matchAll(/\b([A-Za-z]{2,8})\b/g)]
     .map((match) => match[1])
-    .filter((item) => item !== "NR" && !(code && CODE_TOKENS.has(item)) && (!ACRONYM_NOISE.has(item) || query.trim().toUpperCase() === item));
+    .filter((item) => {
+      const upper = item.toUpperCase();
+      if (upper === "NR") return false;
+      if (code && CODE_TOKENS.has(upper)) return false;
+      if (ACRONYM_NOISE.has(upper) && query.trim().toUpperCase() !== upper) return false;
+      return item === upper || ["apr", "aso", "pet", "epi", "pae", "pgr", "pcmso", "ltcat", "art", "cnh", "hpi", "frms", "siclope", "dds", "pt", "ptq", "cipa", "cat", "ast"].includes(item.toLowerCase());
+    });
   const acronyms = [...new Set([...numbered, ...letters.map((item) => item.toLowerCase())])];
   return { normalized, words, acronyms, phrase: normalized };
 }
@@ -158,9 +166,14 @@ function topicCodes(query: string) {
   return TOPIC_DOCS.filter((item) => item.keys.some((key) => normalized.includes(key))).flatMap((item) => item.codes);
 }
 
-function isAsoValidityQuery(query: string) {
+function mentionsAso(query: string) {
   const normalized = normalizeSearch(query);
-  return /\baso\b/.test(normalized) && /\b(vencid\w*|validade|validos?|atualizad\w*)\b/.test(normalized);
+  return /\baso\b/.test(normalized) || normalized.includes("atestado de saude ocupacional") || normalized.includes("atestado ocupacional");
+}
+
+export function isAsoValidityQuery(query: string) {
+  const normalized = normalizeSearch(query);
+  return mentionsAso(query) && /\b(vencid\w*|validade|validos?|atualizad\w*)\b/.test(normalized);
 }
 
 function pageMentionsAso(page: AcervoPage) {
@@ -183,7 +196,6 @@ const QUERY_FILLER = new Set([
   "podem",
   "posso",
   "fazer",
-  "fazer",
   "voce",
   "você",
   "minha",
@@ -202,10 +214,88 @@ const QUERY_FILLER = new Set([
   "antes",
   "quero",
   "preciso",
+  "precisa",
   "saber",
+  "sabe",
   "dizer",
   "diga",
   "fale",
+  "fala",
+  "explica",
+  "explique",
+  "orientacao",
+  "oficial",
+  "existe",
+  "conferir",
+  "resumo",
+  "resuma",
+  "turno",
+  "lista",
+  "lider",
+  "frente",
+  "servico",
+  "colaborador",
+  "cuidado",
+  "comecar",
+  "iniciar",
+  "trata",
+  "documento",
+  "acervo",
+  "significa",
+  "significado",
+  "campo",
+  "unidade",
+  "pergunta",
+  "responde",
+  "resposta",
+  "rapida",
+  "favor",
+  "agora",
+  "hoje",
+  "noite",
+  "manha",
+  "consultar",
+  "consulto",
+  "duvida",
+  "fora",
+  "trabalho",
+  "pesquisa",
+  "vigente",
+  "revisao",
+  "objetivo",
+  "frase",
+  "serve",
+  "aciono",
+  "acionar",
+  "quantas",
+  "quantos",
+  "estiver",
+  "exercer",
+  "comunicar",
+  "contratado",
+  "contratada",
+  "pede",
+  "toca",
+  "regra",
+  "mobilizar",
+  "atividade",
+  "operador",
+  "sinaleiro",
+  "soldador",
+  "motorista",
+  "vigia",
+  "tecnico",
+  "ajudante",
+  "encarregado",
+  "eletricista",
+  "lavra",
+  "oficina",
+  "portaria",
+  "usina",
+  "patio",
+  "subsolo",
+  "britagem",
+  "almoxarifado",
 ]);
 
 export function queryContentTerms(query: string) {
@@ -236,9 +326,28 @@ export function textCoversQuery(text: string, query: string) {
   return matched.length >= Math.min(terms.length, 2);
 }
 
+function termKnownInVocab(vocab: Set<string>, term: string) {
+  if (vocab.has(term)) return true;
+  const nr = term.match(/^nr(\d{1,2})$/);
+  if (nr && (vocab.has("nr") || vocab.has(String(Number(nr[1]))) || vocab.has(nr[1]))) return true;
+  if (term.length < 5) return false;
+  for (const token of vocab) {
+    if (token.length >= 5 && (token.startsWith(term) || term.startsWith(token))) return true;
+  }
+  return false;
+}
+
 export function queryHasUnknownTerms(pages: AcervoPage[], query: string) {
   const vocab = tokensOf(pages);
-  return queryContentTerms(query).some((term) => term.length >= 5 && !vocab.has(term) && ![...vocab].some((token) => token.includes(term) || term.includes(token)));
+  return queryContentTerms(query).some((term) => term.length >= 4 && !termKnownInVocab(vocab, term));
+}
+
+export function queryHasAnchor(query: string) {
+  return topicCodes(query).length > 0
+    || Boolean(documentCode(query))
+    || queryTerms(query).acronyms.length > 0
+    || isAsoValidityQuery(query)
+    || mentionsAso(query);
 }
 
 export function hitCoversQuery(hit: AcervoPage, query: string) {
@@ -383,10 +492,10 @@ export function searchPages(pages: AcervoPage[], query: string, limit = 12): Ace
     if (termo) injected.push(asHit(termo, query, 50));
     if (dever) injected.push(asHit(dever, query, 48));
   }
-  if (isAsoValidityQuery(query)) {
-    const asoPages = pages.filter((page) => page.codigo === "PGU-VZ-HSM-SST-024-PT" && pageMentionsAso(page));
-    for (const page of asoPages) {
-      injected.push(asHit(page, query, page.pagina === 15 ? 72 : 64));
+  if (isAsoValidityQuery(query) || mentionsAso(query)) {
+    const asoPages = pages.filter((page) => pageMentionsAso(page) && (page.codigo === "PGU-VZ-HSM-SST-024-PT" || isAsoValidityQuery(query) === false));
+    for (const page of asoPages.filter((item) => item.codigo === "PGU-VZ-HSM-SST-024-PT" || /atestado de sa[uú]de ocupacional/i.test(item.texto)).slice(0, 6)) {
+      injected.push(asHit(page, query, page.codigo === "PGU-VZ-HSM-SST-024-PT" && page.pagina === 15 ? 72 : 64));
     }
   }
   if (preferredCodes.includes("ANEXO-7") || (/\bepis?\b/.test(normalized) && /(altura|confinado|quente|solda|oxicorte|icamento|andaime|bloqueio|energia)/.test(normalized))) {
@@ -406,7 +515,7 @@ export function searchPages(pages: AcervoPage[], query: string, limit = 12): Ace
       .slice(0, 4);
     for (const page of prazoPages) injected.push(asHit(page, query, 20));
   }
-  if (queryHasUnknownTerms(pages, query) && topicCodes(query).length === 0 && !documentCode(query)) return [];
+  if (queryHasUnknownTerms(pages, query) && !documentCode(query)) return [];
   const merged = [...injected, ...ranked];
   const seen = new Set<string>();
   const unique: AcervoHit[] = [];
@@ -519,6 +628,8 @@ function definitionOf(acronym: string, hits: AcervoHit[]) {
   if (acronym === "APR" && /Análise Preliminar de Riscos?/i.test(source)) return "APR é Análise Preliminar de Risco.";
   if (acronym === "EPI" && /Equipamento(?:s)? de Prote[cç][aã]o Individual/i.test(source)) return "EPI é Equipamento de Proteção Individual.";
   if (acronym === "PET" && /Permiss[aã]o de Entrada(?: e Trabalho)?/i.test(source)) return "PET é Permissão de Entrada e Trabalho.";
+  if (acronym === "DDS" && /Di[aá]logo Di[aá]rio de Seguran[cç]a/i.test(source)) return "DDS é Diálogo Diário de Segurança.";
+  if (acronym === "ASO" && /Atestado de Sa[uú]de Ocupacional/i.test(source)) return "ASO é Atestado de Saúde Ocupacional.";
   const patterns = [
     new RegExp(`\\b${acronym}\\s*[-–—:]\\s+([^.;]{6,140})`, "i"),
     new RegExp(`\\b${acronym}\\s*\\(\\s*([^)]{6,140})\\s*\\)`, "i"),
@@ -656,7 +767,7 @@ function topicAnswer(query: string, hits: AcervoHit[]) {
     const labels = [
       { keys: ["altura", "andaime"], label: "Trabalho em Altura" },
       { keys: ["confinado"], label: "Espaço Confinado" },
-      { keys: ["icamento"], label: "Cargas Suspensas" },
+      { keys: ["icamento", "cargas suspensas", "carga suspensa"], label: "Cargas Suspensas" },
       { keys: ["bloqueio", "energia"], label: "Liberação de Energia" },
     ];
     const risk = labels.find((item) => item.keys.some((key) => normalized.includes(key)));
@@ -712,7 +823,11 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
     return ASO_VALIDITY_ANSWER;
   }
 
-  if ((normalized.includes("treinamento") || packed === "nr35" || normalized === "nr 35") && (normalized.includes("altura") || packed.includes("nr35") || packed === "nr35" || normalized === "nr 35") && /NR\s*-?\s*35/i.test(source) && /08\s*horas|8\s*horas|\b8h\b/i.test(source)) {
+  if (mentionsAso(query) && /Atestado de Sa[uú]de Ocupacional/i.test(source)) {
+    return "ASO é Atestado de Saúde Ocupacional.";
+  }
+
+  if ((normalized.includes("treinamento") || packed.includes("nr35") || normalized.includes("nr 35") || /hora/.test(normalized)) && (normalized.includes("altura") || packed.includes("nr35") || normalized.includes("nr 35")) && /NR\s*-?\s*35/i.test(source) && /08\s*horas|8\s*horas|\b8h\b/i.test(source)) {
     return "O treinamento obrigatório para trabalho em altura na Nexa é o da NR-35, com 08 horas.";
   }
 
@@ -732,7 +847,7 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
     return "Na superfície, 1 toque libera a área ou testa a sirene; 2 toques convocam a brigada; 3 toques pedem evacuação geral.";
   }
 
-  if (/(9191|canal 02|faixa 2|ramal|portaria|numero de emergencia|telefone de emergencia|acionar emergencia)/.test(normalized) && /9191/.test(source) && /Canal 02|canal 02|faixa 2/i.test(source)) {
+  if (/(9191|canal 02|faixa 2|ramal|portaria|numero de emergencia|telefone de emergencia|acionar emergencia|aciono a emergencia|como aciono)/.test(normalized) && /9191/.test(source) && /Canal 02|canal 02|faixa 2/i.test(source)) {
     return "Em Vazante, comunique a emergência pelo ramal 9191, pelo telefone (34) 3813-9191 da Portaria ou pelo rádio Canal 02.";
   }
 
@@ -758,6 +873,10 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
 
   if (/(fadiga|sono|sonol)/.test(normalized) && /fadiga ou sonolência/i.test(source) && /liderança/i.test(source)) {
     return "Na execução de suas atividades, comunique à sua liderança e/ou à SSO qualquer condição de fadiga ou sonolência que possa comprometer a segurança da condução.";
+  }
+
+  if (/supervisor de entrada/.test(normalized) && /Supervisor de entrada/i.test(source) && /40\s*horas/i.test(source)) {
+    return "O treinamento obrigatório para trabalho em espaço confinado na Nexa é o da NR-33, sendo que para Entrante/Vigia - 16 horas e Supervisor de entrada - 40 horas.";
   }
 
   if (/(direito de recusa|regras de ouro|recusar)/.test(normalized) && /direito de recusa/i.test(source) && /NR\s*-?\s*01/i.test(source)) {
@@ -792,7 +911,7 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
     if (defined) return defined;
   }
 
-  if (!resolved && (letters.includes("PT") || /^(o que e |qual o significado de |para que serve )?pt$/.test(normalized) || normalized === "pt")) {
+  if (!resolved && (letters.includes("PT") || /permissao de trabalho/.test(normalized) || /^(o que e |qual o significado de |para que serve )?pt$/.test(normalized) || normalized === "pt")) {
     const defined = definitionOf("PT", hits);
     if (defined) return defined;
   }
@@ -824,7 +943,7 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
 }
 
 function sourceHit(answer: string, hits: AcervoHit[]) {
-  if (answer === ASO_VALIDITY_ANSWER) {
+  if (answer === ASO_VALIDITY_ANSWER || answer === "ASO é Atestado de Saúde Ocupacional.") {
     const official = hits.find((hit) => hit.codigo === "PGU-VZ-HSM-SST-024-PT" && hit.pagina === 15)
       ?? hits.find((hit) => hit.codigo === "PGU-VZ-HSM-SST-024-PT" && pageMentionsAso(hit));
     if (official) return official;

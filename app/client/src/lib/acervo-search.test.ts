@@ -80,4 +80,24 @@ describe("busca do acervo", () => {
     expect(findUncertainTerm("xyzzy pergunta sem sentido 123")).toBeNull();
     expect(startDialogue("xyzzy pergunta sem sentido 123").step.kind).toBe("gap");
   });
+
+  it("responde pergunta de campo com palavras de conversa sem perder a fonte", () => {
+    const regras = runTrilhaAIFromPages("o lider precisa saber: Quais são as Regras de Ouro?", index.pages);
+    const aso = runTrilhaAIFromPages("atestado de saude ocupacional vencido", index.pages);
+    const emergencia = runTrilhaAIFromPages("Como aciono a emergência em Vazante?", index.pages);
+    expect(regras.answer?.answer).toMatch(/12 Regras de Ouro/i);
+    expect(aso.answer?.answer).toMatch(/Atestado de Saúde Ocupacional/i);
+    expect(aso.answer?.source.title).toMatch(/PGU-VZ-HSM-SST-024-PT/);
+    expect(emergencia.answer?.answer).toMatch(/9191/);
+  });
+
+  it("explica DDS com o nome que o acervo escreve", () => {
+    const result = runTrilhaAIFromPages("DDS o que significa", index.pages);
+    expect(result.answer?.answer).toMatch(/Diálogo Diário de Segurança/i);
+  });
+
+  it("não devolve trecho oficial para assunto fora do acervo", () => {
+    expect(runTrilhaAIFromPages("horario do onibus para patos de minas", index.pages).answer).toBeNull();
+    expect(runTrilhaAIFromPages("voce sabe melhor filme de 2026", index.pages).answer).toBeNull();
+  });
 });

@@ -1,4 +1,4 @@
-import { answerFromHits, hitCoversQuery, loadAcervoIndex, normalizeSearch, queryContentTerms, searchPages, textCoversQuery, type AcervoHit, type AcervoPage } from "./acervo-search";
+import { answerFromHits, hitCoversQuery, isAsoValidityQuery, loadAcervoIndex, normalizeSearch, queryContentTerms, queryHasAnchor, searchPages, textCoversQuery, type AcervoHit, type AcervoPage } from "./acervo-search";
 import { critiqueAnswer } from "./ai-constitution";
 import type { BuiltAnswer } from "./clarify";
 import { applyFeedback, expandQuery, findMemory, newLearningId, recordEpisode, rejectedAnswers, sourceBoost } from "./learning-store";
@@ -69,8 +69,15 @@ export function rememberAnswer(query: string, intent: string, answer: BuiltAnswe
 function answerFitsQuery(query: string, answer: BuiltAnswer, hits: AcervoHit[]) {
   if (!answer.answer || hits.length === 0) return false;
   if (!hits.some((hit) => hitCoversQuery(hit, query))) return false;
+  const hay = `${answer.answer} ${answer.source.title} ${hits.map((hit) => `${hit.texto} ${hit.titulo} ${hit.codigo}`).join(" ")}`;
+  if (queryHasAnchor(query)) {
+    if (isAsoValidityQuery(query)) return true;
+    const leftover = queryContentTerms(query).filter((term) => term.length >= 6);
+    if (leftover.length && leftover.every((term) => !textCoversQuery(hay, term))) return false;
+    return true;
+  }
   if (queryContentTerms(query).length <= 3) return true;
-  return textCoversQuery(`${answer.answer} ${answer.source.title} ${hits.map((hit) => hit.texto).join(" ")}`, query);
+  return textCoversQuery(hay, query);
 }
 
 function chooseAnswer(query: string, hits: AcervoHit[], rejected: string[]) {
