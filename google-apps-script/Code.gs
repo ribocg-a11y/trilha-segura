@@ -14,6 +14,7 @@
  */
 
 var HEADERS = ["match", "answer", "source", "reward", "uses", "time"];
+var SPREADSHEET_ID = "1LNu5_0QEx1pM6fa3ZBIgcyfMThW7x5dQs990-fz0Hig";
 var ACERVO_INDEX_URL = "https://ribocg-a11y.github.io/trilha-segura/acervo-index.json";
 var BLOCKED = ["MC-SUS-SSO-007-PT"];
 var MAX_ROWS = 400;
@@ -133,13 +134,12 @@ function readShared_() {
 }
 
 function reforcoSheet_() {
-  var id = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
-  if (!id) {
-    throw new Error("SPREADSHEET_ID não está definido nas propriedades do script.");
-  }
+  var id = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID") || SPREADSHEET_ID;
   var book = SpreadsheetApp.openById(id);
-  var sheet = book.getSheetByName("reforco") || book.getSheets()[0];
-  sheet.setName("reforco");
+  var sheet = book.getSheetByName("reforço") || book.getSheetByName("reforco") || book.getSheets()[0];
+  if (sheet.getName() !== "reforço") {
+    sheet.setName("reforço");
+  }
   var first = sheet.getRange(1, 1, 1, 6).getValues()[0];
   var empty = first.every(function (cell) { return String(cell || "") === ""; });
   if (empty) {
