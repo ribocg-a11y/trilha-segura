@@ -731,64 +731,61 @@ body{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
   .fatigue-scene,.fatigue-alert-flow li,.fatigue-pulse button,.fatigue-alert-picks button{animation:none;transition:none;transform:none}
 }
 
-/* Card Nexa da home: hierarquia tipográfica */
+/* Card Nexa da home: compacto, nome primeiro */
 .nexa-badge{
   background:#fff;
   border:1px solid var(--nexa-line);
-  border-left:4px solid var(--nexa-orange);
-  border-radius:16px;
-  padding:14px 16px 13px;
-  box-shadow:0 12px 28px rgba(60,60,59,.07);
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  min-width:228px;
-}
-.nexa-badge .nexa-badge-kicker{
-  display:block;
-  margin:0;
-  font-family:"Plus Jakarta Sans",Outfit,sans-serif;
-  font-size:10px;
-  line-height:1.4;
-  letter-spacing:.11em;
-  font-weight:800;
-  color:#9a3412;
-  text-transform:uppercase;
-}
-.nexa-badge-word{
+  border-left:3px solid var(--nexa-orange);
+  border-radius:12px;
+  padding:8px 11px 8px;
+  box-shadow:0 8px 18px rgba(60,60,59,.06);
   display:flex;
   flex-direction:column;
   align-items:flex-start;
-  gap:7px;
+  gap:2px;
+  min-width:0;
 }
 .nexa-badge .nexa-wordmark,
+.nexa-badge .nexa-wordmark-md,
 .nexa-badge .nexa-wordmark-lg{
   font-family:"Plus Jakarta Sans",Outfit,sans-serif;
-  font-size:40px;
+  font-size:26px;
   font-weight:800;
   letter-spacing:-.08em;
   line-height:.92;
-  padding:0 0 1px;
+  padding:0;
   background:linear-gradient(to bottom,#2f2f2e 0 56%,#FF5000 56% 100%);
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent;
 }
-.nexa-badge-word small{
+.nexa-badge .nexa-badge-kicker{
   display:block;
-  margin:0;
+  margin:1px 0 0;
+  font-family:"Plus Jakarta Sans",Outfit,sans-serif;
+  font-size:9px;
+  line-height:1.3;
+  letter-spacing:.1em;
+  font-weight:800;
+  color:#9a3412;
+  text-transform:uppercase;
+}
+.nexa-badge small{
+  display:block;
+  margin:1px 0 0;
   font-family:Inter,system-ui,sans-serif;
-  font-size:12px;
-  line-height:1.4;
+  font-size:11px;
+  line-height:1.3;
   font-weight:600;
   letter-spacing:.01em;
   color:#3f4746;
 }
 @media(max-width:680px){
-  .nexa-badge{margin-top:16px;min-width:0;padding:13px 14px 12px;gap:7px}
-  .nexa-badge .nexa-badge-kicker{font-size:10px;letter-spacing:.09em}
+  .nexa-badge{margin-top:12px;padding:8px 10px;gap:2px}
   .nexa-badge .nexa-wordmark,
-  .nexa-badge .nexa-wordmark-lg{font-size:36px}
-  .nexa-badge-word small{font-size:12px}
+  .nexa-badge .nexa-wordmark-md,
+  .nexa-badge .nexa-wordmark-lg{font-size:24px}
+  .nexa-badge .nexa-badge-kicker{font-size:9px;letter-spacing:.08em}
+  .nexa-badge small{font-size:11px}
 }
 
