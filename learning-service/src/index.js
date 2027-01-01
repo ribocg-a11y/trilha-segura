@@ -64,7 +64,12 @@ app.post("/api/learning/event", async (req, res) => {
 });
 
 app.get("/api/learning/shared", async (_req, res) => {
-  res.json(summarizeShared(await readSharedLearning()));
+  try {
+    res.json(summarizeShared(await readSharedLearning()));
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Não foi possível ler o aprendizado." });
+  }
 });
 
 const port = Number(process.env.PORT || process.env.LEARNING_PORT || "8790");

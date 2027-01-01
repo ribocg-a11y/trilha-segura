@@ -1,9 +1,12 @@
 import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
+const schemaDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "schema");
 const cache = globalThis;
 
 export async function sql(text, params = []) {
@@ -24,9 +27,12 @@ async function startLocal() {
   try {
     await db.exec("create table if not exists schema_migrations (name text primary key)");
     const done = new Set((await db.query("select name from schema_migrations")).rows.map((r) => r.name));
-    const files = (await readdir("schema").catch(() => [])).filter((f) => f.endsWith(".sql")).sort();
+    const files = (await readdir(schemaDir).catch(() => [])).filter((f) => f.endsWith(".sql")).sort();
+    if (files.length === 0) {
+      throw new Error("schema do aprendizado não encontrado");
+    }
     for (const file of files.filter((f) => !done.has(f))) {
-      const migration = await readFile(`schema/${file}`, "utf8");
+      const migration = await readFile(path.join(schemaDir, file), "utf8");
       await db.transaction(async (tx) => {
         await tx.exec(migration);
         await tx.query("insert into schema_migrations (name) values ($1)", [file]);
