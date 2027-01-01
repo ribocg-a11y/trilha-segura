@@ -57,7 +57,19 @@ flowchart TD
 
 ## Persistência
 
-No GitHub Pages e no piloto, a memória vive no aparelho, em `localStorage` (`trilha-learning`). Quando o servidor local está no ar, o episódio também vai para `app/data/learning-events.json`. O schema MySQL já declara `learning_episodes`, `learning_memories` e `learning_gaps` para a evolução.
+A memória do aparelho continua em `localStorage` (`trilha-learning`). O serviço de aprendizado compartilhado recebe o retorno Sim / Ainda não, reforça só resposta cujo texto e fonte já estão no acervo, limita a taxa de escrita e o armazenamento, e devolve em `GET /api/learning/shared` o reforço sem o texto da pergunta, nem na forma normalizada. A busca de outra sessão lê esse estado antes de responder. O site do Pages é aberto, então o serviço não pede login do Grok Build.
+
+O GitHub Pages **não** executa esse serviço. O site publicado chama o processo Node em `https://trilha-learning.apps.grok.bot`. Sem esse processo, o aprendizado permanece só no aparelho.
+
+O serviço roda como processo Node:
+
+- junto do App: `cd app && pnpm dev` ou `pnpm start`
+- sozinho: `cd app && pnpm learning:service` (porta `8787`)
+- publicação: pasta `learning-service/`, sem pedir o banco Neon da plataforma. Se `DATABASE_URL` existir, o serviço usa esse Postgres. Sem banco externo, a memória publicada pode zerar quando o processo reinicia.
+
+O build do Pages lê `VITE_LEARNING_API`. Se a variável do repositório estiver vazia, o build usa `https://trilha-learning.apps.grok.bot`. O GitHub Pages não executa o processo Node.
+
+Os arquivos locais ficam em `app/data/learning-events.json` e `app/data/learning-shared.json`. O schema MySQL já declara `learning_episodes`, `learning_memories` e `learning_gaps` para a evolução. Este ciclo não treina modelo de IA e não integra SICLOPE, Rainbow ou Apollus.
 
 ## Arquivos
 
@@ -66,10 +78,13 @@ No GitHub Pages e no piloto, a memória vive no aparelho, em `localStorage` (`tr
 | `app/client/src/lib/ai-constitution.ts` | Princípios e crítica |
 | `app/client/src/lib/ai-runtime.ts` | Ciclo pergunta → resposta → memória |
 | `app/client/src/lib/learning-store.ts` | Episódios, memórias, reforços e lacunas |
+| `app/server/learning-store.ts` | Eventos e memória compartilhada no servidor |
+| `app/server/learning-service.ts` | Processo Node só do aprendizado |
 | `app/client/src/lib/trilha-search.ts` | Acervo primeiro, internet depois |
 | `app/client/src/pages/Home.tsx` e `Search.tsx` | Feedback que realmente ensina |
 | `app/client/src/pages/Admin.tsx` | Painel do aprendizado |
 | `app/scripts/eval-learning.ts` | Teste do ciclo Sim / Ainda não |
+| `app/scripts/eval-shared-learning.ts` | Teste do Sim de uma sessão para outra |
 
 ## Avaliação
 

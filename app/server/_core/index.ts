@@ -9,7 +9,7 @@ import { listLocationEvents, parseLocationEvent, saveLocationEvent } from "../lo
 import { ensureIdentityTables, parseDeviceToken, parseIdentityInput, readIdentityByDevice, registerIdentity } from "../identity-store";
 import { ensureComunicadoTable, listComunicados, readComunicadoCatalog, syncComunicadosFromCatalog } from "../comunicado-store";
 import { consultWeb } from "../web-consult";
-import { listLearningEvents, parseLearningEvent, saveLearningEvent } from "../learning-store";
+import { registerLearningRoutes } from "../learning-routes";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 
@@ -50,18 +50,7 @@ async function startServer() {
   app.get("/api/usage/locations", async (_req, res) => {
     res.json({ items: await listLocationEvents() });
   });
-  app.post("/api/learning/event", async (req, res) => {
-    const event = parseLearningEvent(req.body);
-    if (!event) {
-      res.status(400).json({ error: "Evento de aprendizado inválido." });
-      return;
-    }
-    await saveLearningEvent(event);
-    res.json({ ok: true });
-  });
-  app.get("/api/learning/snapshot", async (_req, res) => {
-    res.json({ items: await listLearningEvents() });
-  });
+  registerLearningRoutes(app);
   app.post("/api/identity/register", async (req, res) => {
     const input = parseIdentityInput(req.body);
     if (!input) {

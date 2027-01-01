@@ -319,7 +319,7 @@ export default function Home() {
     setFeedback(value);
     setSynced(false);
     if (value === "sim") {
-      confirmUseful(episodeId);
+      await confirmUseful(episodeId);
       toast.success("Obrigado. O App guardou esta resposta como útil para as próximas buscas.");
       setClarifiedAnswer(null);
       setSelectedAnswer(null);

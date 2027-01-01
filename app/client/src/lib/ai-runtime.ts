@@ -1,7 +1,7 @@
 import { answerFromHits, hitCoversQuery, isAsoValidityQuery, loadAcervoIndex, normalizeSearch, queryContentTerms, queryHasAnchor, searchPages, textCoversQuery, type AcervoHit, type AcervoPage } from "./acervo-search";
 import { critiqueAnswer } from "./ai-constitution";
 import type { BuiltAnswer } from "./clarify";
-import { applyFeedback, expandQuery, findMemory, newLearningId, recordEpisode, rejectedAnswers, sourceBoost } from "./learning-store";
+import { applyFeedback, expandQuery, findMemory, flushLearningSync, loadSharedLearning, newLearningId, recordEpisode, rejectedAnswers, sourceBoost } from "./learning-store";
 
 export type AIResult = {
   answer: BuiltAnswer | null;
@@ -121,12 +121,15 @@ export function runTrilhaAIFromPages(query: string, pages: AcervoPage[]): AIResu
 }
 
 export async function runTrilhaAI(query: string): Promise<AIResult> {
+  await loadSharedLearning();
   const index = await loadAcervoIndex().catch(() => ({ pages: [] as AcervoPage[] }));
   return runTrilhaAIFromPages(query, index.pages);
 }
 
 export async function retryAfterRejection(query: string, episodeId: string | null, rejectedAnswer: string) {
   if (episodeId) applyFeedback(episodeId, "nao");
+  await flushLearningSync();
+  await loadSharedLearning();
   const index = await loadAcervoIndex().catch(() => ({ pages: [] as AcervoPage[] }));
   const normalized = normalizeSearch(query);
   const hits = rerank(searchPages(index.pages, query), normalized);
@@ -138,6 +141,7 @@ export async function retryAfterRejection(query: string, episodeId: string | nul
   };
 }
 
-export function confirmUseful(episodeId: string | null) {
+export async function confirmUseful(episodeId: string | null) {
   if (episodeId) applyFeedback(episodeId, "sim");
+  await flushLearningSync();
 }

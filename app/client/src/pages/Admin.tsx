@@ -161,8 +161,8 @@ export default function Admin() {
           <p>{learning.episodes} episódio{learning.episodes === 1 ? "" : "s"} · {learning.useful} {learning.useful === 1 ? "memória útil" : "memórias úteis"} · {learning.feedbacks} retorno{learning.feedbacks === 1 ? "" : "s"}.</p>
           {learning.topMemories.length === 0 && <p>Ainda não há resposta marcada como útil neste dispositivo.</p>}
           {learning.topMemories.map((item) => (
-            <div key={`${item.normalized}-${item.answer}`} className="admin-gap">
-              <strong>{item.query}</strong>
+            <div key={`${item.normalized || item.match}-${item.answer}`} className="admin-gap">
+              <strong>{item.query || item.normalized || "Resposta reforçada"}</strong>
               <span>{item.answer}</span>
               <span>Recompensa {item.reward} · {item.source}</span>
             </div>
@@ -173,7 +173,7 @@ export default function Admin() {
           {learning.gaps.length === 0 && <p>Nenhuma resposta marcada como Ainda não neste dispositivo.</p>}
           {learning.gaps.slice(0, 8).map((item) => (
             <div key={item.id} className="admin-gap">
-              <strong>{item.query}</strong>
+              <strong>{item.query || "Ainda não"}</strong>
               <span>{item.reason}</span>
             </div>
           ))}
