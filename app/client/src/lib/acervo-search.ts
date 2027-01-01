@@ -158,6 +158,25 @@ function topicCodes(query: string) {
   return TOPIC_DOCS.filter((item) => item.keys.some((key) => normalized.includes(key))).flatMap((item) => item.codes);
 }
 
+function isAsoValidityQuery(query: string) {
+  const normalized = normalizeSearch(query);
+  return /\baso\b/.test(normalized) && /\b(vencid\w*|validade|validos?|atualizad\w*)\b/.test(normalized);
+}
+
+function pageMentionsAso(page: AcervoPage) {
+  const text = normalizeSearch(`${page.texto} ${page.titulo}`);
+  return hasWord(text, "aso") || text.includes("atestado de saude ocupacional");
+}
+
+function asoValidityPageCovers(page: AcervoPage) {
+  if (!pageMentionsAso(page)) return false;
+  const text = normalizeSearch(page.texto);
+  return /(atualizado|validos?|validade|forem trabalhar|aso atualizado)/.test(text);
+}
+
+const ASO_VALIDITY_ANSWER =
+  "ASO – Atestado de Saúde Ocupacional, para os empregados que forem trabalhar dentro das instalações da NEXA. Manter o ASO (Atestado de Saúde Ocupacional) atualizado e arquivado em local de fácil acesso para fins de fiscalização trabalhista.";
+
 const QUERY_FILLER = new Set([
   ...STOP,
   "pode",
@@ -226,6 +245,7 @@ export function hitCoversQuery(hit: AcervoPage, query: string) {
   if (topicCodes(query).includes(hit.codigo)) return true;
   const code = documentCode(query);
   if (code && sameCode(hit.codigo, code)) return true;
+  if (isAsoValidityQuery(query) && asoValidityPageCovers(hit)) return true;
   return textCoversQuery(`${hit.texto} ${hit.titulo} ${hit.codigo}`, query);
 }
 
@@ -362,6 +382,12 @@ export function searchPages(pages: AcervoPage[], query: string, limit = 12): Ace
     const dever = pages.find((item) => item.codigo === "PGU-VZ-HSM-SST-034-PT" && /fadiga ou sonol/i.test(item.texto));
     if (termo) injected.push(asHit(termo, query, 50));
     if (dever) injected.push(asHit(dever, query, 48));
+  }
+  if (isAsoValidityQuery(query)) {
+    const asoPages = pages.filter((page) => page.codigo === "PGU-VZ-HSM-SST-024-PT" && pageMentionsAso(page));
+    for (const page of asoPages) {
+      injected.push(asHit(page, query, page.pagina === 15 ? 72 : 64));
+    }
   }
   if (preferredCodes.includes("ANEXO-7") || (/\bepis?\b/.test(normalized) && /(altura|confinado|quente|solda|oxicorte|icamento|andaime|bloqueio|energia)/.test(normalized))) {
     const wanted = pages.filter((item) => preferredCodes.includes(item.codigo) || item.codigo === "ANEXO-7" || ((/quente|solda|oxicorte/.test(normalized)) && item.codigo === "PGU-VZ-HSM-SST-015-PT"));
@@ -682,6 +708,10 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
 
   if ((isConfinedTrainingQuestion(query) || packed === "nr33" || normalized === "nr 33") && hitsConfirmConfinedTraining(hits)) return CONFINED_TRAINING_ANSWER;
 
+  if (isAsoValidityQuery(query) && /ASO\s*[–—-]\s*Atestado de Sa[uú]de Ocupacional/i.test(source) && /Manter o ASO/i.test(source) && /atualizado/i.test(source)) {
+    return ASO_VALIDITY_ANSWER;
+  }
+
   if ((normalized.includes("treinamento") || packed === "nr35" || normalized === "nr 35") && (normalized.includes("altura") || packed.includes("nr35") || packed === "nr35" || normalized === "nr 35") && /NR\s*-?\s*35/i.test(source) && /08\s*horas|8\s*horas|\b8h\b/i.test(source)) {
     return "O treinamento obrigatório para trabalho em altura na Nexa é o da NR-35, com 08 horas.";
   }
@@ -794,6 +824,11 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
 }
 
 function sourceHit(answer: string, hits: AcervoHit[]) {
+  if (answer === ASO_VALIDITY_ANSWER) {
+    const official = hits.find((hit) => hit.codigo === "PGU-VZ-HSM-SST-024-PT" && hit.pagina === 15)
+      ?? hits.find((hit) => hit.codigo === "PGU-VZ-HSM-SST-024-PT" && pageMentionsAso(hit));
+    if (official) return official;
+  }
   const words = normalizeSearch(answer).split(" ").filter((word) => word.length >= 5).slice(0, 6);
   return hits.find((hit) => words.some((word) => normalizeSearch(hit.texto).includes(word))) ?? hits[0];
 }

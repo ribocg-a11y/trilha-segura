@@ -54,12 +54,17 @@ describe("busca do acervo", () => {
     expect(result.answer?.answer).toMatch(/grave e iminente risco/i);
   });
 
-  it("não devolve trecho fora do assunto para ASO vencido", () => {
+  it("responde ASO vencido com o trecho oficial do PGU-024", () => {
     const hits = searchPages(index.pages, "ASO vencido pode trabalhar?");
     const result = runTrilhaAIFromPages("ASO vencido pode trabalhar?", index.pages);
+    expect(hits.length).toBeGreaterThan(0);
     expect(hits.every((hit) => /\baso\b|atestado/i.test(`${hit.texto} ${hit.titulo}`))).toBe(true);
-    expect(result.answer).toBeNull();
-    expect(JSON.stringify(result)).not.toMatch(/aceiro|sondagem/i);
+    expect(result.answer?.answer).toMatch(/Atestado de Saúde Ocupacional/i);
+    expect(result.answer?.answer).toMatch(/forem trabalhar/i);
+    expect(result.answer?.answer).toMatch(/atualizado/i);
+    expect(result.answer?.source.title).toMatch(/PGU-VZ-HSM-SST-024-PT/);
+    expect(result.answer?.source.page).toMatch(/p\. 15/);
+    expect(result.answer?.answer).not.toMatch(/aceiro|sondagem/i);
   });
 
   it("ainda explica a sigla ASO quando a pergunta pede o significado", () => {
