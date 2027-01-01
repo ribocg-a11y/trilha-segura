@@ -12,7 +12,7 @@ export type LearningEpisode = {
 };
 
 export type LearningMemory = {
-  query: string;
+  query?: string;
   normalized: string;
   intent?: string;
   answer: string;
@@ -30,7 +30,7 @@ export type SourceBoost = {
 
 export type LearningGap = {
   id: string;
-  query: string;
+  query?: string;
   reason: string;
   createdAt: string;
 };

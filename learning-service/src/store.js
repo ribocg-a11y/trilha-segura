@@ -1,4 +1,5 @@
 import { sql } from "./db.js";
+import { LIMITS, publicShared, sourceInAcervo } from "./limits.js";
 
 const GENERIC_GAP = "A pessoa marcou Ainda não. A resposta anterior não resolveu a dúvida.";
 
@@ -45,6 +46,12 @@ export function parseLearningEvent(input) {
   };
 }
 
+function storedEvent(event) {
+  if (!event.episode) return event;
+  const { query: _query, ...episode } = event.episode;
+  return { ...event, episode };
+}
+
 function applyFeedbackToState(state, episode, value) {
   const delta = value === "sim" ? 2 : -3;
   const memory = state.memories.find((item) => item.normalized === episode.normalized && item.answer === episode.answer);
@@ -54,7 +61,6 @@ function applyFeedbackToState(state, episode, value) {
     memory.updatedAt = new Date().toISOString();
   } else {
     state.memories.unshift({
-      query: episode.query,
       normalized: episode.normalized,
       intent: episode.intent,
       answer: episode.answer,
@@ -75,15 +81,14 @@ function applyFeedbackToState(state, episode, value) {
   } else {
     state.gaps.unshift({
       id: newId(),
-      query: episode.query,
       reason: GENERIC_GAP,
       createdAt: new Date().toISOString(),
     });
   }
-  state.memories = state.memories.slice(0, 1200);
-  state.boosts = state.boosts.slice(0, 1500);
-  state.gaps = state.gaps.slice(0, 400);
-  state.aliases = state.aliases.slice(0, 400);
+  state.memories = state.memories.slice(0, LIMITS.memories);
+  state.boosts = state.boosts.slice(0, LIMITS.boosts);
+  state.gaps = state.gaps.slice(0, LIMITS.gaps);
+  state.aliases = state.aliases.slice(0, LIMITS.aliases);
 }
 
 async function readShared() {
@@ -93,8 +98,26 @@ async function readShared() {
   return emptyShared();
 }
 
+async function pruneEvents() {
+  await sql(
+    "delete from learning_events where id < coalesce((select id from learning_events order by id desc offset $1 limit 1), 0)",
+    [LIMITS.events],
+  );
+}
+
 export async function saveLearningEvent(event) {
-  await sql("insert into learning_events (payload) values ($1::jsonb)", [JSON.stringify(event)]);
+  if (event.kind === "feedback") {
+    const source = event.episode?.source ?? "";
+    if (!sourceInAcervo(source)) {
+      const error = new Error("Reforço recusado: a fonte não está no acervo.");
+      error.status = 400;
+      throw error;
+    }
+  }
+  if (event.kind === "episode" && event.episode && !sourceInAcervo(event.episode.source)) {
+    return event;
+  }
+  await sql("insert into learning_events (payload) values ($1::jsonb)", [JSON.stringify(storedEvent(event))]);
   const shared = await readShared();
   if (event.kind === "feedback" && event.value) {
     let episode = event.episode;
@@ -105,12 +128,18 @@ export async function saveLearningEvent(event) {
       );
       episode = rows[0]?.payload?.episode;
     }
-    if (episode) applyFeedbackToState(shared, episode, event.value);
+    if (!episode || !sourceInAcervo(episode.source)) {
+      const error = new Error("Reforço recusado: a fonte não está no acervo.");
+      error.status = 400;
+      throw error;
+    }
+    applyFeedbackToState(shared, episode, event.value);
   }
   await sql(
     "insert into learning_shared (id, state, updated_at) values (1, $1::jsonb, now()) on conflict (id) do update set state = excluded.state, updated_at = now()",
     [JSON.stringify(shared)],
   );
+  await pruneEvents();
   return event;
 }
 
@@ -119,15 +148,13 @@ export async function readSharedLearning() {
 }
 
 export function summarizeShared(state) {
-  const useful = state.memories.filter((item) => item.reward > 0).length;
-  const feedbacks = state.memories.reduce((total, item) => total + item.uses, 0);
+  const visible = publicShared(state);
+  const useful = visible.memories.filter((item) => item.reward > 0).length;
+  const feedbacks = visible.memories.reduce((total, item) => total + item.uses, 0);
   return {
-    memories: state.memories,
-    boosts: state.boosts,
-    gaps: state.gaps,
-    aliases: state.aliases,
+    ...visible,
     useful,
     feedbacks,
-    rejected: state.memories.filter((item) => item.reward < 0).length,
+    rejected: visible.memories.filter((item) => item.reward < 0).length,
   };
 }

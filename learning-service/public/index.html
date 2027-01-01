@@ -13,17 +13,17 @@
   <body>
     <main>
       <h1>Aprendizado compartilhado</h1>
-      <p>Este processo recebe Sim e Ainda não e devolve a memória para a busca. O GitHub Pages não executa este serviço.</p>
+      <p>Este processo recebe Sim e Ainda não e devolve o reforço de respostas cuja fonte já está no acervo. O texto das perguntas não volta neste estado. O GitHub Pages não executa este serviço.</p>
       <p>Estado: <code id="status">lendo…</code></p>
-      <pre id="shared"></pre>
+      <p>Memórias úteis: <code id="useful">—</code></p>
     </main>
     <script>
       Promise.all([
         fetch("/api/health").then((response) => response.json()),
         fetch("/api/learning/shared").then((response) => response.json()),
       ]).then(([health, shared]) => {
-        document.getElementById("status").textContent = health.status + " · memórias úteis " + shared.useful;
-        document.getElementById("shared").textContent = JSON.stringify(shared, null, 2);
+        document.getElementById("status").textContent = health.status;
+        document.getElementById("useful").textContent = String(shared.useful ?? 0);
       }).catch(() => {
         document.getElementById("status").textContent = "serviço indisponível";
       });

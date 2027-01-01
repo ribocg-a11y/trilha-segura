@@ -52,4 +52,20 @@ describe("shared learning store", () => {
     expect(shared.gaps).toHaveLength(1);
     expect(shared.memories[0]?.reward).toBe(-3);
   });
+
+  it("does not return the raw question text", async () => {
+    await saveLearningEvent({ kind: "feedback", episodeId: episode.id, value: "sim", episode });
+    const shared = summarizeShared(await readSharedLearning());
+    expect(shared.memories[0]).not.toHaveProperty("query");
+    expect(JSON.stringify(shared)).not.toContain(episode.query);
+  });
+
+  it("refuses reinforcement whose source is not in the acervo", async () => {
+    await expect(saveLearningEvent({
+      kind: "feedback",
+      episodeId: "ep-x",
+      value: "sim",
+      episode: { ...episode, id: "ep-x", source: "fonte inventada" },
+    })).rejects.toThrow(/acervo/);
+  });
 });

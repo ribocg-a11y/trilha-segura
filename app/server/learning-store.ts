@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import { sourceInAcervo } from "./acervo-source";
 
 export type LearningEpisode = {
   id: string;
@@ -13,7 +14,7 @@ export type LearningEpisode = {
 };
 
 export type LearningMemory = {
-  query: string;
+  query?: string;
   normalized: string;
   intent?: string;
   answer: string;
@@ -31,7 +32,7 @@ export type SourceBoost = {
 
 export type LearningGap = {
   id: string;
-  query: string;
+  query?: string;
   reason: string;
   createdAt: string;
 };
@@ -51,6 +52,7 @@ export type LearningEvent = {
 };
 
 const GENERIC_GAP = "A pessoa marcou Ainda não. A resposta anterior não resolveu a dúvida.";
+const LIMITS = { memories: 200, boosts: 300, gaps: 80, aliases: 80, events: 2000 };
 
 function dataDir() {
   return process.env.LEARNING_DATA_DIR || path.resolve(process.cwd(), "data");
@@ -101,12 +103,12 @@ function asEpisode(input: unknown): LearningEpisode | null {
     ? value.normalized
     : value.query.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   return {
-    id: value.id,
-    query: value.query,
-    normalized,
-    intent: typeof value.intent === "string" ? value.intent : "tema",
-    answer: value.answer,
-    source: typeof value.source === "string" ? value.source : "",
+    id: value.id.slice(0, 80),
+    query: value.query.slice(0, 500),
+    normalized: normalized.slice(0, 255),
+    intent: typeof value.intent === "string" ? value.intent.slice(0, 64) : "tema",
+    answer: value.answer.slice(0, 2000),
+    source: typeof value.source === "string" ? value.source.slice(0, 255) : "",
     critiqueOk: Boolean(value.critiqueOk),
     createdAt: typeof value.createdAt === "string" ? value.createdAt : new Date().toISOString(),
   };
@@ -124,10 +126,16 @@ export function parseLearningEvent(input: unknown): LearningEvent | null {
   }
   return {
     kind: value.kind,
-    episodeId: typeof value.episodeId === "string" ? value.episodeId : episode?.id,
+    episodeId: typeof value.episodeId === "string" ? value.episodeId.slice(0, 80) : episode?.id,
     value: value.value === "sim" || value.value === "nao" ? value.value : undefined,
     episode: episode ?? undefined,
   };
+}
+
+function storedEvent(event: LearningEvent): LearningEvent {
+  if (!event.episode) return event;
+  const { query: _query, ...episode } = event.episode;
+  return { ...event, episode: { ...episode, query: "" } };
 }
 
 function applyFeedbackToState(state: SharedLearningState, episode: LearningEpisode, value: "sim" | "nao") {
@@ -139,7 +147,6 @@ function applyFeedbackToState(state: SharedLearningState, episode: LearningEpiso
     memory.updatedAt = new Date().toISOString();
   } else {
     state.memories.unshift({
-      query: episode.query,
       normalized: episode.normalized,
       intent: episode.intent,
       answer: episode.answer,
@@ -160,15 +167,14 @@ function applyFeedbackToState(state: SharedLearningState, episode: LearningEpiso
   } else {
     state.gaps.unshift({
       id: newId(),
-      query: episode.query,
       reason: GENERIC_GAP,
       createdAt: new Date().toISOString(),
     });
   }
-  state.memories = state.memories.slice(0, 1200);
-  state.boosts = state.boosts.slice(0, 1500);
-  state.gaps = state.gaps.slice(0, 400);
-  state.aliases = state.aliases.slice(0, 400);
+  state.memories = state.memories.slice(0, LIMITS.memories);
+  state.boosts = state.boosts.slice(0, LIMITS.boosts);
+  state.gaps = state.gaps.slice(0, LIMITS.gaps);
+  state.aliases = state.aliases.slice(0, LIMITS.aliases);
 }
 
 function rebuildShared(events: LearningEvent[]): SharedLearningState {
@@ -178,7 +184,7 @@ function rebuildShared(events: LearningEvent[]): SharedLearningState {
     if (event.episode) episodes.set(event.episode.id, event.episode);
     if (event.kind !== "feedback" || !event.value) continue;
     const episode = event.episode ?? (event.episodeId ? episodes.get(event.episodeId) : undefined);
-    if (!episode) continue;
+    if (!episode || !sourceInAcervo(episode.source)) continue;
     applyFeedbackToState(state, episode, event.value);
   }
   return state;
@@ -198,11 +204,27 @@ async function readShared(): Promise<SharedLearningState> {
 
 export async function saveLearningEvent(event: LearningEvent) {
   return enqueue(async () => {
-    const events = [event, ...(await readEvents())].slice(0, 5000);
+    if (event.kind === "feedback") {
+      const source = event.episode?.source ?? "";
+      if (!sourceInAcervo(source)) {
+        const error = new Error("Reforço recusado: a fonte não está no acervo.") as Error & { status: number };
+        error.status = 400;
+        throw error;
+      }
+    }
+    if (event.kind === "episode" && event.episode && !sourceInAcervo(event.episode.source)) {
+      return event;
+    }
+    const events = [storedEvent(event), ...(await readEvents())].slice(0, LIMITS.events);
     const shared = await readShared();
     if (event.kind === "feedback" && event.value) {
       const episode = event.episode ?? (event.episodeId ? events.find((item) => item.episode?.id === event.episodeId)?.episode : undefined);
-      if (episode) applyFeedbackToState(shared, episode, event.value);
+      if (!episode || !sourceInAcervo(episode.source)) {
+        const error = new Error("Reforço recusado: a fonte não está no acervo.") as Error & { status: number };
+        error.status = 400;
+        throw error;
+      }
+      applyFeedbackToState(shared, episode, event.value);
     }
     await writeJson(eventsFile(), events);
     await writeJson(sharedFile(), shared);
@@ -211,7 +233,7 @@ export async function saveLearningEvent(event: LearningEvent) {
 }
 
 export async function listLearningEvents() {
-  return readEvents();
+  return (await readEvents()).map((event) => storedEvent(event));
 }
 
 export async function readSharedLearning(): Promise<SharedLearningState> {
@@ -219,15 +241,17 @@ export async function readSharedLearning(): Promise<SharedLearningState> {
 }
 
 export function summarizeShared(state: SharedLearningState) {
-  const useful = state.memories.filter((item) => item.reward > 0).length;
-  const feedbacks = state.memories.reduce((total, item) => total + item.uses, 0);
+  const memories = state.memories.map(({ query: _query, ...item }) => item);
+  const gaps = state.gaps.map(({ query: _query, ...item }) => item);
+  const useful = memories.filter((item) => item.reward > 0).length;
+  const feedbacks = memories.reduce((total, item) => total + item.uses, 0);
   return {
-    memories: state.memories,
+    memories,
     boosts: state.boosts,
-    gaps: state.gaps,
+    gaps,
     aliases: state.aliases,
     useful,
     feedbacks,
-    rejected: state.memories.filter((item) => item.reward < 0).length,
+    rejected: memories.filter((item) => item.reward < 0).length,
   };
 }

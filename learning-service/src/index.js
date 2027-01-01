@@ -1,6 +1,7 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { allowWrite } from "./limits.js";
 import { parseLearningEvent, readSharedLearning, saveLearningEvent, summarizeShared } from "./store.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -13,6 +14,7 @@ const allowedOrigins = new Set([
 ]);
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(root, "public")));
 
@@ -41,13 +43,24 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.post("/api/learning/event", async (req, res) => {
+  if (!allowWrite(req.ip)) {
+    res.status(429).json({ error: "Muitos envios. Tente de novo em alguns minutos." });
+    return;
+  }
   const event = parseLearningEvent(req.body);
   if (!event) {
     res.status(400).json({ error: "Evento de aprendizado inválido." });
     return;
   }
-  await saveLearningEvent(event);
-  res.json({ ok: true });
+  try {
+    await saveLearningEvent(event);
+    res.json({ ok: true });
+  } catch (error) {
+    const status = error && typeof error === "object" && "status" in error ? Number(error.status) : 500;
+    res.status(status === 400 ? 400 : 500).json({
+      error: status === 400 ? error.message : "Não foi possível gravar o aprendizado.",
+    });
+  }
 });
 
 app.get("/api/learning/shared", async (_req, res) => {

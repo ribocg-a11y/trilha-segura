@@ -57,7 +57,7 @@ flowchart TD
 
 ## Persistência
 
-A memória do aparelho continua em `localStorage` (`trilha-learning`). O serviço de aprendizado compartilhado recebe o episódio e o retorno Sim / Ainda não, agrega memórias, reforços e lacunas, e devolve esse estado em `GET /api/learning/shared`. A busca de outra sessão lê esse estado antes de responder.
+A memória do aparelho continua em `localStorage` (`trilha-learning`). O serviço de aprendizado compartilhado recebe o retorno Sim / Ainda não, reforça só resposta cuja fonte já está no acervo, limita a taxa de escrita e o armazenamento, e devolve em `GET /api/learning/shared` o reforço sem o texto cru das perguntas. A busca de outra sessão lê esse estado antes de responder. O site do Pages é aberto, então o serviço não pede login do Grok Build.
 
 O GitHub Pages **não** executa esse serviço. No site publicado, `POST /api/learning/event` e `GET /api/learning/shared` respondem 404, e o aprendizado permanece só no aparelho.
 
@@ -65,7 +65,7 @@ O serviço roda como processo Node:
 
 - junto do App: `cd app && pnpm dev` ou `pnpm start`
 - sozinho: `cd app && pnpm learning:service` (porta `8787`)
-- publicação: pasta `learning-service/`, com Postgres quando `DATABASE_URL` existe
+- publicação: pasta `learning-service/`, com Postgres quando a plataforma consegue criar o banco.
 
 O build do Pages lê `VITE_LEARNING_API`. Sem esse URL no build publicado, o site continua aprendendo só no aparelho. O GitHub Pages não executa o processo Node.
 
