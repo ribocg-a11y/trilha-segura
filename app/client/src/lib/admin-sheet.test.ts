@@ -3,6 +3,7 @@ import { adminTotals, isValidEmail } from "./admin-sheet";
 import { blockedAccessMessage } from "./identity";
 import { suggestionTerms } from "./search-suggest";
 import { publishedDocumentPath } from "./acervo-catalog";
+import { moreNav } from "./app-nav";
 
 describe("gestão e correções", () => {
   it("aceita e-mail válido e recusa texto solto", () => {
@@ -41,6 +42,11 @@ describe("gestão e correções", () => {
       blocked: 1,
       admins: 1,
     });
+  });
+
+  it("deixa Administração como último item do menu", () => {
+    const items = moreNav.flatMap((group) => group.items);
+    expect(items.at(-1)).toMatchObject({ href: "/admin", label: "Administração" });
   });
 
   it("mostra que o acesso foi bloqueado", () => {
