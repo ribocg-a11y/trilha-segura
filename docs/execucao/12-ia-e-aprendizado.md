@@ -65,7 +65,7 @@ O serviço roda como processo Node:
 
 - junto do App: `cd app && pnpm dev` ou `pnpm start`
 - sozinho: `cd app && pnpm learning:service` (porta `8787`)
-- publicação: pasta `learning-service/`, com Postgres quando a plataforma consegue criar o banco.
+- publicação: pasta `learning-service/`, sem pedir o banco Neon da plataforma. Se `DATABASE_URL` existir, o serviço usa esse Postgres. Sem banco externo, a memória publicada pode zerar quando o processo reinicia.
 
 O build do Pages lê `VITE_LEARNING_API`. Sem esse URL no build publicado, o site continua aprendendo só no aparelho. O GitHub Pages não executa o processo Node.
 

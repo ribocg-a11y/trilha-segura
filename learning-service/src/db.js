@@ -11,10 +11,6 @@ export async function sql(text, params = []) {
     cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
     return (await cache.dbPool.query(text, params)).rows;
   }
-  const building = process.env.npm_lifecycle_event === "build";
-  if (published && !building) {
-    throw new Error("DATABASE_URL is not set: declare the database in cursor-app.json and publish again");
-  }
   cache.dbLocal ??= startLocal().catch((error) => {
     cache.dbLocal = undefined;
     throw error;
@@ -23,13 +19,14 @@ export async function sql(text, params = []) {
 }
 
 async function startLocal() {
-  const db = new PGlite(process.env.NODE_ENV === "production" ? undefined : ".pglite");
+  const persist = !published && process.env.NODE_ENV !== "production";
+  const db = new PGlite(persist ? ".pglite" : undefined);
   try {
     await db.exec("create table if not exists schema_migrations (name text primary key)");
     const done = new Set((await db.query("select name from schema_migrations")).rows.map((r) => r.name));
-    const files = (await readdir("migrations").catch(() => [])).filter((f) => f.endsWith(".sql")).sort();
+    const files = (await readdir("schema").catch(() => [])).filter((f) => f.endsWith(".sql")).sort();
     for (const file of files.filter((f) => !done.has(f))) {
-      const migration = await readFile(`migrations/${file}`, "utf8");
+      const migration = await readFile(`schema/${file}`, "utf8");
       await db.transaction(async (tx) => {
         await tx.exec(migration);
         await tx.query("insert into schema_migrations (name) values ($1)", [file]);
