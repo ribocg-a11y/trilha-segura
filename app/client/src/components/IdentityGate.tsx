@@ -9,6 +9,11 @@ import {
   type PilotIdentity,
 } from "@/lib/identity";
 
+function isAdminPath() {
+  const path = window.location.pathname.replace(/\/$/, "");
+  return path.endsWith("/admin") || path.endsWith("/editor");
+}
+
 export default function IdentityGate({ children }: { children: ReactNode }) {
   const stored = readIdentity();
   const [identity, setIdentity] = useState<PilotIdentity | null>(hasCompleteIdentity(stored) ? stored : null);
@@ -27,6 +32,11 @@ export default function IdentityGate({ children }: { children: ReactNode }) {
       if (value?.registration) setRegistration(value.registration);
       if (value?.company) setCompany(value.company);
       setIdentity(hasCompleteIdentity(value) ? value : null);
+      setReady(true);
+    }).catch((cause) => {
+      if (!active) return;
+      setIdentity(null);
+      setError(cause instanceof Error ? cause.message : "Acesso bloqueado.");
       setReady(true);
     });
     const sync = () => {
@@ -58,6 +68,8 @@ export default function IdentityGate({ children }: { children: ReactNode }) {
       setSaving(false);
     }
   }
+
+  if (typeof window !== "undefined" && isAdminPath()) return <>{children}</>;
 
   if (!ready) {
     return <div className="identity-gate"><p>Abrindo a Trilha Segura…</p></div>;

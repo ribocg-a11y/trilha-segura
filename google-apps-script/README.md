@@ -11,3 +11,5 @@ A busca publicada lê `app/client/public/learning-sheet.json`. O campo `webAppUr
 - `GET ?action=shared` lê a planilha.
 - `POST` com `{ "value": "sim", "match", "answer", "source" }` grava o Sim.
 - Resposta ou fonte fora do acervo publicado é recusada.
+
+A gestão do ADM usa outra planilha e outro script, em `google-apps-script/admin/`.

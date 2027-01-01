@@ -15,7 +15,7 @@ export default function Profile() {
         <div>
           <span className="status-tag warning">IDENTIFICAÇÃO</span>
           <h3>{initials} · {identity?.name}</h3>
-          <p>Matrícula {identity?.registration}. Empresa {identity?.company}. Contrato, papel e unidade oficiais entram depois da validação com a Nexa.</p>
+          <p>Matrícula {identity?.registration}. {identity?.company}. Contrato, papel e unidade oficiais entram depois da validação com a Nexa.</p>
           <small>Este cartão não autoriza acesso nem atividade. A matrícula ainda não é conferida com o cadastro oficial.</small>
         </div>
       </div>

@@ -10,6 +10,7 @@ export type CatalogItem = {
   papel: string;
   escopo: string;
   notas: string;
+  arquivo?: string;
 };
 
 type CatalogIndex = { itens: CatalogItem[] };
@@ -37,6 +38,8 @@ export const publishedDocumentFiles: Record<string, string> = {
   "PG-SUS-SUS-006-PT": "/sources/pg-sus-sus-006-pt.pdf",
   "GUIA-BOLSO-SSMA": "/sources/guia-de-bolso-ssma.pdf",
   "DD-VZ-HSM-SST-133-PT": "/sources/apr-exemplo-a.jpg",
+  "ANEXO-2": "/sources/anexo-2.pdf",
+  "BI-FADIGA": "/sources/bi-fadiga.pptx",
 };
 
 export function publishedDocumentPath(code: string) {
@@ -53,7 +56,7 @@ export function catalogToDocument(item: CatalogItem): OfficialDocument {
     purpose: item.papel,
     howToUse: "Consulte o documento oficial da Nexa. A leitura no App não aprova a atividade.",
     aliases: [item.codigo, item.titulo],
-    path: publishedDocumentPath(item.codigo),
+    path: item.arquivo || publishedDocumentPath(item.id) || publishedDocumentPath(item.codigo),
   };
 }
 

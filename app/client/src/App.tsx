@@ -36,6 +36,7 @@ import Routines from "./pages/Routines";
 import Profile from "./pages/Profile";
 import Editor from "./pages/Editor";
 import Admin from "./pages/Admin";
+import AdminGate from "./components/AdminGate";
 
 function NavTracker() {
   const [location] = useLocation();
@@ -76,8 +77,8 @@ function AppRouter() {
       <Route path={"/historico"} component={History} />
       <Route path={"/minhas-rotinas"} component={Routines} />
       <Route path={"/perfil"} component={Profile} />
-      <Route path={"/editor"} component={Editor} />
-      <Route path={"/admin"} component={Admin} />
+      <Route path={"/editor"}>{() => <AdminGate><Editor /></AdminGate>}</Route>
+      <Route path={"/admin"}>{() => <AdminGate><Admin /></AdminGate>}</Route>
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

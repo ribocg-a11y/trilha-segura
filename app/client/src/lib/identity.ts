@@ -1,4 +1,5 @@
 import { assetUrl } from "@/lib/asset-url";
+import { checkBlockedAccess, recordManagementAccess } from "@/lib/admin-sheet";
 
 const IDENTITY_KEY = "trilha-identity";
 const DEVICE_KEY = "trilha-device-id";
@@ -35,6 +36,11 @@ export function saveIdentity(identity: PilotIdentity) {
   window.dispatchEvent(new Event("trilha-identity"));
 }
 
+export function clearIdentity() {
+  localStorage.removeItem(IDENTITY_KEY);
+  window.dispatchEvent(new Event("trilha-identity"));
+}
+
 export function deviceToken() {
   const current = localStorage.getItem(DEVICE_KEY);
   if (current) return current;
@@ -57,6 +63,12 @@ export function normalizeCompany(value: string) {
 
 export function hasCompleteIdentity(identity: PilotIdentity | null): identity is PilotIdentity {
   return Boolean(identity?.name && identity?.registration && identity?.company);
+}
+
+export function blockedAccessMessage(reason?: string) {
+  const extra = String(reason || "").trim();
+  if (!extra || /^acesso bloqueado\.?$/i.test(extra)) return "Acesso bloqueado.";
+  return `Acesso bloqueado. ${extra}`;
 }
 
 export function validateIdentity(name: string, registration: string, company: string) {
@@ -84,6 +96,13 @@ async function postIdentity(path: string, body: unknown) {
 
 export async function restoreIdentity(): Promise<PilotIdentity | null> {
   const local = readIdentity();
+  if (hasCompleteIdentity(local)) {
+    const block = await checkBlockedAccess(local.name, local.registration);
+    if (block.blocked) {
+      clearIdentity();
+      throw new Error(blockedAccessMessage(block.reason));
+    }
+  }
   try {
     const result = await postIdentity("/api/identity/session", { deviceToken: deviceToken() });
     if (result.ok && result.payload.identity) {
@@ -99,7 +118,8 @@ export async function restoreIdentity(): Promise<PilotIdentity | null> {
       const synced = await registerIdentity(local.name, local.registration, local.company);
       return synced;
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && /bloqueado/i.test(error.message)) throw error;
     // Sem servidor, o aparelho continua reconhecendo quem já se identificou.
   }
   return local;
@@ -110,6 +130,13 @@ export async function registerIdentity(name: string, registration: string, compa
   const cleanRegistration = normalizeRegistration(registration);
   const cleanCompany = normalizeCompany(company);
   const local: PilotIdentity = { name: cleanName, registration: cleanRegistration, company: cleanCompany, pendingSync: true };
+  const block = await checkBlockedAccess(cleanName, cleanRegistration);
+  if (block.blocked) throw new Error(blockedAccessMessage(block.reason));
+  try {
+    await recordManagementAccess(cleanName, cleanRegistration, cleanCompany);
+  } catch (error) {
+    if (error instanceof Error && /bloqueado/i.test(error.message)) throw error;
+  }
   try {
     const result = await postIdentity("/api/identity/register", {
       name: cleanName,

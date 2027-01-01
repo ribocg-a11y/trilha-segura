@@ -137,4 +137,16 @@ describe("busca do acervo", () => {
     const aprAgain = runTrilhaAIFromPages("em outras palavras, Quando a contratada usa APR?", index.pages);
     expect(aprAgain.answer?.answer).toMatch(/APR|Análise Preliminar/i);
   });
+
+  it("indexa o Anexo 2 com o código oficial", () => {
+    expect(index.pages.some((page) => page.codigo === "ANEXO-2")).toBe(true);
+    expect(index.pages.some((page) => page.codigo === "requisitos de qualificação")).toBe(false);
+  });
+
+  it("encontra BI de fadiga, comunicados, foto da APR e planilha de Vazante", () => {
+    expect(runTrilhaAIFromPages("BI de fadiga", index.pages).answer?.source.title).toMatch(/BI-FADIGA/i);
+    expect(runTrilhaAIFromPages("comunicado pílula informe", index.pages).answer?.source.title).toMatch(/COMUNICADO-PILULA/i);
+    expect(runTrilhaAIFromPages("foto da APR", index.pages).answer?.source.title).toMatch(/DD-VZ-HSM-SST-133-PT/i);
+    expect(runTrilhaAIFromPages("planilha de Vazante", index.pages).answer?.source.title).toMatch(/DD-VZ-HSM-SST-017-PT/i);
+  });
 });

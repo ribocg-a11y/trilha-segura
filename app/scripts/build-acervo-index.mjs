@@ -12,20 +12,32 @@ const acervoRoot = path.join(repoRoot, "acervo", "originais");
 const catalog = JSON.parse(fs.readFileSync(path.join(repoRoot, "acervo", "catalogo.json"), "utf8"));
 const output = path.join(appRoot, "client", "public", "acervo-index.json");
 const catalogOutput = path.join(appRoot, "client", "public", "acervo-catalog.json");
+const publishedMapPath = path.join(appRoot, "client", "public", "published-sources.json");
+const publishedMap = fs.existsSync(publishedMapPath)
+  ? JSON.parse(fs.readFileSync(publishedMapPath, "utf8"))
+  : { byId: {}, byCode: {} };
 
-const skip = [/MC-SUS-SSO-007/i, /do-prototipo/i, /prototipo/i, /comunicados[\\/]/i];
+const skip = [/MC-SUS-SSO-007/i, /do-prototipo/i, /prototipo/i];
+
+function fold(value) {
+  return String(value || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
 
 function walk(dir) {
+  if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return walk(full);
-    return entry.name.toLowerCase().endsWith(".pdf") ? [full] : [];
+    return [full];
   });
 }
 
 function catalogFor(file) {
   const relative = path.relative(path.join(repoRoot, "acervo"), file).replaceAll("\\", "/");
-  return catalog.itens.find((item) => item.caminho === relative) ?? null;
+  const exact = catalog.itens.find((item) => item.caminho === relative);
+  if (exact) return exact;
+  const wanted = fold(path.basename(file));
+  return catalog.itens.find((item) => fold(path.basename(item.caminho)) === wanted) ?? null;
 }
 
 async function pagesOf(file) {
@@ -41,25 +53,56 @@ async function pagesOf(file) {
   return pages;
 }
 
+function metadataText(meta, file) {
+  return [meta?.codigo, meta?.titulo, meta?.papel, meta?.notas, path.basename(file)]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 const pages = [];
 for (const file of walk(acervoRoot)) {
   if (skip.some((pattern) => pattern.test(file))) continue;
   const meta = catalogFor(file);
-  const pagesText = await pagesOf(file);
-  pagesText.forEach((texto, index) => {
-    if (!texto) return;
-    pages.push({
-      id: `${path.basename(file)}#${index + 1}`,
-      codigo: meta?.codigo ?? path.basename(file, ".pdf"),
-      titulo: meta?.titulo ?? path.basename(file, ".pdf"),
-      revisao: meta?.revisao && meta.revisao !== "a confirmar" ? meta.revisao : "Padrão Nexa",
-      arquivo: path.basename(file),
-      pagina: index + 1,
-      autoridade: "oficial",
-      texto,
+  if (meta && (meta.status !== "published" || meta.escopo === "restrito" || /prototipo/i.test(meta.id))) continue;
+  const ext = path.extname(file).toLowerCase();
+  const codigo = meta?.codigo ?? path.basename(file, ext);
+  const titulo = meta?.titulo ?? path.basename(file, ext);
+  const revisao = meta?.revisao && meta.revisao !== "a confirmar" ? meta.revisao : "Padrão Nexa";
+  if (ext === ".pdf") {
+    const pagesText = await pagesOf(file);
+    pagesText.forEach((texto, index) => {
+      const enriched = `${metadataText(meta, file)} ${texto}`.replace(/\s+/g, " ").trim();
+      if (!enriched) return;
+      pages.push({
+        id: `${path.basename(file)}#${index + 1}`,
+        codigo,
+        titulo,
+        revisao,
+        arquivo: path.basename(file),
+        pagina: index + 1,
+        autoridade: "oficial",
+        texto: enriched,
+      });
     });
+    console.log(`${path.basename(file)}: ${pagesText.length} páginas`);
+    continue;
+  }
+  if (![".jpg", ".jpeg", ".png", ".pptx", ".xlsx", ".xlsm"].includes(ext)) continue;
+  const texto = metadataText(meta, file);
+  if (!texto) continue;
+  pages.push({
+    id: `${path.basename(file)}#1`,
+    codigo,
+    titulo,
+    revisao,
+    arquivo: path.basename(file),
+    pagina: 1,
+    autoridade: "oficial",
+    texto,
   });
-  console.log(`${path.basename(file)}: ${pagesText.length} páginas`);
+  console.log(`${path.basename(file)}: metadados indexados`);
 }
 
 fs.writeFileSync(output, JSON.stringify({ generatedAt: new Date().toISOString(), pages }));
@@ -74,6 +117,7 @@ const publishedCatalog = catalog.itens
     papel: item.papel,
     escopo: item.escopo,
     notas: item.notas ?? "",
+    arquivo: publishedMap.byId[item.id] || publishedMap.byCode[item.codigo] || "",
   }));
 fs.writeFileSync(catalogOutput, JSON.stringify({ generatedAt: new Date().toISOString(), itens: publishedCatalog }));
 console.log(`Índice com ${pages.length} páginas em ${output}`);

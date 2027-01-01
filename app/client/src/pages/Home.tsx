@@ -42,12 +42,14 @@ import NexaIconTile from "@/components/NexaIconTile";
 import NexaWordmark from "@/components/NexaWordmark";
 import { assetUrl } from "@/lib/asset-url";
 import { useIdentity } from "@/hooks/useIdentity";
+import { recordManagementSearch } from "@/lib/admin-sheet";
 import { useComunicados } from "@/hooks/useComunicados";
 import { formatComunicadoDate, latestComunicados } from "@/lib/comunicados";
 import { emergencyActions } from "@/lib/emergency-data";
 import { glossaryEntries, type GlossaryEntry } from "@/lib/glossary-data";
 import { loadAcervoCatalog } from "@/lib/acervo-catalog";
 import { loadAcervoIndex } from "@/lib/acervo-search";
+import { suggestionTerms } from "@/lib/search-suggest";
 
 type SourceStatus = "recebida" | "piloto" | "pendente";
 type Panel = "deadlines" | "documents" | "glossary" | null;
@@ -174,7 +176,7 @@ function sourceStatusLabel(status: SourceStatus) {
 
 export default function Home() {
   const [, navigate] = useLocation();
-  const { initials } = useIdentity();
+  const { initials, identity } = useIdentity();
   const { items: comunicados, unread } = useComunicados();
   const latestAvisos = latestComunicados(comunicados, 2);
   const [query, setQuery] = useState("");
@@ -188,7 +190,7 @@ export default function Home() {
   const [selectedGlossary, setSelectedGlossary] = useState<GlossaryEntry | null>(null);
   const [feedback, setFeedback] = useState<string | null>(() => storageRead("trilha-feedback", null));
   const [episodeId, setEpisodeId] = useState<string | null>(null);
-  const [offline, setOffline] = useState(false);
+  const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && navigator.onLine === false);
   const [synced, setSynced] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
   const [reminderSaved, setReminderSaved] = useState(() => storageRead("trilha-reminder-report", false));
@@ -214,17 +216,28 @@ export default function Home() {
     document.getElementById("busca-resposta")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [searching, clarifiedAnswer, selectedAnswer, dialogueStep]);
 
+  useEffect(() => {
+    const syncConnection = () => setOffline(navigator.onLine === false);
+    window.addEventListener("online", syncConnection);
+    window.addEventListener("offline", syncConnection);
+    return () => {
+      window.removeEventListener("online", syncConnection);
+      window.removeEventListener("offline", syncConnection);
+    };
+  }, []);
+
   const filtered = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return [];
-    const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+    const terms = suggestionTerms(normalizedQuery);
+    if (terms.length === 0) return [];
     return searchAnswers
       .map((item) => {
         const haystack = [item.key, item.label, item.answer, ...item.aliases].join(" ").toLowerCase();
         const score = terms.reduce((total, term) => total + (haystack.includes(term) ? 1 : 0), 0);
         return { item, score };
       })
-      .filter(({ score }) => score > 0)
+      .filter(({ score }) => score === terms.length)
       .sort((a, b) => b.score - a.score)
       .map(({ item }) => item);
   }, [query]);
@@ -248,6 +261,7 @@ export default function Home() {
     setNotFound(false);
     setAnswerAccepted(false);
     recordUsage("busca", text);
+    void recordManagementSearch(text, identity?.company ?? "");
     const found = await searchTrilha(text);
     setSearching(false);
     if (found.answer) {
@@ -426,7 +440,6 @@ export default function Home() {
   }
 
   function simulateSync() {
-    setOffline(false);
     setSynced(true);
     toast.success("Sincronização concluída", { description: "A ação local foi marcada como enviada." });
   }
@@ -447,7 +460,7 @@ export default function Home() {
     }
   }
 
-  const context = { unit: "Unidade Vazante", contractor: "Assistente" };
+  const context = { unit: "Unidade Vazante", contractor: identity?.company || "Contratada" };
 
   return (
     <div className="app-shell">
@@ -455,7 +468,7 @@ export default function Home() {
         <BrandLockup asLink compact />
         <div className="location"><span className="eyebrow">PORTA DE ENTRADA · GESTÃO DE CONTRATADAS · SSO</span><strong>{context.unit} <ChevronRight size={15} /> {context.contractor}</strong></div>
         <div className="top-actions">
-          <button className={`status-pill ${offline ? "offline" : "online"}`} onClick={() => setOffline(!offline)}>{offline ? <CloudOff size={16} /> : <Cloud size={16} />} {offline ? "Offline de teste" : "Online"}</button>
+          <span className={`status-pill ${offline ? "offline" : "online"}`}>{offline ? <CloudOff size={16} /> : <Cloud size={16} />} {offline ? "Sem conexão" : "Conectado"}</span>
           <button className="avatar" aria-label="Perfil da contratada" onClick={() => navigate("/perfil")}>{initials}</button>
           <button className="mobile-menu" onClick={() => setMoreOpen(!moreOpen)} aria-label="Abrir menu"><Menu size={20} /></button>
         </div>
@@ -493,7 +506,7 @@ export default function Home() {
 
           <section className="utility-strip"><NexaIconTile icon={BookOpen} tone="graphite" size={19} className="utility-icon" /><div><span className="eyebrow">PARA CONSULTAR SEM PRESSA</span><strong>Explore por tema na Biblioteca</strong><p>Segurança, pessoas, meio ambiente, qualidade, mobilização e operação.</p></div><button onClick={() => openSection("Biblioteca")}>Ver temas <ArrowRight size={15} /></button></section>
 
-          <section className="section-head secondary-head"><div><span className="eyebrow">INFORMAÇÃO VIVA</span><h2>O que merece atenção</h2></div><button className="link-button" onClick={() => navigate("/comunicados")}>Ver todos <ArrowRight size={15} /></button></section>{latestAvisos.length > 0 ? <div className="notice-grid">{latestAvisos.map((item) => <button className="notice-card orange" key={item.id} onClick={() => navigate("/comunicados")}><Megaphone size={20} /><div><strong>{item.title || "Comunicado da unidade"}</strong><p>{formatComunicadoDate(item.publishedAt)}</p></div><ChevronRight size={17} /></button>)}</div> : <div className="notice-grid"><button className="notice-card orange" onClick={() => navigate("/prazos")}><CalendarClock size={20} /><div><strong>Relatório mensal de SSMA</strong><p>Prazo e evidências para a próxima entrega.</p></div><ChevronRight size={17} /></button><button className="notice-card blue" onClick={() => navigate("/documentos")}><AlertTriangle size={20} /><div><strong>Confira documentos vigentes</strong><p>Evite iniciar uma atividade com documentação vencida.</p></div><ChevronRight size={17} /></button></div>}<div className="offline-footer">{offline ? <><CloudOff size={15} /> Você está no modo offline de teste. Conteúdo previamente carregado continua visível.</> : synced ? <><Wifi size={15} /> Conteúdo principal disponível e sincronizado.</> : <><Cloud size={15} /> Há uma ação aguardando sincronização.</>}{!synced && <button onClick={simulateSync}>Sincronizar agora</button>}</div>
+          <section className="section-head secondary-head"><div><span className="eyebrow">INFORMAÇÃO VIVA</span><h2>O que merece atenção</h2></div><button className="link-button" onClick={() => navigate("/comunicados")}>Ver todos <ArrowRight size={15} /></button></section>{latestAvisos.length > 0 ? <div className="notice-grid">{latestAvisos.map((item) => <button className="notice-card orange" key={item.id} onClick={() => navigate("/comunicados")}><Megaphone size={20} /><div><strong>{item.title || "Comunicado da unidade"}</strong><p>{formatComunicadoDate(item.publishedAt)}</p></div><ChevronRight size={17} /></button>)}</div> : <div className="notice-grid"><button className="notice-card orange" onClick={() => navigate("/prazos")}><CalendarClock size={20} /><div><strong>Relatório mensal de SSMA</strong><p>Prazo e evidências para a próxima entrega.</p></div><ChevronRight size={17} /></button><button className="notice-card blue" onClick={() => navigate("/documentos")}><AlertTriangle size={20} /><div><strong>Confira documentos vigentes</strong><p>Evite iniciar uma atividade com documentação vencida.</p></div><ChevronRight size={17} /></button></div>}<div className="offline-footer">{offline ? <><CloudOff size={15} /> Sem conexão. O conteúdo já carregado continua visível.</> : synced ? <><Wifi size={15} /> Conteúdo principal disponível e sincronizado.</> : <><Cloud size={15} /> Há uma ação aguardando sincronização.</>}{!synced && <button onClick={simulateSync}>Sincronizar agora</button>}</div>
         </main>
       </div>
 

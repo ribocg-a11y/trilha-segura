@@ -18,7 +18,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   UserRound,
-  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -70,7 +69,6 @@ export const moreNav: NavGroup[] = [
       { href: "/perfil", label: "Perfil", icon: UserRound },
       { href: "/historico", label: "Histórico", icon: History },
       { href: "/minhas-rotinas", label: "Minhas rotinas", icon: ListTodo },
-      { href: "/admin", label: "Administração", icon: UsersRound },
     ],
   },
 ];

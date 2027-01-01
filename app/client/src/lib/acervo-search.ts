@@ -26,7 +26,8 @@ const TOPIC_DOCS: { keys: string[]; codes: string[] }[] = [
   { keys: ["confinado"], codes: ["ANEXO-7"] },
   { keys: ["icamento", "carga", "rigging"], codes: ["ANEXO-7"] },
   { keys: ["bloqueio", "energia"], codes: ["ANEXO-7"] },
-  { keys: ["fadiga", "sonolencia", "frms", "prontos", "prontidao", "sono"], codes: ["PGU-VZ-HSM-SST-034-PT", "PG-SUS-SSO-128-PT", "PD-SUS-SSO-026-PT", "ANEXO-1-PG-SUS-SSO-128-PT", "ANEXO-III-PRONTIDAO", "ANEXO-IV-PRONTOS"] },
+  { keys: ["bi de fadiga", "bi fadiga", "apresentacao de fadiga"], codes: ["BI-FADIGA"] },
+  { keys: ["fadiga", "sonolencia", "frms", "prontos", "prontidao", "sono"], codes: ["PGU-VZ-HSM-SST-034-PT", "PG-SUS-SSO-128-PT", "PD-SUS-SSO-026-PT", "ANEXO-1-PG-SUS-SSO-128-PT", "ANEXO-III-PRONTIDAO", "ANEXO-IV-PRONTOS", "BI-FADIGA"] },
   { keys: ["circulacao", "veiculo", "equipamentos", "equipamento movel", "equipamentos moveis"], codes: ["PGU-VZ-HSM-SST-002-PT", "PG-SUS-SSO-093-PT"] },
   { keys: ["incidente", "acidente", "dialogo de seguranca"], codes: ["PG-SUS-SUS-009-PT", "PGU-VZ-HSM-SST-027-PT", "DD-GES-GOM-027-PT", "MC-SUS-SSO-002-PT", "GUIA-RAPIDO-VAZANTE"] },
   { keys: ["hpi"], codes: ["PG-SUS-SSO-143-PT"] },
@@ -41,6 +42,10 @@ const TOPIC_DOCS: { keys: string[]; codes: string[] }[] = [
   { keys: ["permissao de trabalho", "analise preliminar"], codes: ["GUIA-BOLSO-SSMA", "ANEXO-7"] },
   { keys: ["petar", "ast"], codes: ["GUIA-BOLSO-SSMA", "PD-SUS-SSO-027-PT", "PG-EXP-EMB-004-PT"] },
   { keys: ["avaliacao de risco", "matriz de risco"], codes: ["DD-SUS-SSO-036-PT", "DD-VZ-HSM-SST-017-PT"] },
+  { keys: ["pilula", "informe da unidade", "comunicado pilula"], codes: ["COMUNICADO-PILULA"] },
+  { keys: ["el nino", "previsao do tempo"], codes: ["COMUNICADO-EL-NINO"] },
+  { keys: ["foto da apr", "apr foto", "frente e verso"], codes: ["DD-VZ-HSM-SST-133-PT"] },
+  { keys: ["planilha de vazante", "planilha vazante"], codes: ["DD-VZ-HSM-SST-017-PT"] },
 ];
 
 let cache: AcervoIndex | null = null;
@@ -62,7 +67,7 @@ function cachedPage(page: AcervoPage) {
 
 function tokensOf(pages: AcervoPage[]) {
   if (corpusTokens) return corpusTokens;
-  corpusTokens = new Set(pages.flatMap((page) => cachedPage(page).text.split(" ")));
+  corpusTokens = new Set(pages.flatMap((page) => `${cachedPage(page).text} ${cachedPage(page).codigo} ${cachedPage(page).titulo}`.split(" ")));
   return corpusTokens;
 }
 
@@ -550,7 +555,7 @@ export function searchPages(pages: AcervoPage[], query: string, limit = 12): Ace
     const page = pages.find((item) => item.codigo === "PD-SUS-SSO-027-PT" && /Permissão Escrita para Trabalho de Alto Risco/i.test(item.texto));
     if (page) injected.push(asHit(page, query, 54));
   }
-  if (/(fadiga|sono|sonol|prontid)/.test(normalized)) {
+  if (/(fadiga|sono|sonol|prontid)/.test(normalized) && !/\bbi\b/.test(normalized)) {
     const termo = pages.find((item) => item.codigo === "ANEXO-III-PRONTIDAO");
     const dever = pages.find((item) => item.codigo === "PGU-VZ-HSM-SST-034-PT" && /fadiga ou sonol/i.test(item.texto));
     if (termo) injected.push(asHit(termo, query, 50));
@@ -819,6 +824,10 @@ function topicAnswer(query: string, hits: AcervoHit[]) {
   const codes = topicCodes(query);
   if (!codes.length) return null;
   const preferred = hits.filter((hit) => codes.includes(hit.codigo)).sort((a, b) => a.pagina - b.pagina);
+  const catalogCard = preferred.find((hit) => /^(BI-|COMUNICADO-)/.test(hit.codigo) || /\.(jpg|jpeg|png|pptx|xlsx|xlsm)$/i.test(hit.arquivo));
+  if (catalogCard && codes.includes(catalogCard.codigo)) {
+    return finish(`${catalogCard.titulo}. ${catalogCard.texto}`);
+  }
   for (const code of codes) {
     const pages = preferred.filter((hit) => hit.codigo === code && hit.pagina <= 3);
     const objective = pages.map(objectiveOf).find(Boolean);
@@ -931,11 +940,11 @@ function shortAnswerFromHits(query: string, hits: AcervoHit[]) {
     return "O Fale Fácil registra e trata condições perigosas, comportamentos de risco, quase acidentes e direitos de recusa percebidos ou constatados pelos trabalhadores.";
   }
 
-  if (/(fadiga|sono|sonol)/.test(normalized) && /comunicar imediatamente à supervisão/i.test(source) && /estado funcional/i.test(source)) {
+  if (/(fadiga|sono|sonol)/.test(normalized) && !/\bbi\b/.test(normalized) && /comunicar imediatamente à supervisão/i.test(source) && /estado funcional/i.test(source)) {
     return "Comunique imediatamente à supervisão caso o seu estado funcional se altere ao longo do turno.";
   }
 
-  if (/(fadiga|sono|sonol)/.test(normalized) && /fadiga ou sonolência/i.test(source) && /liderança/i.test(source)) {
+  if (/(fadiga|sono|sonol)/.test(normalized) && !/\bbi\b/.test(normalized) && /fadiga ou sonolência/i.test(source) && /liderança/i.test(source)) {
     return "Na execução de suas atividades, comunique à sua liderança e/ou à SSO qualquer condição de fadiga ou sonolência que possa comprometer a segurança da condução.";
   }
 

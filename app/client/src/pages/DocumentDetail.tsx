@@ -25,7 +25,8 @@ export default function DocumentDetail() {
       .then((catalog) => {
         const item = catalog.itens.find((entry) => entry.id === params?.documentId || entry.codigo === params?.documentId);
         const featured = officialDocuments.find((entry) => entry.id === params?.documentId || entry.code === item?.codigo);
-        setDocument(featured ?? (item ? catalogToDocument(item) : null));
+        const catalogDocument = item ? catalogToDocument(item) : null;
+        setDocument(featured ? { ...featured, path: featured.path || catalogDocument?.path } : catalogDocument);
       })
       .catch(() => setDocument(null))
       .finally(() => setReady(true));

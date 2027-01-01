@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import AppShell from "@/components/AppShell";
 import TravouFlow, { TravouRecordCard } from "@/components/TravouFlow";
 import { loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
+import { isValidEmail, submitHelpRequest } from "@/lib/admin-sheet";
 import { resolveAllContentSlots, type ResolvedContentSlot } from "@/lib/content-slots";
 import {
   findTravouForGap,
@@ -46,6 +47,9 @@ function currentShiftGaps(): OpenGap[] {
 
 export default function Help() {
   const [question, setQuestion] = useState("");
+  const [email, setEmail] = useState("");
+  const [helpSent, setHelpSent] = useState(false);
+  const [helpError, setHelpError] = useState("");
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
   const [travouRecords, setTravouRecords] = useState<TravouRecord[]>(() => readTravouRecords());
   const [escalations, setEscalations] = useState<EscalationRecord[]>(() => readEscalations());
@@ -81,12 +85,26 @@ export default function Help() {
     setGaps(currentShiftGaps());
   }
 
-  function send() {
-    if (!question.trim()) return;
-    saveEscalation(question.trim());
-    toast("Registro ficou neste aparelho", { description: `${TRAVOU_DEVICE_NOTICE} Dono e prazo: a validar pela unidade.` });
-    setQuestion("");
-    refreshQueue();
+  async function send() {
+    if (!question.trim()) {
+      setHelpError("Descreva a dúvida.");
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setHelpError("Informe um e-mail válido para receber a resposta.");
+      return;
+    }
+    setHelpError("");
+    try {
+      await submitHelpRequest(question, email);
+      saveEscalation(question.trim());
+      setHelpSent(true);
+      setQuestion("");
+      toast.success("Pedido enviado", { description: "A resposta virá no e-mail informado." });
+      refreshQueue();
+    } catch (cause) {
+      setHelpError(cause instanceof Error ? cause.message : "Não foi possível enviar o pedido.");
+    }
   }
 
   return (
@@ -197,13 +215,16 @@ export default function Help() {
 
       <div className="prazo-item">
         <div>
-          <span className="status-tag warning">RESPONSÁVEL A VALIDAR</span>
-          <h3>Fila de encaminhamento</h3>
-          <p>Descreva a dúvida. O retorno oficial ainda não tem canal nem prazo publicados. O registro fica neste aparelho e ainda não chega a uma pessoa.</p>
-          <div className="field-ask">
-            <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ex.: quem confirma a documentação da equipe?" />
-            <button className="primary-button" onClick={send}>Registrar neste aparelho</button>
+          <span className="status-tag warning">PEDIDO DE AJUDA</span>
+          <h3>Envie a dúvida e o seu e-mail</h3>
+          <p>O pedido entra na fila do ADM. A resposta será enviada para o e-mail informado.</p>
+          <div className="help-ask">
+            <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder="seu@email.com" aria-label="E-mail para resposta" />
+            <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ex.: quem confirma a documentação da equipe?" aria-label="Dúvida" />
+            <button className="primary-button" onClick={() => void send()}>Enviar pedido</button>
           </div>
+          {helpError && <p className="identity-error">{helpError}</p>}
+          {helpSent && <p>Pedido enviado. A resposta virá no e-mail informado.</p>}
         </div>
       </div>
 
