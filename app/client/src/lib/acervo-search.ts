@@ -158,6 +158,77 @@ function topicCodes(query: string) {
   return TOPIC_DOCS.filter((item) => item.keys.some((key) => normalized.includes(key))).flatMap((item) => item.codes);
 }
 
+const QUERY_FILLER = new Set([
+  ...STOP,
+  "pode",
+  "podem",
+  "posso",
+  "fazer",
+  "fazer",
+  "voce",
+  "você",
+  "minha",
+  "meu",
+  "para",
+  "pelo",
+  "pela",
+  "numa",
+  "neste",
+  "nesta",
+  "isso",
+  "aqui",
+  "ainda",
+  "sobre",
+  "depois",
+  "antes",
+  "quero",
+  "preciso",
+  "saber",
+  "dizer",
+  "diga",
+  "fale",
+]);
+
+export function queryContentTerms(query: string) {
+  const { words, acronyms } = queryTerms(query);
+  return [...new Set([
+    ...acronyms,
+    ...words.filter((word) => word.length >= 4 && !QUERY_FILLER.has(word) && !/^\d+$/.test(word)),
+  ])];
+}
+
+function termInText(text: string, packed: string, term: string) {
+  if (!term) return false;
+  if (term.length <= 4) return hasWord(text, term) || packed.includes(term);
+  return text.includes(term) || packed.includes(compact(term));
+}
+
+export function textCoversQuery(text: string, query: string) {
+  const terms = queryContentTerms(query);
+  if (!terms.length) return false;
+  const hay = normalizeSearch(text);
+  const packed = compact(text);
+  const acronyms = queryTerms(query).acronyms;
+  if (acronyms.some((term) => !termInText(hay, packed, term))) return false;
+  const required = terms.filter((term) => term.length >= 6);
+  if (required.some((term) => !termInText(hay, packed, term))) return false;
+  const matched = terms.filter((term) => termInText(hay, packed, term));
+  if (terms.length === 1) return matched.length === 1;
+  return matched.length >= Math.min(terms.length, 2);
+}
+
+export function queryHasUnknownTerms(pages: AcervoPage[], query: string) {
+  const vocab = tokensOf(pages);
+  return queryContentTerms(query).some((term) => term.length >= 5 && !vocab.has(term) && ![...vocab].some((token) => token.includes(term) || term.includes(token)));
+}
+
+export function hitCoversQuery(hit: AcervoPage, query: string) {
+  if (topicCodes(query).includes(hit.codigo)) return true;
+  const code = documentCode(query);
+  if (code && sameCode(hit.codigo, code)) return true;
+  return textCoversQuery(`${hit.texto} ${hit.titulo} ${hit.codigo}`, query);
+}
+
 export function scorePage(page: AcervoPage, query: string) {
   const { normalized, words, acronyms } = queryTerms(query);
   if (!normalized) return 0;
@@ -309,11 +380,13 @@ export function searchPages(pages: AcervoPage[], query: string, limit = 12): Ace
       .slice(0, 4);
     for (const page of prazoPages) injected.push(asHit(page, query, 20));
   }
+  if (queryHasUnknownTerms(pages, query) && topicCodes(query).length === 0 && !documentCode(query)) return [];
   const merged = [...injected, ...ranked];
   const seen = new Set<string>();
   const unique: AcervoHit[] = [];
   for (const hit of merged.sort((a, b) => b.score - a.score)) {
     if (seen.has(hit.id)) continue;
+    if (!hitCoversQuery(hit, query)) continue;
     seen.add(hit.id);
     unique.push(hit);
     if (unique.length >= limit) break;

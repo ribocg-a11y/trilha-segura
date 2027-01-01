@@ -33,6 +33,16 @@ export function catalogGroup(item: CatalogItem) {
   return "outros";
 }
 
+export const publishedDocumentFiles: Record<string, string> = {
+  "PG-SUS-SUS-006-PT": "/sources/pg-sus-sus-006-pt.pdf",
+  "GUIA-BOLSO-SSMA": "/sources/guia-de-bolso-ssma.pdf",
+  "DD-VZ-HSM-SST-133-PT": "/sources/apr-exemplo-a.jpg",
+};
+
+export function publishedDocumentPath(code: string) {
+  return publishedDocumentFiles[code];
+}
+
 export function catalogToDocument(item: CatalogItem): OfficialDocument {
   return {
     id: item.id,
@@ -43,6 +53,7 @@ export function catalogToDocument(item: CatalogItem): OfficialDocument {
     purpose: item.papel,
     howToUse: "Consulte o documento oficial da Nexa. A leitura no App não aprova a atividade.",
     aliases: [item.codigo, item.titulo],
+    path: publishedDocumentPath(item.codigo),
   };
 }
 

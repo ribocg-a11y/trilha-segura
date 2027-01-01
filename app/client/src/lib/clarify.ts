@@ -113,7 +113,7 @@ export function findUncertainTerm(text: string) {
     if (VOCABULARY.includes(word)) continue;
     const suggestion = VOCABULARY.find((term) => {
       const limit = term.length >= 7 ? 2 : 1;
-      return distance(word, term) > 0 && distance(word, term) <= limit;
+      return word[0] === term[0] && distance(word, term) > 0 && distance(word, term) <= limit;
     });
     if (suggestion) return { typed: word, suggestion };
   }

@@ -9,6 +9,7 @@ import {
   Hash,
   History,
   Home as HomeIcon,
+  ListTodo,
   LayoutGrid,
   LifeBuoy,
   Megaphone,
@@ -68,6 +69,7 @@ export const moreNav: NavGroup[] = [
     items: [
       { href: "/perfil", label: "Perfil", icon: UserRound },
       { href: "/historico", label: "Histórico", icon: History },
+      { href: "/minhas-rotinas", label: "Minhas rotinas", icon: ListTodo },
       { href: "/admin", label: "Administração", icon: UsersRound },
     ],
   },

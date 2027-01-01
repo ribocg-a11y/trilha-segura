@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useRoute } from "wouter";
 import AppShell from "@/components/AppShell";
 import OfficialQr from "@/components/OfficialQr";
-import { catalogToDocument, loadAcervoCatalog } from "@/lib/acervo-catalog";
+import { catalogToDocument, loadAcervoCatalog, publishedDocumentPath } from "@/lib/acervo-catalog";
 import { officialDocuments, type OfficialDocument } from "@/lib/pilot-data";
 import { assetUrl, routerBase } from "@/lib/asset-url";
 
@@ -23,8 +23,9 @@ export default function DocumentDetail() {
     }
     void loadAcervoCatalog()
       .then((catalog) => {
-        const item = catalog.itens.find((entry) => entry.id === params?.documentId);
-        setDocument(item ? catalogToDocument(item) : null);
+        const item = catalog.itens.find((entry) => entry.id === params?.documentId || entry.codigo === params?.documentId);
+        const featured = officialDocuments.find((entry) => entry.id === params?.documentId || entry.code === item?.codigo);
+        setDocument(featured ?? (item ? catalogToDocument(item) : null));
       })
       .catch(() => setDocument(null))
       .finally(() => setReady(true));
@@ -59,8 +60,8 @@ export default function DocumentDetail() {
       <Link href="/documentos" className="page-back-link">Voltar aos documentos</Link>
       <div className="document-reading">
         <p><strong>Como usar.</strong> {document.howToUse}</p>
-        {document.path && <a className="text-button source-link" href={assetUrl(document.path)} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Abrir arquivo oficial</a>}
-        {!document.path && <p>O arquivo original permanece no acervo da unidade. Use a busca do App pelo código {document.code} para ler o trecho oficial.</p>}
+        {(document.path || publishedDocumentPath(document.code)) && <a className="text-button source-link" href={assetUrl(document.path || publishedDocumentPath(document.code))} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Abrir arquivo oficial</a>}
+        {!(document.path || publishedDocumentPath(document.code)) && <p>O arquivo original permanece no acervo da unidade. Use a busca do App pelo código {document.code} para ler o trecho oficial.</p>}
         <OfficialQr value={`${window.location.origin}${routerBase()}/documentos/${document.id}`} label={`${document.code} · revisão ${document.revision}`} />
       </div>
     </AppShell>
