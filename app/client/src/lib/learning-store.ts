@@ -46,10 +46,12 @@ export type LearningState = {
 };
 
 const KEY = "trilha-learning";
+const SHEET_HEADERS = ["match", "answer", "source", "reward", "uses", "time"];
 const memoryState: LearningState = { episodes: [], memories: [], boosts: [], gaps: [], aliases: [] };
 let cachedState: LearningState | null = null;
 let sharedState: LearningState = emptyState();
 let pendingSync: Promise<void> = Promise.resolve();
+let sheetConfig: { webAppUrl: string; csvUrl: string } | null = null;
 const GENERIC = new Set(["para", "preciso", "precisa", "trabalho", "contratada", "vazante", "nexa", "campo", "frente", "servico", "documento", "significa", "significado", "comecar", "quando", "sobre", "dizer", "falar", "explica", "explique"]);
 
 function emptyState(): LearningState {
@@ -64,11 +66,120 @@ function canUseStorage() {
   }
 }
 
+function viteEnv() {
+  return typeof import.meta !== "undefined" ? (import.meta as { env?: Record<string, string | undefined> }).env : undefined;
+}
+
 function configuredLearningBase() {
-  const viteEnv = typeof import.meta !== "undefined" ? (import.meta as { env?: Record<string, string | undefined> }).env : undefined;
-  const fromVite = viteEnv?.VITE_LEARNING_API?.trim();
+  const fromVite = viteEnv()?.VITE_LEARNING_API?.trim();
   const fromProcess = typeof process !== "undefined" ? process.env.LEARNING_API_URL?.trim() || process.env.VITE_LEARNING_API?.trim() : "";
   return (fromVite || fromProcess || "").replace(/\/$/, "");
+}
+
+function configuredSheetApi() {
+  const fromVite = viteEnv()?.VITE_LEARNING_SHEET_API?.trim();
+  const fromProcess = typeof process !== "undefined" ? process.env.LEARNING_SHEET_API?.trim() || process.env.VITE_LEARNING_SHEET_API?.trim() : "";
+  return (fromVite || fromProcess || "").replace(/\/$/, "");
+}
+
+function configuredSheetCsv() {
+  const fromVite = viteEnv()?.VITE_LEARNING_SHEET_CSV?.trim();
+  const fromProcess = typeof process !== "undefined" ? process.env.LEARNING_SHEET_CSV?.trim() || process.env.VITE_LEARNING_SHEET_CSV?.trim() : "";
+  return (fromVite || fromProcess || "").trim();
+}
+
+function sheetActionUrl(base: string, action: string) {
+  return `${base}${base.includes("?") ? "&" : "?"}action=${encodeURIComponent(action)}`;
+}
+
+async function loadSheetConfig() {
+  if (sheetConfig) return sheetConfig;
+  let webAppUrl = configuredSheetApi();
+  let csvUrl = configuredSheetCsv();
+  if (typeof fetch !== "undefined") {
+    try {
+      const response = await fetch(assetUrl("/learning-sheet.json"));
+      if (response.ok) {
+        const payload = await response.json() as { webAppUrl?: string; csvUrl?: string };
+        webAppUrl = webAppUrl || String(payload.webAppUrl ?? "").trim().replace(/\/$/, "");
+        csvUrl = csvUrl || String(payload.csvUrl ?? "").trim();
+      }
+    } catch {
+      // Sem o arquivo, a busca segue com a variável de ambiente ou com o serviço anterior.
+    }
+  }
+  sheetConfig = { webAppUrl, csvUrl };
+  return sheetConfig;
+}
+
+function parseCsv(text: string) {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  const source = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < source.length; i += 1) {
+    const char = source[i];
+    if (quoted) {
+      if (char === '"' && source[i + 1] === '"') {
+        cell += '"';
+        i += 1;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        cell += char;
+      }
+      continue;
+    }
+    if (char === '"') quoted = true;
+    else if (char === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (char === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else if (char !== "\r") {
+      cell += char;
+    }
+  }
+  if (cell || row.length) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows.filter((item) => item.some((value) => value.trim() !== ""));
+}
+
+function memoriesFromCsv(text: string): LearningMemory[] {
+  const rows = parseCsv(text);
+  if (!rows.length) return [];
+  const header = rows[0].map((item) => item.trim());
+  if (SHEET_HEADERS.some((name, index) => header[index] !== name)) return [];
+  return rows.slice(1).flatMap((row) => {
+    const match = String(row[0] ?? "").trim();
+    const answer = String(row[1] ?? "").trim();
+    const source = String(row[2] ?? "").trim();
+    if (!match || !answer || !source) return [];
+    return [{
+      match,
+      answer,
+      source,
+      reward: Number(row[3] ?? 0),
+      uses: Number(row[4] ?? 0),
+      updatedAt: String(row[5] ?? ""),
+    }];
+  });
+}
+
+function applySharedPayload(payload: Partial<LearningState>) {
+  sharedState = {
+    episodes: [],
+    memories: Array.isArray(payload.memories) ? payload.memories : [],
+    boosts: Array.isArray(payload.boosts) ? payload.boosts : [],
+    gaps: Array.isArray(payload.gaps) ? payload.gaps : [],
+    aliases: Array.isArray(payload.aliases) ? payload.aliases : [],
+  };
 }
 
 export function learningApiUrl(path: string) {
@@ -160,14 +271,36 @@ function mergedAliases() {
   return [...local, ...sharedState.aliases.filter((item) => !localKeys.has(item.from))];
 }
 
+function sheetSimPayload(event: Record<string, unknown>) {
+  if (event.kind !== "feedback" || event.value !== "sim") return null;
+  const episode = event.episode as { normalized?: string; match?: string; answer?: string; source?: string } | undefined;
+  if (!episode?.answer || !episode.source) return null;
+  const match = episode.match || (episode.normalized ? matchKey(episode.normalized) : "");
+  if (!match) return null;
+  return { value: "sim" as const, match, answer: episode.answer, source: episode.source };
+}
+
 function sync(event: Record<string, unknown>) {
   if (typeof fetch === "undefined") return pendingSync;
   pendingSync = pendingSync
-    .then(() => fetch(learningApiUrl("/api/learning/event"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(event),
-    }))
+    .then(async () => {
+      const sheet = await loadSheetConfig();
+      if (sheet.webAppUrl) {
+        const payload = sheetSimPayload(event);
+        if (!payload) return;
+        await fetch(sheet.webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+        });
+        return;
+      }
+      await fetch(learningApiUrl("/api/learning/event"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(event),
+      });
+    })
     .then(() => undefined)
     .catch(() => undefined);
   return pendingSync;
@@ -180,18 +313,28 @@ export async function flushLearningSync() {
 export async function loadSharedLearning() {
   if (typeof fetch === "undefined") return sharedState;
   try {
+    const sheet = await loadSheetConfig();
+    if (sheet.webAppUrl) {
+      const response = await fetch(sheetActionUrl(sheet.webAppUrl, "shared"));
+      if (!response.ok) return sharedState;
+      applySharedPayload(await response.json() as Partial<LearningState>);
+      return sharedState;
+    }
+    if (sheet.csvUrl) {
+      const response = await fetch(sheet.csvUrl);
+      if (!response.ok) return sharedState;
+      const memories = memoriesFromCsv(await response.text());
+      applySharedPayload({
+        memories,
+        boosts: memories.map((item) => ({ match: item.match, source: item.source, reward: item.reward })),
+      });
+      return sharedState;
+    }
     const response = await fetch(learningApiUrl("/api/learning/shared"));
     if (!response.ok) return sharedState;
-    const payload = await response.json() as Partial<LearningState>;
-    sharedState = {
-      episodes: [],
-      memories: Array.isArray(payload.memories) ? payload.memories : [],
-      boosts: Array.isArray(payload.boosts) ? payload.boosts : [],
-      gaps: Array.isArray(payload.gaps) ? payload.gaps : [],
-      aliases: Array.isArray(payload.aliases) ? payload.aliases : [],
-    };
+    applySharedPayload(await response.json() as Partial<LearningState>);
   } catch {
-    // Sem o serviço, a busca segue com a memória deste aparelho.
+    // Sem a planilha ou o serviço, a busca segue com a memória deste aparelho.
   }
   return sharedState;
 }
@@ -305,5 +448,6 @@ export function resetLearningForTests() {
   cachedState = null;
   sharedState = emptyState();
   pendingSync = Promise.resolve();
+  sheetConfig = null;
   writeLearning(emptyState());
 }

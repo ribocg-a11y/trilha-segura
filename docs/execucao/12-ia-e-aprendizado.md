@@ -61,6 +61,8 @@ A memória do aparelho continua em `localStorage` (`trilha-learning`). O serviç
 
 O GitHub Pages **não** executa esse serviço. O site publicado chama o processo Node em `https://trilha-learning.apps.grok.bot`. Sem esse processo, o aprendizado permanece só no aparelho.
 
+Quando `learning-sheet.json` ou `VITE_LEARNING_SHEET_API` aponta para o aplicativo da Web da planilha, a busca lê `match`, `answer`, `source`, `reward`, `uses` e `time`. O Sim envia só esses campos, sem o texto da pergunta. O aplicativo da Web recusa resposta inventada. O JavaScript publicado não leva token do repositório nem segredo do Google.
+
 O serviço roda como processo Node:
 
 - junto do App: `cd app && pnpm dev` ou `pnpm start`
