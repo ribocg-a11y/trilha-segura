@@ -1,0 +1,20 @@
+{
+  "trainedAt": "2027-01-01T18:55:06.211Z",
+  "source": "treino-sintetico-camera-virtual",
+  "aviso": "Modelo da câmera treinado com documentos sintéticos. Não substitui o acervo oficial da Nexa.",
+  "aliases": {},
+  "replacements": [
+    {
+      "from": "TR VZ CAM",
+      "to": "TR-VZ-CAM"
+    },
+    {
+      "from": "TR NX CAM",
+      "to": "TR-NX-CAM"
+    },
+    {
+      "from": "TR OT CAM",
+      "to": "TR-OT-CAM"
+    }
+  ]
+}

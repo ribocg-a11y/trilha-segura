@@ -54,7 +54,7 @@ export function catalogToDocument(item: CatalogItem): OfficialDocument {
     revision: item.revisao,
     status: "recebida",
     purpose: item.papel,
-    howToUse: "Consulte o documento oficial da Nexa. A leitura no App não aprova a atividade.",
+    howToUse: `Use este documento para: ${item.papel}. Confira código, revisão e unidade no original vigente. A leitura no App não aprova a atividade.`,
     aliases: [item.codigo, item.titulo],
     path: item.arquivo || publishedDocumentPath(item.id) || publishedDocumentPath(item.codigo),
   };

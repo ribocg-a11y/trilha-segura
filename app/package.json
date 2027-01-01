@@ -17,7 +17,8 @@
     "build:pages": "vite build --mode pages",
     "index:acervo": "node scripts/publish-acervo-sources.mjs && node scripts/build-acervo-index.mjs",
     "learning:service": "tsx server/learning-service.ts",
-    "learning:sheet-mock": "node scripts/sheet-learning-mock.mjs"
+    "learning:sheet-mock": "node scripts/sheet-learning-mock.mjs",
+    "camera:lab": "tsx scripts/camera-virtual-lab.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",

@@ -16,6 +16,7 @@ import Comunicados from "./pages/Comunicados";
 import Calendar from "./pages/Calendar";
 import CalendarEventPage from "./pages/CalendarEvent";
 import Deadlines from "./pages/Deadlines";
+import CameraLab from "./pages/CameraLab";
 import OfflinePackPage from "./pages/OfflinePack";
 import GoldenRules from "./pages/GoldenRules";
 import RightOfRefusal from "./pages/RightOfRefusal";
@@ -59,6 +60,7 @@ function AppRouter() {
       <Route path={"/calendario"} component={Calendar} />
       <Route path={"/calendario/:eventId"} component={CalendarEventPage} />
       <Route path={"/prazos"} component={Deadlines} />
+      <Route path={"/camera-lab"} component={CameraLab} />
       <Route path={"/offline"} component={OfflinePackPage} />
       <Route path={"/regras-de-ouro"} component={GoldenRules} />
       <Route path={"/direito-de-recusa"} component={RightOfRefusal} />

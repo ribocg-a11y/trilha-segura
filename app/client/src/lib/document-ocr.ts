@@ -11,6 +11,8 @@ export async function readDocumentText(file: File) {
 }
 
 export function extractRevisionHint(text: string) {
-  const match = text.match(/revis[aã]o\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?)/i) || text.match(/\brev\.?\s*[:\-]?\s*([0-9]+(?:\.[0-9]+)?)/i);
-  return match?.[1] ?? null;
+  const match =
+    text.match(/revis[aãáä]o\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i) ||
+    text.match(/\brev\.?\s*[:\-]?\s*([0-9]+(?:[.,][0-9]+)?)/i);
+  return match?.[1]?.replace(",", ".") ?? null;
 }

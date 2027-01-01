@@ -46,6 +46,8 @@ import {
 import { listenOnce } from "@/lib/voice";
 import { catalogToDocument, findCatalogDocument, loadAcervoCatalog, type CatalogItem } from "@/lib/acervo-catalog";
 import { describeDocumentReading } from "@/lib/ai-help";
+import { analyzeCameraDocument, catalogItemFromAcervo, catalogItemFromOfficial, type CameraAnalysis, type CameraCatalogItem, type CameraModel } from "@/lib/camera-analyze";
+import { loadCameraModel, loadCameraTrainCatalog } from "@/lib/camera-model";
 import { AI_DOES_NOT_PUBLISH, PHOTO_DOES_NOT_APPROVE, resolveContentSlot } from "@/lib/content-slots";
 import { TRAVOU_DEVICE_NOTICE } from "@/lib/travou";
 import { TST_CHECK_PURPOSE } from "@/lib/tst-check";
@@ -124,9 +126,14 @@ export default function Deadlines() {
   const [fieldQuestion, setFieldQuestion] = useState("");
   const [offlinePack, setOfflinePack] = useState(() => Boolean(readSavedOfflinePack()));
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
+  const [trainCatalog, setTrainCatalog] = useState<CameraCatalogItem[]>([]);
+  const [cameraModel, setCameraModel] = useState<CameraModel | null>(null);
+  const [cameraAnalysis, setCameraAnalysis] = useState<CameraAnalysis | null>(null);
 
   useEffect(() => {
     void loadAcervoCatalog().then((catalog) => setCatalogItems(catalog.itens)).catch(() => setCatalogItems([]));
+    void loadCameraTrainCatalog().then(setTrainCatalog).catch(() => setTrainCatalog([]));
+    void loadCameraModel().then(setCameraModel).catch(() => setCameraModel(null));
   }, []);
 
   const activitySlot = activity ? resolveContentSlot(activity.id, catalogItems) : null;
@@ -161,6 +168,7 @@ export default function Deadlines() {
   async function handleFile(file: File) {
     setReading(true);
     setMatchedDocument(null);
+    setCameraAnalysis(null);
     setOcrText("");
     setPhotoUrl(URL.createObjectURL(file));
     const photoQuality = await assessPhotoQuality(file);
@@ -178,12 +186,25 @@ export default function Deadlines() {
       if (revision) setTypedRevision(revision);
       const items = catalogItems.length ? catalogItems : (await loadAcervoCatalog().catch(() => ({ itens: [] as CatalogItem[] }))).itens;
       if (!catalogItems.length && items.length) setCatalogItems(items);
+      const trainingItems = trainCatalog.length ? trainCatalog : await loadCameraTrainCatalog().catch(() => [] as CameraCatalogItem[]);
+      if (!trainCatalog.length && trainingItems.length) setTrainCatalog(trainingItems);
+      const model = cameraModel ?? await loadCameraModel().catch(() => null);
+      if (!cameraModel && model) setCameraModel(model);
       const catalogHit = findCatalogDocument(items, text);
       const document = findDocument(text) ?? (catalogHit ? catalogToDocument(catalogHit) : null);
       const foundActivity = findActivity(text);
+      const analysis = analyzeCameraDocument({
+        ocrText: text,
+        typedRevision: revision,
+        catalog: [...officialDocuments.map(catalogItemFromOfficial), ...items.map(catalogItemFromAcervo), ...trainingItems],
+        model,
+      });
+      setCameraAnalysis(analysis);
       if (document) {
         setMatchedDocument(document);
         setTypedIdentity(extractDocumentCode(text) || document.code);
+      } else if (analysis.code) {
+        setTypedIdentity(analysis.code);
       }
       if (foundActivity && lens === "tecnico") setActivity(foundActivity);
       savePhotoReading({
@@ -217,6 +238,13 @@ export default function Deadlines() {
     const catalogHit = findCatalogDocument(catalogItems, typedIdentity);
     const document = findDocument(typedIdentity) ?? (catalogHit ? catalogToDocument(catalogHit) : null);
     setMatchedDocument(document);
+    setCameraAnalysis(analyzeCameraDocument({
+      ocrText,
+      typedCode: typedIdentity,
+      typedRevision,
+      catalog: [...officialDocuments.map(catalogItemFromOfficial), ...catalogItems.map(catalogItemFromAcervo), ...trainCatalog],
+      model: cameraModel,
+    }));
     if (!document) {
       const escalation = saveEscalation(`Documento não encontrado no acervo: ${typedIdentity || "sem código"}`);
       toast("Lacuna registrada neste aparelho", { description: `${TRAVOU_DEVICE_NOTICE} Dono e prazo: a validar pela unidade.` });
@@ -353,13 +381,6 @@ export default function Deadlines() {
         </div>
       </section>
 
-      <div className="prazos-stats">
-        <div><strong>{agoraItems.length + cicloItems.length}</strong><span>prazos nesta página</span></div>
-        <div><strong>{preparations.length}</strong><span>preparações registradas</span></div>
-        <div><strong>{alerts.length}</strong><span>lembretes neste aparelho</span></div>
-      </div>
-      <div className="prazos-warning"><AlertTriangle size={16} /><span>Os prazos seguem o padrão oficial da Nexa.</span></div>
-
       {lens === "colaborador" && (
         <section className="document-understand">
           <div className="document-understand-head">
@@ -373,6 +394,7 @@ export default function Deadlines() {
           <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleFile(file); }} />
           <button className="camera-button" onClick={() => fileRef.current?.click()}><Camera size={18} /> Usar câmera</button>
           <button className="example-note" onClick={() => void useAprExample()}><BookOpen size={16} /> Exemplo: envie uma foto de uma APR para receber uma explicação curta e abrir os tópicos de controles, liberações, EPIs e envolvidos.</button>
+          <Link href="/camera-lab" className="example-note"><Camera size={16} /> Laboratório virtual: treinar e testar a câmera com fichas sintéticas, sem documento oficial da Nexa.</Link>
           {photoUrl && <img className="photo-preview" src={photoUrl} alt="Prévia do documento fotografado" />}
           {quality && <div className={quality.ok ? "quality-ok" : "quality-bad"}><strong>{quality.label}</strong><span>{quality.detail}</span></div>}
           {reading && <p className="reading-status">Lendo o documento fotografado…</p>}
@@ -389,7 +411,18 @@ export default function Deadlines() {
             </div>
           )}
           {revisionWarning && <div className="revision-warning"><AlertTriangle size={16} /><span>{revisionWarning}</span></div>}
-          {documentReadingHelp && (
+          {cameraAnalysis && (
+            <div className="document-reading">
+              <span className="eyebrow">LEITURA DA IA</span>
+              <p><strong>Que documento é.</strong> {cameraAnalysis.identityLabel}</p>
+              <p><strong>Para que serve.</strong> {cameraAnalysis.purpose}</p>
+              <p><strong>Como usar.</strong> {cameraAnalysis.howToUse}</p>
+              <p><strong>Versão correta.</strong> {cameraAnalysis.versionLabel}</p>
+              <p><strong>Unidade Vazante.</strong> {cameraAnalysis.unitLabel}</p>
+              <p><strong>O que a foto não permite afirmar.</strong> {cameraAnalysis.cannotAssert.join(" ")}</p>
+            </div>
+          )}
+          {documentReadingHelp && !cameraAnalysis && (
             <div className="document-reading">
               <span className="eyebrow">LEITURA DA IA</span>
               <p><strong>Código.</strong> {documentReadingHelp.code ?? "ainda não lido na foto"}</p>
@@ -538,6 +571,13 @@ export default function Deadlines() {
           <h2 id="prazos-acompanhar-titulo">Marcar preparação e guardar lembrete neste aparelho</h2>
           <p>Use as abas para ver os prazos de agora, os ciclos e entregas, ou só o que você marcou para acompanhar. O lembrete fica neste aparelho e não envia notificação.</p>
         </div>
+
+      <div className="prazos-stats">
+        <div><strong>{agoraItems.length + cicloItems.length}</strong><span>prazos nesta página</span></div>
+        <div><strong>{preparations.length}</strong><span>preparações registradas</span></div>
+        <div><strong>{alerts.length}</strong><span>lembretes neste aparelho</span></div>
+      </div>
+      <div className="prazos-warning"><AlertTriangle size={16} /><span>Os prazos seguem o padrão oficial da Nexa.</span></div>
 
       <div className="prazos-tabs">
         <button className={tab === "agora" ? "active" : ""} onClick={() => setTab("agora")}>Prazos de agora</button>

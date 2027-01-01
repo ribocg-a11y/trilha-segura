@@ -1,0 +1,58 @@
+{
+  "generatedFor": "treino-camera",
+  "aviso": "Documentos sintéticos de treino. Não são documentos oficiais da Nexa e não entram no acervo vigente.",
+  "itens": [
+    {
+      "id": "treino-vz-001",
+      "codigo": "TR-VZ-CAM-001-PT",
+      "titulo": "Ficha de treino — identificação de documento",
+      "revisao": "1.0",
+      "tipo": "treino",
+      "papel": "Treinar a câmera a reconhecer código, título, revisão e unidade.",
+      "comoUsar": "Fotografe a ficha inteira, com o cabeçalho visível. Confira código, revisão e unidade na leitura.",
+      "escopo": "vazante",
+      "unidade": "Vazante",
+      "oficial": false,
+      "aliases": ["FICHA DE TREINO IDENTIFICACAO", "TR VZ CAM 001"]
+    },
+    {
+      "id": "treino-vz-002",
+      "codigo": "TR-VZ-CAM-002-PT",
+      "titulo": "Cartão de treino — uso do documento no campo",
+      "revisao": "2.0",
+      "tipo": "treino",
+      "papel": "Treinar a câmera a dizer para que o documento serve e como usá-lo.",
+      "comoUsar": "Leia o bloco Como usar antes de avançar. A foto não aprova a atividade.",
+      "escopo": "vazante",
+      "unidade": "Vazante",
+      "oficial": false,
+      "aliases": ["CARTAO DE TREINO USO DO DOCUMENTO", "TR VZ CAM 002"]
+    },
+    {
+      "id": "treino-nx-003",
+      "codigo": "TR-NX-CAM-003-PT",
+      "titulo": "Folha de treino corporativa",
+      "revisao": "1.1",
+      "tipo": "treino",
+      "papel": "Treinar a câmera a distinguir documento corporativo de documento da unidade Vazante.",
+      "comoUsar": "Confira se o documento é da unidade ou corporativo antes de usar no campo.",
+      "escopo": "nexa",
+      "unidade": "Nexa corporativo",
+      "oficial": false,
+      "aliases": ["FOLHA DE TREINO CORPORATIVA", "TR NX CAM 003"]
+    },
+    {
+      "id": "treino-ot-004",
+      "codigo": "TR-OT-CAM-004-PT",
+      "titulo": "Folha de treino de outra unidade",
+      "revisao": "3.0",
+      "tipo": "treino",
+      "papel": "Treinar a câmera a reconhecer um documento que não é da unidade Vazante.",
+      "comoUsar": "Não use este treino no fluxo de Vazante. Encaminhe à unidade impressa no cabeçalho.",
+      "escopo": "outra",
+      "unidade": "Unidade Norte",
+      "oficial": false,
+      "aliases": ["FOLHA DE TREINO OUTRA UNIDADE", "TR OT CAM 004"]
+    }
+  ]
+}

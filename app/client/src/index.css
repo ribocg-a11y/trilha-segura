@@ -114,6 +114,14 @@ button { cursor:pointer; }
 .field-ask input{flex:1}
 .document-reading{margin-top:12px;display:grid;gap:8px}
 .document-reading h3{margin:0;font:700 18px Outfit,sans-serif}
+.camera-lab-summary{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:12px;border-radius:12px;background:#eef9f6;color:#0c5b50;font-size:13px}
+.camera-lab-list{display:grid;gap:12px;margin-top:14px}
+.camera-lab-card{display:grid;grid-template-columns:140px 1fr;gap:12px;border:1px solid var(--nexa-line);border-radius:14px;padding:12px;background:#fff}
+.camera-lab-card.ok{border-color:#bbd9d5}
+.camera-lab-card.bad{border-color:#f0dca7;background:#fff8e7}
+.camera-lab-card img{width:100%;border-radius:10px;background:#f7f8f6}
+.camera-lab-card h3{margin:4px 0 8px;font:700 16px Outfit,sans-serif}
+.camera-lab-card p,.camera-lab-card small{margin:0 0 6px;font-size:12px;color:var(--muted);line-height:1.4}
 .reading-actions,.prazo-item-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .prazo-item-actions{flex-direction:column;align-items:stretch;min-width:220px}
 .prazo-item-actions button{justify-content:center}
@@ -220,7 +228,7 @@ button { cursor:pointer; }
 .admin-row,.admin-gap{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--nexa-line);padding:9px 0;font-size:12px}
 .admin-gap{flex-direction:column}
 .document-card{text-decoration:none;color:inherit}
-@media(max-width:680px){.prazos-hero h1{font-size:30px}.prazos-section-head h2{font-size:21px}.lens-card,.prazo-item,.offline-pack-card,.official-qr{flex-direction:column;align-items:flex-start}.prazo-item-actions{min-width:0;width:100%}.prazos-stats,.admin-grid,.admin-ready-counts,.prazos-now-grid{grid-template-columns:1fr}.admin-totals{grid-template-columns:1fr 1fr}.field-ask{flex-wrap:wrap}.prazos-tabs{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.prazos-hero h1{font-size:30px}.prazos-section-head h2{font-size:21px}.lens-card,.prazo-item,.offline-pack-card,.official-qr{flex-direction:column;align-items:flex-start}.prazo-item-actions{min-width:0;width:100%}.prazos-stats,.admin-grid,.admin-ready-counts,.prazos-now-grid{grid-template-columns:1fr}.admin-totals{grid-template-columns:1fr 1fr}.field-ask{flex-wrap:wrap}.prazos-tabs{grid-template-columns:1fr 1fr}.camera-lab-card{grid-template-columns:1fr}.camera-lab-summary{flex-direction:column}}
 
 /* v0.9 — esclarecimento antes da resposta */
 .ask-button{border:0;background:var(--nexa-orange);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700}
