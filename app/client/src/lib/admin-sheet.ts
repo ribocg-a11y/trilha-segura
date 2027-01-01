@@ -1,6 +1,7 @@
 import { assetUrl } from "@/lib/asset-url";
 import { deviceToken, readIdentity } from "@/lib/identity";
 import { clearAdminSession, readAdminSession, saveAdminSession, type AdminSession } from "@/lib/admin-session";
+import { isFrontCheckin, type FrontCheckin } from "@/lib/front-map";
 
 export type AccessRow = {
   nome: string;
@@ -241,4 +242,29 @@ export async function replyHelpRequest(id: string, answer: string) {
     id,
     answer,
   });
+}
+
+function parseFrontItems(payload: { items?: unknown }) {
+  if (!Array.isArray(payload.items)) {
+    throw new Error("A planilha ainda não devolveu o mapa compartilhado.");
+  }
+  return payload.items.filter(isFrontCheckin);
+}
+
+export async function recordFrontCheckin(record: FrontCheckin) {
+  return postAdmin<{ ok: boolean }>({
+    action: "checkin",
+    ...record,
+  });
+}
+
+export async function loadFrontSummary() {
+  const payload = await getAdmin<{ items?: unknown }>("frontSummary");
+  return { items: parseFrontItems(payload) };
+}
+
+export async function loadFrontMap() {
+  const session = requireSession();
+  const payload = await getAdmin<{ items?: unknown }>("frontMap", { token: session.token });
+  return { items: parseFrontItems(payload) };
 }

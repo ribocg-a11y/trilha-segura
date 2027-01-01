@@ -277,6 +277,25 @@ button { cursor:pointer; }
 .guide-panel .text-button{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 @media(max-width:680px){.mobilizacao-meta{grid-template-columns:1fr}}
 
+.front-map-canvas{height:420px;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:0 0 10px;background:#d9e2df}
+.front-map-note{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.45}
+.front-checkin{align-items:flex-start;margin:16px 0}
+.front-checkin > div:first-child{flex:1;min-width:0}
+.front-checkin-grid,.front-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.front-checkin-grid label,.front-filters label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
+.front-checkin-grid select,.front-filters select{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;color:var(--ink)}
+.front-filters{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.front-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.front-card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;text-align:left;display:grid;gap:4px}
+.front-card strong{font:700 16px Outfit,sans-serif}
+.front-card span{font-size:12px;color:var(--muted)}
+.front-card.critico{border-color:#f0b6a0}
+.front-card.sem-tst{border-left:5px solid var(--orange)}
+.front-card.active{background:#fff8f4}
+.front-detail{margin-top:14px}
+.front-detail p{display:flex;gap:8px;align-items:flex-start}
+@media(max-width:680px){.front-map-canvas{height:280px}.front-checkin-grid,.front-filters,.front-list{grid-template-columns:1fr}}
+
 /* v1.0 — localização no acesso */
 .opening-notice{position:sticky;top:0;z-index:40;display:grid;gap:10px;padding:12px 4vw;background:#fff8f4;border-bottom:1px solid #f0b6a0}
 .opening-notice-card{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:flex-start;background:#fff;border:1px solid #f0d4c3;border-left:5px solid var(--orange);border-radius:14px;padding:14px 14px 14px 12px}

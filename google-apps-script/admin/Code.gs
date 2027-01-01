@@ -25,6 +25,8 @@ function doGet(e) {
     if (action === "health") return jsonOut_({ ok: true });
     if (action === "blocked") return jsonOut_(blocked_(params));
     if (action === "dashboard") return jsonOut_(dashboard_(params));
+    if (action === "frontSummary") return jsonOut_(frontSummary_());
+    if (action === "frontMap") return jsonOut_(frontMap_(params));
     throw new Error("Ação desconhecida.");
   } catch (error) {
     return jsonOut_({ error: String(error && error.message ? error.message : error) });
@@ -45,6 +47,7 @@ function doPost(e) {
     if (action === "unblock") return jsonOut_(unblock_(payload));
     if (action === "createAdmin") return jsonOut_(createAdmin_(payload));
     if (action === "replyHelp") return jsonOut_(replyHelp_(payload));
+    if (action === "checkin") return jsonOut_(recordCheckin_(payload));
     throw new Error("Ação desconhecida.");
   } catch (error) {
     return jsonOut_({ error: String(error && error.message ? error.message : error) });
@@ -103,6 +106,114 @@ function ensureSheets_() {
   sheet_("admins", ["login", "hash", "salt", "ativo", "data"]);
   sheet_("buscas", ["texto", "empresa", "data"]);
   sheet_("ajudas", ["id", "email", "pergunta", "status", "resposta", "data", "nome", "matricula"]);
+  sheet_("checkins", ["id", "nome", "matricula", "empresa", "papel", "area", "atividade", "atividadeNome", "risco", "tst", "latitude", "longitude", "precisao", "turno", "dataTurno", "ativo", "data"]);
+}
+
+function checkinHeaders_() {
+  return ["id", "nome", "matricula", "empresa", "papel", "area", "atividade", "atividadeNome", "risco", "tst", "latitude", "longitude", "precisao", "turno", "dataTurno", "ativo", "data"];
+}
+
+function readCheckins_() {
+  return rows_(sheet_("checkins", checkinHeaders_())).map(function (row) {
+    return {
+      id: String(row[0] || ""),
+      name: String(row[1] || ""),
+      registration: registration_(row[2]),
+      company: String(row[3] || ""),
+      role: String(row[4] || "colaborador"),
+      areaId: String(row[5] || ""),
+      activityId: String(row[6] || ""),
+      activityName: String(row[7] || ""),
+      risk: String(row[8] || "rotina"),
+      tstAccompanying: String(row[9] || "nao_sei"),
+      latitude: row[10] === "" || row[10] === null ? undefined : Number(row[10]),
+      longitude: row[11] === "" || row[11] === null ? undefined : Number(row[11]),
+      accuracyMeters: row[12] === "" || row[12] === null ? undefined : Number(row[12]),
+      shift: String(row[13] || ""),
+      date: String(row[14] || ""),
+      active: String(row[15]) !== "nao",
+      updatedAt: String(row[16] || ""),
+    };
+  }).filter(function (item) {
+    return item.id && item.registration && item.areaId && item.activityId && item.date && item.shift && item.updatedAt;
+  });
+}
+
+function latestCheckins_(items) {
+  var latest = {};
+  items.forEach(function (item) {
+    var current = latest[item.registration];
+    if (!current || String(current.updatedAt) < String(item.updatedAt)) latest[item.registration] = item;
+  });
+  return Object.keys(latest).map(function (key) { return latest[key]; });
+}
+
+function publicCheckin_(item, index) {
+  return {
+    id: item.id,
+    name: "Pessoa na área",
+    registration: "AREA-" + String(index + 1),
+    company: item.company,
+    role: item.role,
+    areaId: item.areaId,
+    activityId: item.activityId,
+    activityName: item.activityName,
+    risk: item.risk,
+    tstAccompanying: item.tstAccompanying,
+    shift: item.shift,
+    date: item.date,
+    active: item.active,
+    updatedAt: item.updatedAt,
+  };
+}
+
+function frontSummary_() {
+  var items = latestCheckins_(readCheckins_()).filter(function (item) { return item.active; });
+  return { items: items.map(publicCheckin_) };
+}
+
+function frontMap_(input) {
+  requireAdmin_(input);
+  return { items: latestCheckins_(readCheckins_()) };
+}
+
+function recordCheckin_(input) {
+  var name = String(input.name || "").trim();
+  var registration = registration_(input.registration);
+  var company = String(input.company || "").trim();
+  var areaId = String(input.areaId || "").trim();
+  var activityId = String(input.activityId || "").trim();
+  if (!name || !registration || !company || !areaId || !activityId) {
+    throw new Error("Check-in incompleto.");
+  }
+  var block = blocked_({ name: name, registration: registration });
+  if (block.blocked) throw new Error("Acesso bloqueado.");
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    sheet_("checkins", checkinHeaders_()).appendRow([
+      String(input.id || Utilities.getUuid()),
+      name,
+      registration,
+      company,
+      String(input.role || "colaborador"),
+      areaId,
+      activityId,
+      String(input.activityName || ""),
+      String(input.risk || "rotina"),
+      String(input.tstAccompanying || "nao_sei"),
+      typeof input.latitude === "number" ? input.latitude : "",
+      typeof input.longitude === "number" ? input.longitude : "",
+      typeof input.accuracyMeters === "number" ? input.accuracyMeters : "",
+      String(input.shift || ""),
+      String(input.date || ""),
+      input.active === false ? "nao" : "sim",
+      String(input.updatedAt || now_()),
+    ]);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
 }
 
 function rows_(sheet) {
