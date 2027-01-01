@@ -59,7 +59,7 @@ flowchart TD
 
 A memória do aparelho continua em `localStorage` (`trilha-learning`). O serviço de aprendizado compartilhado recebe o retorno Sim / Ainda não, reforça só resposta cujo texto e fonte já estão no acervo, limita a taxa de escrita e o armazenamento, e devolve em `GET /api/learning/shared` o reforço sem o texto da pergunta, nem na forma normalizada. A busca de outra sessão lê esse estado antes de responder. O site do Pages é aberto, então o serviço não pede login do Grok Build.
 
-O GitHub Pages **não** executa esse serviço. No site publicado, `POST /api/learning/event` e `GET /api/learning/shared` respondem 404, e o aprendizado permanece só no aparelho.
+O GitHub Pages **não** executa esse serviço. O site publicado chama o processo Node em `https://trilha-learning.apps.grok.bot`. Sem esse processo, o aprendizado permanece só no aparelho.
 
 O serviço roda como processo Node:
 
@@ -67,7 +67,7 @@ O serviço roda como processo Node:
 - sozinho: `cd app && pnpm learning:service` (porta `8787`)
 - publicação: pasta `learning-service/`, sem pedir o banco Neon da plataforma. Se `DATABASE_URL` existir, o serviço usa esse Postgres. Sem banco externo, a memória publicada pode zerar quando o processo reinicia.
 
-O build do Pages lê `VITE_LEARNING_API`. Sem esse URL no build publicado, o site continua aprendendo só no aparelho. O GitHub Pages não executa o processo Node.
+O build do Pages lê `VITE_LEARNING_API`. Se a variável do repositório estiver vazia, o build usa `https://trilha-learning.apps.grok.bot`. O GitHub Pages não executa o processo Node.
 
 Os arquivos locais ficam em `app/data/learning-events.json` e `app/data/learning-shared.json`. O schema MySQL já declara `learning_episodes`, `learning_memories` e `learning_gaps` para a evolução. Este ciclo não treina modelo de IA e não integra SICLOPE, Rainbow ou Apollus.
 
