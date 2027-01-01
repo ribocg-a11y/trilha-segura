@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
-import { sourceInAcervo } from "./acervo-source";
+import { matchKey, reinforcementAllowed } from "./acervo-source";
 
 export type LearningEpisode = {
   id: string;
@@ -184,7 +184,7 @@ function rebuildShared(events: LearningEvent[]): SharedLearningState {
     if (event.episode) episodes.set(event.episode.id, event.episode);
     if (event.kind !== "feedback" || !event.value) continue;
     const episode = event.episode ?? (event.episodeId ? episodes.get(event.episodeId) : undefined);
-    if (!episode || !sourceInAcervo(episode.source)) continue;
+    if (!reinforcementAllowed(episode)) continue;
     applyFeedbackToState(state, episode, event.value);
   }
   return state;
@@ -204,23 +204,20 @@ async function readShared(): Promise<SharedLearningState> {
 
 export async function saveLearningEvent(event: LearningEvent) {
   return enqueue(async () => {
-    if (event.kind === "feedback") {
-      const source = event.episode?.source ?? "";
-      if (!sourceInAcervo(source)) {
-        const error = new Error("Reforço recusado: a fonte não está no acervo.") as Error & { status: number };
-        error.status = 400;
-        throw error;
-      }
+    if (event.kind === "feedback" && event.episode && !reinforcementAllowed(event.episode)) {
+      const error = new Error("Reforço recusado: a resposta precisa vir do acervo.") as Error & { status: number };
+      error.status = 400;
+      throw error;
     }
-    if (event.kind === "episode" && event.episode && !sourceInAcervo(event.episode.source)) {
+    if (event.kind === "episode" && event.episode && !reinforcementAllowed(event.episode)) {
       return event;
     }
     const events = [storedEvent(event), ...(await readEvents())].slice(0, LIMITS.events);
     const shared = await readShared();
     if (event.kind === "feedback" && event.value) {
       const episode = event.episode ?? (event.episodeId ? events.find((item) => item.episode?.id === event.episodeId)?.episode : undefined);
-      if (!episode || !sourceInAcervo(episode.source)) {
-        const error = new Error("Reforço recusado: a fonte não está no acervo.") as Error & { status: number };
+      if (!reinforcementAllowed(episode)) {
+        const error = new Error("Reforço recusado: a resposta precisa vir do acervo.") as Error & { status: number };
         error.status = 400;
         throw error;
       }
@@ -241,15 +238,22 @@ export async function readSharedLearning(): Promise<SharedLearningState> {
 }
 
 export function summarizeShared(state: SharedLearningState) {
-  const memories = state.memories.map(({ query: _query, ...item }) => item);
+  const memories = state.memories.map(({ query: _query, normalized, ...item }) => ({
+    ...item,
+    match: matchKey(normalized ?? ""),
+  }));
   const gaps = state.gaps.map(({ query: _query, ...item }) => item);
   const useful = memories.filter((item) => item.reward > 0).length;
   const feedbacks = memories.reduce((total, item) => total + item.uses, 0);
   return {
     memories,
-    boosts: state.boosts,
+    boosts: state.boosts.map((item) => ({
+      match: matchKey(item.key.split("::")[0] ?? ""),
+      source: item.source,
+      reward: item.reward,
+    })),
     gaps,
-    aliases: state.aliases,
+    aliases: [],
     useful,
     feedbacks,
     rejected: memories.filter((item) => item.reward < 0).length,

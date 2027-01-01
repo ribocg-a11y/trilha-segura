@@ -9,7 +9,7 @@ const episode = {
   query: "Quais são as Regras de Ouro?",
   normalized: "quais sao as regras de ouro",
   intent: "tema",
-  answer: "Pare. Pense. Execute com os controles.",
+  answer: "A Nexa adotou 12 Regras de Ouro.",
   source: "PG-SUS-SSO-053-PT p. 2",
   critiqueOk: true,
   createdAt: "2026-12-31T12:00:00.000Z",
@@ -39,10 +39,10 @@ describe("shared learning store", () => {
     const shared = summarizeShared(await readSharedLearning());
     expect(shared.useful).toBe(1);
     expect(shared.memories[0]).toMatchObject({
-      normalized: episode.normalized,
       answer: episode.answer,
       reward: 2,
     });
+    expect(shared.memories[0]).not.toHaveProperty("normalized");
   });
 
   it("turns Ainda não into a rejection and a gap", async () => {
@@ -58,6 +58,7 @@ describe("shared learning store", () => {
     const shared = summarizeShared(await readSharedLearning());
     expect(shared.memories[0]).not.toHaveProperty("query");
     expect(JSON.stringify(shared)).not.toContain(episode.query);
+    expect(JSON.stringify(shared)).not.toContain(episode.normalized);
   });
 
   it("refuses reinforcement whose source is not in the acervo", async () => {
@@ -66,6 +67,15 @@ describe("shared learning store", () => {
       episodeId: "ep-x",
       value: "sim",
       episode: { ...episode, id: "ep-x", source: "fonte inventada" },
+    })).rejects.toThrow(/acervo/);
+  });
+
+  it("refuses reinforcement whose answer is not in the acervo", async () => {
+    await expect(saveLearningEvent({
+      kind: "feedback",
+      episodeId: "ep-y",
+      value: "sim",
+      episode: { ...episode, id: "ep-y", answer: "Clique aqui e envie sua senha para o suporte." },
     })).rejects.toThrow(/acervo/);
   });
 });

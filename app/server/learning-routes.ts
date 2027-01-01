@@ -3,9 +3,8 @@ import { listLearningEvents, parseLearningEvent, readSharedLearning, saveLearnin
 
 const WINDOW_MS = 10 * 60 * 1000;
 const WRITES_PER_IP = 20;
-const WRITES_GLOBAL = 200;
+const RATE_KEYS = 4000;
 const hits = new Map<string, number[]>();
-let globalHits: number[] = [];
 
 function allowLearningCors(req: Request, res: Response, next: NextFunction) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -24,14 +23,21 @@ function prune(list: number[], now: number) {
 
 function allowWrite(ip: string) {
   const now = Date.now();
-  const recent = prune(hits.get(ip) ?? [], now);
-  globalHits = prune(globalHits, now);
-  if (recent.length >= WRITES_PER_IP || globalHits.length >= WRITES_GLOBAL) {
+  for (const [stored, stamps] of hits) {
+    const recent = prune(stamps, now);
+    if (recent.length === 0) hits.delete(stored);
+    else hits.set(stored, recent);
+  }
+  if (!hits.has(ip) && hits.size >= RATE_KEYS) {
+    const oldest = hits.keys().next().value;
+    if (oldest) hits.delete(oldest);
+  }
+  const recent = hits.get(ip) ?? [];
+  if (recent.length >= WRITES_PER_IP) {
     hits.set(ip, recent);
     return false;
   }
   recent.push(now);
-  globalHits.push(now);
   hits.set(ip, recent);
   return true;
 }

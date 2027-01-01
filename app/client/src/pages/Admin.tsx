@@ -161,8 +161,8 @@ export default function Admin() {
           <p>{learning.episodes} episódio{learning.episodes === 1 ? "" : "s"} · {learning.useful} {learning.useful === 1 ? "memória útil" : "memórias úteis"} · {learning.feedbacks} retorno{learning.feedbacks === 1 ? "" : "s"}.</p>
           {learning.topMemories.length === 0 && <p>Ainda não há resposta marcada como útil neste dispositivo.</p>}
           {learning.topMemories.map((item) => (
-            <div key={`${item.normalized}-${item.answer}`} className="admin-gap">
-              <strong>{item.query || item.normalized}</strong>
+            <div key={`${item.normalized || item.match}-${item.answer}`} className="admin-gap">
+              <strong>{item.query || item.normalized || "Resposta reforçada"}</strong>
               <span>{item.answer}</span>
               <span>Recompensa {item.reward} · {item.source}</span>
             </div>

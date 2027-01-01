@@ -1,5 +1,5 @@
 import { sql } from "./db.js";
-import { LIMITS, publicShared, sourceInAcervo } from "./limits.js";
+import { LIMITS, answerInAcervo, publicShared, sourceInAcervo } from "./limits.js";
 
 const GENERIC_GAP = "A pessoa marcou Ainda não. A resposta anterior não resolveu a dúvida.";
 
@@ -105,42 +105,55 @@ async function pruneEvents() {
   );
 }
 
+let queue = Promise.resolve();
+
+function enqueue(work) {
+  const run = queue.then(work, work);
+  queue = run.then(() => undefined, () => undefined);
+  return run;
+}
+
+function refuse(message) {
+  const error = new Error(message);
+  error.status = 400;
+  return error;
+}
+
+function reinforcementAllowed(episode) {
+  return Boolean(episode && sourceInAcervo(episode.source) && answerInAcervo(episode.answer, episode.source));
+}
+
 export async function saveLearningEvent(event) {
-  if (event.kind === "feedback") {
-    const source = event.episode?.source ?? "";
-    if (!sourceInAcervo(source)) {
-      const error = new Error("Reforço recusado: a fonte não está no acervo.");
-      error.status = 400;
-      throw error;
+  return enqueue(async () => {
+    if (event.kind === "feedback" && event.episode && !reinforcementAllowed(event.episode)) {
+      throw refuse("Reforço recusado: a resposta precisa vir do acervo.");
     }
-  }
-  if (event.kind === "episode" && event.episode && !sourceInAcervo(event.episode.source)) {
+    if (event.kind === "episode" && event.episode && !reinforcementAllowed(event.episode)) {
+      return event;
+    }
+    await sql("insert into learning_events (payload) values ($1::jsonb)", [JSON.stringify(storedEvent(event))]);
+    const shared = await readShared();
+    if (event.kind === "feedback" && event.value) {
+      let episode = event.episode;
+      if (!episode && event.episodeId) {
+        const rows = await sql(
+          "select payload from learning_events where payload->'episode'->>'id' = $1 order by id desc limit 1",
+          [event.episodeId],
+        );
+        episode = rows[0]?.payload?.episode;
+      }
+      if (!reinforcementAllowed(episode)) {
+        throw refuse("Reforço recusado: a resposta precisa vir do acervo.");
+      }
+      applyFeedbackToState(shared, episode, event.value);
+    }
+    await sql(
+      "insert into learning_shared (id, state, updated_at) values (1, $1::jsonb, now()) on conflict (id) do update set state = excluded.state, updated_at = now()",
+      [JSON.stringify(shared)],
+    );
+    await pruneEvents();
     return event;
-  }
-  await sql("insert into learning_events (payload) values ($1::jsonb)", [JSON.stringify(storedEvent(event))]);
-  const shared = await readShared();
-  if (event.kind === "feedback" && event.value) {
-    let episode = event.episode;
-    if (!episode && event.episodeId) {
-      const rows = await sql(
-        "select payload from learning_events where payload->'episode'->>'id' = $1 order by id desc limit 1",
-        [event.episodeId],
-      );
-      episode = rows[0]?.payload?.episode;
-    }
-    if (!episode || !sourceInAcervo(episode.source)) {
-      const error = new Error("Reforço recusado: a fonte não está no acervo.");
-      error.status = 400;
-      throw error;
-    }
-    applyFeedbackToState(shared, episode, event.value);
-  }
-  await sql(
-    "insert into learning_shared (id, state, updated_at) values (1, $1::jsonb, now()) on conflict (id) do update set state = excluded.state, updated_at = now()",
-    [JSON.stringify(shared)],
-  );
-  await pruneEvents();
-  return event;
+  });
 }
 
 export async function readSharedLearning() {

@@ -13,7 +13,8 @@ export type LearningEpisode = {
 
 export type LearningMemory = {
   query?: string;
-  normalized: string;
+  normalized?: string;
+  match?: string;
   intent?: string;
   answer: string;
   source: string;
@@ -23,7 +24,8 @@ export type LearningMemory = {
 };
 
 export type SourceBoost = {
-  key: string;
+  key?: string;
+  match?: string;
   source: string;
   reward: number;
 };
@@ -122,8 +124,22 @@ function distinctiveTokens(normalized: string) {
   return new Set(normalized.split(" ").filter((word) => word.length >= 4 && !GENERIC.has(word)));
 }
 
-function memoryKey(item: { normalized: string; answer: string }) {
-  return `${item.normalized}::${item.answer}`;
+export function matchKey(normalized: string) {
+  let hash = 2166136261;
+  for (let i = 0; i < normalized.length; i += 1) {
+    hash ^= normalized.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+function sameQuestion(item: { normalized?: string; match?: string }, normalized: string) {
+  if (item.normalized) return item.normalized === normalized;
+  return item.match === matchKey(normalized);
+}
+
+function memoryKey(item: { normalized?: string; match?: string; answer: string }) {
+  return `${item.normalized || item.match || ""}::${item.answer}`;
 }
 
 function mergedMemories() {
@@ -135,7 +151,7 @@ function mergedMemories() {
 function mergedBoosts() {
   const local = readLearning().boosts;
   const localKeys = new Set(local.map((item) => item.key));
-  return [...local, ...sharedState.boosts.filter((item) => !localKeys.has(item.key))];
+  return [...local, ...sharedState.boosts.filter((item) => !item.key || !localKeys.has(item.key))];
 }
 
 function mergedAliases() {
@@ -189,14 +205,14 @@ export function recordEpisode(episode: LearningEpisode) {
 
 export function findMemory(normalized: string, intent?: string) {
   const memories = mergedMemories();
-  const exact = memories.find((item) => item.normalized === normalized && item.reward > 0 && (!intent || !item.intent || item.intent === intent));
+  const exact = memories.find((item) => sameQuestion(item, normalized) && item.reward > 0 && (!intent || !item.intent || item.intent === intent));
   if (exact) return exact;
   const tokens = distinctiveTokens(normalized);
   if (tokens.size < 2) return null;
   return memories
-    .filter((item) => item.reward > 0 && (!intent || !item.intent || item.intent === intent))
+    .filter((item) => item.normalized && item.reward > 0 && (!intent || !item.intent || item.intent === intent))
     .map((item) => {
-      const other = distinctiveTokens(item.normalized);
+      const other = distinctiveTokens(item.normalized ?? "");
       const overlap = [...tokens].filter((word) => other.has(word)).length;
       const union = new Set([...tokens, ...other]).size || 1;
       const queryCovered = [...tokens].every((word) => other.has(word));
@@ -210,13 +226,14 @@ export function findMemory(normalized: string, intent?: string) {
 
 export function rejectedAnswers(normalized: string) {
   return mergedMemories()
-    .filter((item) => item.normalized === normalized && item.reward < 0)
+    .filter((item) => sameQuestion(item, normalized) && item.reward < 0)
     .map((item) => item.answer);
 }
 
 export function sourceBoost(normalized: string, source: string) {
   const key = `${normalized}::${source}`;
-  return mergedBoosts().find((item) => item.key === key)?.reward ?? 0;
+  const match = matchKey(normalized);
+  return mergedBoosts().find((item) => item.key === key || (item.match === match && item.source === source))?.reward ?? 0;
 }
 
 export function expandQuery(query: string, normalized: string) {

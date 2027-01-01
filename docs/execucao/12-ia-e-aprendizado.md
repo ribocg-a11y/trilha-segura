@@ -57,7 +57,7 @@ flowchart TD
 
 ## Persistência
 
-A memória do aparelho continua em `localStorage` (`trilha-learning`). O serviço de aprendizado compartilhado recebe o retorno Sim / Ainda não, reforça só resposta cuja fonte já está no acervo, limita a taxa de escrita e o armazenamento, e devolve em `GET /api/learning/shared` o reforço sem o texto cru das perguntas. A busca de outra sessão lê esse estado antes de responder. O site do Pages é aberto, então o serviço não pede login do Grok Build.
+A memória do aparelho continua em `localStorage` (`trilha-learning`). O serviço de aprendizado compartilhado recebe o retorno Sim / Ainda não, reforça só resposta cujo texto e fonte já estão no acervo, limita a taxa de escrita e o armazenamento, e devolve em `GET /api/learning/shared` o reforço sem o texto da pergunta, nem na forma normalizada. A busca de outra sessão lê esse estado antes de responder. O site do Pages é aberto, então o serviço não pede login do Grok Build.
 
 O GitHub Pages **não** executa esse serviço. No site publicado, `POST /api/learning/event` e `GET /api/learning/shared` respondem 404, e o aprendizado permanece só no aparelho.
 
