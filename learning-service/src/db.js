@@ -34,10 +34,16 @@ function loadFileMemory() {
 }
 
 function persistFileMemory(db) {
-  mkdirSync(dataDir, { recursive: true });
-  const tmp = `${dataFile}.${process.pid}.tmp`;
-  writeFileSync(tmp, JSON.stringify(db));
-  renameSync(tmp, dataFile);
+  if (cache.learningFileWritable === false) return;
+  try {
+    mkdirSync(dataDir, { recursive: true });
+    const tmp = `${dataFile}.${process.pid}.tmp`;
+    writeFileSync(tmp, JSON.stringify(db));
+    renameSync(tmp, dataFile);
+    cache.learningFileWritable = true;
+  } catch {
+    cache.learningFileWritable = false;
+  }
 }
 
 function memory() {
@@ -78,7 +84,9 @@ function memorySql(text, params) {
 }
 
 export function storageMode() {
-  return databaseUrl !== "" ? "postgres" : "file";
+  if (databaseUrl !== "") return "postgres";
+  if (cache.learningFileWritable === false) return "memory";
+  return "file";
 }
 
 export async function sql(text, params = []) {
