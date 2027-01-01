@@ -1,0 +1,15 @@
+{
+  "name": "trilha-learning",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/index.js",
+    "start": "NODE_ENV=production node src/index.js",
+    "build": "node scripts/migrate.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "express": "^4.22.3",
+    "pg": "^8.16.3"
+  }
+}

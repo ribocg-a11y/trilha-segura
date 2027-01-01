@@ -46,3 +46,5 @@ uploads/
 
 # Local pilot telemetry (not official records)
 app/data/
+learning-service/.pglite/
+learning-service/node_modules/

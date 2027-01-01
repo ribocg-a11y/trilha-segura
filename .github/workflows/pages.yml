@@ -32,6 +32,8 @@ jobs:
           cache-dependency-path: app/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:pages
+        env:
+          VITE_LEARNING_API: ${{ vars.VITE_LEARNING_API }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app/dist/public

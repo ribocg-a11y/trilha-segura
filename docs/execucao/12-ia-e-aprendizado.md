@@ -65,8 +65,9 @@ O serviço roda como processo Node:
 
 - junto do App: `cd app && pnpm dev` ou `pnpm start`
 - sozinho: `cd app && pnpm learning:service` (porta `8787`)
+- publicação: pasta `learning-service/`, com Postgres quando `DATABASE_URL` existe
 
-Para o site publicado usar o aprendizado de todas as pessoas, ainda falta: hospedar esse processo Node, apontar o build do Pages para o URL do serviço (`VITE_LEARNING_API`) e publicar de novo. Sem isso, o Pages não aprende com o uso alheio.
+O build do Pages lê `VITE_LEARNING_API`. Sem esse URL no build publicado, o site continua aprendendo só no aparelho. O GitHub Pages não executa o processo Node.
 
 Os arquivos locais ficam em `app/data/learning-events.json` e `app/data/learning-shared.json`. O schema MySQL já declara `learning_episodes`, `learning_memories` e `learning_gaps` para a evolução. Este ciclo não treina modelo de IA e não integra SICLOPE, Rainbow ou Apollus.
 
