@@ -48,3 +48,4 @@ uploads/
 app/data/
 learning-service/.pglite/
 learning-service/node_modules/
+learning-service/data/
