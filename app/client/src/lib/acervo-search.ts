@@ -140,7 +140,7 @@ export function correctQuery(query: string, pages: AcervoPage[]) {
   });
 }
 
-function stripFillers(query: string) {
+export function stripFillers(query: string) {
   const cleaned = query
     .replace(/\bem outras palavras\b[:,]?\s*/gi, "")
     .replace(/\bo que a nexa pede\b/gi, "")

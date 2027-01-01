@@ -132,5 +132,9 @@ describe("busca do acervo", () => {
     expect(again.fromMemory).toBe(true);
     expect(again.answer?.answer).toBe(first.answer?.answer);
     expect(again.answer?.source.page).toBe("uso anterior");
+    const apr = runTrilhaAIFromPages("Quando a contratada usa APR?", index.pages);
+    applyFeedback(apr.episodeId ?? "", "sim");
+    const aprAgain = runTrilhaAIFromPages("em outras palavras, Quando a contratada usa APR?", index.pages);
+    expect(aprAgain.answer?.answer).toMatch(/APR|Análise Preliminar/i);
   });
 });

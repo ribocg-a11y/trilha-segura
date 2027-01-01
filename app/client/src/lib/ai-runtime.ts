@@ -1,4 +1,4 @@
-import { answerFromHits, correctQuery, hitCoversQuery, isAsoValidityQuery, loadAcervoIndex, normalizeSearch, queryContentTerms, queryHasAnchor, queryTerms, searchPages, textCoversQuery, type AcervoHit, type AcervoPage } from "./acervo-search";
+import { answerFromHits, correctQuery, hitCoversQuery, isAsoValidityQuery, loadAcervoIndex, normalizeSearch, queryContentTerms, queryHasAnchor, queryTerms, searchPages, stripFillers, textCoversQuery, type AcervoHit, type AcervoPage } from "./acervo-search";
 import { critiqueAnswer } from "./ai-constitution";
 import type { BuiltAnswer } from "./clarify";
 import { applyFeedback, expandQuery, findMemory, flushLearningSync, loadSharedLearning, newLearningId, recordEpisode, rejectedAnswers, sourceBoost } from "./learning-store";
@@ -104,7 +104,7 @@ function chooseAnswer(query: string, hits: AcervoHit[], rejected: string[]) {
 }
 
 export function runTrilhaAIFromPages(query: string, pages: AcervoPage[]): AIResult {
-  query = correctQuery(query, pages);
+  query = correctQuery(stripFillers(query), pages);
   const normalized = normalizeSearch(query);
   const intent = intentOf(query);
   const expanded = expandQuery(query, normalized);
@@ -142,6 +142,7 @@ export async function retryAfterRejection(query: string, episodeId: string | nul
   await flushLearningSync();
   await loadSharedLearning();
   const index = await loadAcervoIndex().catch(() => ({ pages: [] as AcervoPage[] }));
+  query = correctQuery(stripFillers(query), index.pages);
   const normalized = normalizeSearch(query);
   const hits = rerank(searchPages(index.pages, query), normalized);
   const chosen = chooseAnswer(query, hits, [rejectedAnswer, ...rejectedAnswers(normalized)]);
