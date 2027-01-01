@@ -284,7 +284,8 @@ button { cursor:pointer; }
 .front-checkin-grid,.front-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .front-checkin-grid label,.front-filters label{display:grid;gap:6px;font-size:12px;color:var(--muted)}
 .front-checkin-grid select,.front-filters select{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;color:var(--ink)}
-.front-filters{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0}
+.front-filters{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+.admin-map-link{display:inline-flex;margin-top:14px;text-decoration:none}
 .front-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .front-card{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;text-align:left;display:grid;gap:4px}
 .front-card strong{font:700 16px Outfit,sans-serif}

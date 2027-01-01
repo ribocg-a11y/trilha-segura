@@ -40,6 +40,7 @@ import Editor from "./pages/Editor";
 import Admin from "./pages/Admin";
 import AdminGate from "./components/AdminGate";
 import FrontMap from "./pages/FrontMap";
+import FrontCheckin from "./pages/FrontCheckin";
 
 function NavTracker() {
   const [location] = useLocation();
@@ -62,7 +63,8 @@ function AppRouter() {
       <Route path={"/calendario"} component={Calendar} />
       <Route path={"/calendario/:eventId"} component={CalendarEventPage} />
       <Route path={"/prazos"} component={Deadlines} />
-      <Route path={"/mapa"} component={FrontMap} />
+      <Route path={"/checkin"} component={FrontCheckin} />
+      <Route path={"/mapa"}>{() => <AdminGate><FrontMap /></AdminGate>}</Route>
       <Route path={"/camera-lab"} component={CameraLab} />
       <Route path={"/offline"} component={OfflinePackPage} />
       <Route path={"/regras-de-ouro"} component={GoldenRules} />

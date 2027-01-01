@@ -108,16 +108,28 @@ function ensureSheets_() {
   sheet_("admins", ["login", "hash", "salt", "ativo", "data"]);
   sheet_("buscas", ["texto", "empresa", "data"]);
   sheet_("ajudas", ["id", "email", "pergunta", "status", "resposta", "data", "nome", "matricula"]);
-  sheet_("checkins", ["id", "nome", "matricula", "empresa", "papel", "area", "atividade", "atividadeNome", "risco", "tst", "latitude", "longitude", "precisao", "turno", "dataTurno", "ativo", "data"]);
+  sheet_("checkins", checkinHeaders_());
+  ensureCheckinLetter_();
   sheet_("localizacoes", ["id", "nome", "matricula", "empresa", "aparelho", "status", "latitude", "longitude", "precisao", "caminho", "data"]);
 }
 
 function checkinHeaders_() {
-  return ["id", "nome", "matricula", "empresa", "papel", "area", "atividade", "atividadeNome", "risco", "tst", "latitude", "longitude", "precisao", "turno", "dataTurno", "ativo", "data"];
+  return ["id", "nome", "matricula", "empresa", "papel", "area", "atividade", "atividadeNome", "risco", "tst", "latitude", "longitude", "precisao", "turno", "dataTurno", "ativo", "data", "letra"];
+}
+
+function ensureCheckinLetter_() {
+  var sheet = sheet_("checkins", checkinHeaders_());
+  var lastCol = Math.max(sheet.getLastColumn(), 1);
+  var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
+  if (headers.indexOf("letra") === -1) sheet.getRange(1, lastCol + 1).setValue("letra");
 }
 
 function readCheckins_() {
-  return rows_(sheet_("checkins", checkinHeaders_())).map(function (row) {
+  var sheet = sheet_("checkins", checkinHeaders_());
+  var headers = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0].map(String);
+  var letterIndex = headers.indexOf("letra");
+  return rows_(sheet).map(function (row) {
+    var letter = letterIndex >= 0 ? String(row[letterIndex] || "").toUpperCase() : "";
     return {
       id: String(row[0] || ""),
       name: String(row[1] || ""),
@@ -136,6 +148,7 @@ function readCheckins_() {
       date: String(row[14] || ""),
       active: String(row[15]) !== "nao",
       updatedAt: String(row[16] || ""),
+      shiftLetter: letter === "A" || letter === "B" || letter === "C" || letter === "D" || letter === "E" ? letter : undefined,
     };
   }).filter(function (item) {
     return item.id && item.registration && item.areaId && item.activityId && item.date && item.shift && item.updatedAt;
@@ -164,6 +177,7 @@ function publicCheckin_(item, index) {
     risk: item.risk,
     tstAccompanying: item.tstAccompanying,
     shift: item.shift,
+    shiftLetter: item.shiftLetter,
     date: item.date,
     active: item.active,
     updatedAt: item.updatedAt,
@@ -186,8 +200,12 @@ function recordCheckin_(input) {
   var company = String(input.company || "").trim();
   var areaId = String(input.areaId || "").trim();
   var activityId = String(input.activityId || "").trim();
+  var shiftLetter = String(input.shiftLetter || "").trim().toUpperCase();
   if (!name || !registration || !company || !areaId || !activityId) {
     throw new Error("Check-in incompleto.");
+  }
+  if (input.active !== false && shiftLetter !== "A" && shiftLetter !== "B" && shiftLetter !== "C" && shiftLetter !== "D" && shiftLetter !== "E") {
+    throw new Error("Informe a letra do turno.");
   }
   var block = blocked_({ name: name, registration: registration });
   if (block.blocked) throw new Error("Acesso bloqueado.");
@@ -212,6 +230,7 @@ function recordCheckin_(input) {
       String(input.date || ""),
       input.active === false ? "nao" : "sim",
       String(input.updatedAt || now_()),
+      shiftLetter,
     ]);
   } finally {
     lock.releaseLock();

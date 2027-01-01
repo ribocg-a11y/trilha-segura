@@ -9,6 +9,13 @@ export const SITE_ZOOM = 15;
 export type FrontRole = "colaborador" | "lideranca" | "tst";
 export type TstAnswer = "sim" | "nao" | "nao_sei";
 export type RiskGrade = "critico" | "rotina";
+export type ShiftLetter = "A" | "B" | "C" | "D" | "E";
+
+export const SHIFT_LETTERS: ShiftLetter[] = ["A", "B", "C", "D", "E"];
+
+export function isShiftLetter(value: unknown): value is ShiftLetter {
+  return value === "A" || value === "B" || value === "C" || value === "D" || value === "E";
+}
 
 export type SiteArea = {
   id: string;
@@ -28,6 +35,7 @@ export type FrontCheckin = {
   activityName: string;
   risk: RiskGrade;
   tstAccompanying: TstAnswer;
+  shiftLetter?: ShiftLetter;
   latitude?: number;
   longitude?: number;
   accuracyMeters?: number;
@@ -126,7 +134,8 @@ export function currentShiftCheckins(items: FrontCheckin[], now = new Date()) {
   return latestCheckins(items).filter((item) => item.active && item.date === context.date && item.shift === context.shift);
 }
 
-export function saveFrontCheckin(input: Omit<FrontCheckin, "id" | "date" | "shift" | "active" | "updatedAt"> & { now?: Date }) {
+export function saveFrontCheckin(input: Omit<FrontCheckin, "id" | "date" | "shift" | "active" | "updatedAt" | "shiftLetter"> & { shiftLetter: ShiftLetter; now?: Date }) {
+  if (!isShiftLetter(input.shiftLetter)) throw new Error("Informe a letra do turno.");
   const now = input.now ?? new Date();
   const context = currentShiftContext(now);
   const record: FrontCheckin = {
@@ -140,6 +149,7 @@ export function saveFrontCheckin(input: Omit<FrontCheckin, "id" | "date" | "shif
     activityName: input.activityName,
     risk: input.risk,
     tstAccompanying: input.tstAccompanying,
+    shiftLetter: input.shiftLetter,
     latitude: input.latitude,
     longitude: input.longitude,
     accuracyMeters: input.accuracyMeters,
@@ -202,4 +212,8 @@ export function roleLabel(role: FrontRole) {
   if (role === "tst") return "TST";
   if (role === "lideranca") return "Liderança";
   return "Colaborador";
+}
+
+export function shiftLetterLabel(letter: ShiftLetter | undefined) {
+  return letter ? `Turno ${letter}` : "Letra do turno não informada";
 }

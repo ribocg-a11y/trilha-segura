@@ -49,6 +49,12 @@ describe("gestão e correções", () => {
     expect(items.at(-1)).toMatchObject({ href: "/admin", label: "Administração" });
   });
 
+  it("mostra o check-in da frente no menu e deixa o mapa fora dele", () => {
+    const items = moreNav.flatMap((group) => group.items);
+    expect(items.some((item) => item.href === "/checkin" && item.label === "Check-in da frente")).toBe(true);
+    expect(items.some((item) => item.href === "/mapa")).toBe(false);
+  });
+
   it("mostra que o acesso foi bloqueado", () => {
     expect(blockedAccessMessage("Teste de bloqueio")).toBe("Acesso bloqueado. Teste de bloqueio");
     expect(blockedAccessMessage("")).toBe("Acesso bloqueado.");

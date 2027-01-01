@@ -24,6 +24,7 @@ Planilha: https://docs.google.com/spreadsheets/d/1_iqh2Epjy4RN5Twy6WVKyBZfJDV3EY
 - `GET ?action=blocked&name=&registration=` informa se o acesso está bloqueado.
 - `GET ?action=dashboard&token=` devolve o painel do ADM.
 - `GET ?action=frontSummary` devolve o mapa sem nome e sem matrícula.
-- `GET ?action=frontMap&token=` devolve o mapa completo para o ADM.
+- `GET ?action=frontMap&token=` devolve o mapa completo para o ADM, com a letra do turno.
+- O check-in grava a letra do turno (`A`, `B`, `C`, `D` ou `E`) na aba `checkins`.
 - `GET ?action=locationMap&token=` devolve a última localização de cada pessoa para o ADM.
 - `POST` com `action` `access`, `search`, `help`, `login`, `logout`, `block`, `unblock`, `createAdmin`, `replyHelp`, `checkin` ou `location`.

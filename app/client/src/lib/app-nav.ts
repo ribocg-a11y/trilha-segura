@@ -46,7 +46,7 @@ export const moreNav: NavGroup[] = [
   {
     title: "No campo",
     items: [
-      { href: "/mapa", label: "Mapa das frentes", icon: MapPinned },
+      { href: "/checkin", label: "Check-in da frente", icon: MapPinned },
       { href: "/emergencia", label: "Emergência", icon: PhoneCall },
       { href: "/offline", label: "Consulta offline", icon: CloudOff },
       { href: "/regras-de-ouro", label: "Regras de Ouro", icon: ShieldCheck },

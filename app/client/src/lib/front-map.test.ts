@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SITE_AREAS, summarizeFronts, type FrontCheckin } from "./front-map";
+import { SITE_AREAS, isShiftLetter, shiftLetterLabel, summarizeFronts, type FrontCheckin } from "./front-map";
 
 const morning = new Date("2027-01-01T10:00:00-03:00");
 
@@ -15,6 +15,7 @@ function checkin(partial: Partial<FrontCheckin> & Pick<FrontCheckin, "registrati
     activityName: partial.activityName ?? "Trabalho em altura",
     risk: partial.risk ?? "critico",
     tstAccompanying: partial.tstAccompanying ?? "nao",
+    shiftLetter: partial.shiftLetter ?? "A",
     date: "2027-01-01",
     shift: "manha",
     active: partial.active ?? true,
@@ -52,5 +53,13 @@ describe("front map", () => {
       { ...checkin({ registration: "B2", areaId: "britagem", role: "colaborador" }), shift: "noite" },
     ], morning);
     expect(summaries.find((item) => item.area.id === "britagem")?.peopleCount).toBe(0);
+  });
+
+  it("aceita só as letras A a E do turno", () => {
+    expect(isShiftLetter("A")).toBe(true);
+    expect(isShiftLetter("E")).toBe(true);
+    expect(isShiftLetter("F")).toBe(false);
+    expect(shiftLetterLabel("C")).toBe("Turno C");
+    expect(shiftLetterLabel(undefined)).toBe("Letra do turno não informada");
   });
 });
