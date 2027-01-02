@@ -1,6 +1,7 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { storageMode } from "./db.js";
 import { allowWrite } from "./limits.js";
 import { parseLearningEvent, readSharedLearning, saveLearningEvent, summarizeShared } from "./store.js";
 
@@ -38,6 +39,7 @@ app.get("/api/health", (_req, res) => {
     status: "ok",
     service: "trilha-learning",
     pages: false,
+    storage: storageMode(),
     note: "Este serviço precisa de um processo Node. O GitHub Pages não o executa.",
   });
 });

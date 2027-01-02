@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const url = process.env.DATABASE_URL?.trim() ?? "";
-const schemaDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "schema");
-const files = (await readdir(schemaDir).catch(() => []))
+const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "migrations");
+const files = (await readdir(migrationsDir).catch(() => []))
   .filter((f) => f.endsWith(".sql"))
   .sort();
 if (url === "" || files.length === 0) {
@@ -24,7 +24,7 @@ try {
   for (const file of files.filter((f) => !done.has(f))) {
     await client.query("begin");
     try {
-      await client.query(await readFile(path.join(schemaDir, file), "utf8"));
+      await client.query(await readFile(path.join(migrationsDir, file), "utf8"));
       await client.query("insert into schema_migrations (name) values ($1)", [file]);
       await client.query("commit");
       console.log(`migrate: applied ${file}`);
